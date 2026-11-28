@@ -1,0 +1,131 @@
+//
+//  SuperAdminDemo.swift
+//  Synthetic content of the owner's console for the CI screenshots (`-FTDemo admin | admin-person | admin-map`)
+//  and for the decoding tests. The texts below are the server's wire shapes (schemas/superadmin.py), so the
+//  tests that decode them also check that the app reads what the server sends. Nobody here is a real person.
+//
+
+import Foundation
+
+enum SuperAdminDemo {
+  static let personId = "cla_00000000000000000000000000000002"
+
+  static let overview = """
+    {"people": 4, "people_24h": 2, "people_with_complete": 3, "captures": 7, "captures_24h": 3,
+     "by_status": {"complete": 5, "needs_more": 2}, "waiting_long": 0, "attempts_24h": 9,
+     "last_activity_at": "2026-11-29T09:20:00Z", "server_time": "2026-11-29T09:21:00Z"}
+    """
+
+  static let people = """
+    [{"id": "cla_00000000000000000000000000000001", "state": "active", "provider": "apple", "is_self": true,
+      "created_at": "2026-11-23T08:00:00Z", "first_name": "سالم", "sex": "male", "age_years": 31,
+      "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 3, "complete_captures": 2,
+      "last_capture_at": "2026-11-29T09:20:00Z", "last_status": "complete",
+      "label": {"name": "الأول", "color": "#2563EB", "updated_at": "2026-11-29T09:00:00Z"},
+      "place": {"x": -0.62, "y": 0.41, "captures": 2, "frames": 20}},
+     {"id": "cla_00000000000000000000000000000002", "state": "active", "provider": "google", "is_self": false,
+      "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
+      "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
+      "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
+      "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z"},
+      "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10}},
+     {"id": "cla_00000000000000000000000000000003", "state": "active", "provider": "apple", "is_self": false,
+      "created_at": "2026-11-29T07:00:00Z", "first_name": "خالد", "sex": "male", "age_years": 44,
+      "nationality": "EG", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 2,
+      "last_capture_at": "2026-11-29T07:40:00Z", "last_status": "complete", "label": null,
+      "place": {"x": 0.25, "y": 1.52, "captures": 2, "frames": 20}},
+     {"id": "cla_00000000000000000000000000000004", "state": "active", "provider": "google", "is_self": false,
+      "created_at": "2026-11-29T09:05:00Z", "first_name": null, "sex": null, "age_years": null,
+      "nationality": null, "has_profile": false, "has_consent": false, "captures": 0, "complete_captures": 0,
+      "last_capture_at": null, "last_status": null, "label": null, "place": null}]
+    """
+
+  static let events = """
+    [{"at": "2026-11-29T09:20:00Z", "kind": "capture_result", "person_id": "cla_00000000000000000000000000000001",
+      "person_name": "الأول", "color": "#2563EB", "status": "complete", "reasons": [],
+      "capture_id": "clc_00000000000000000000000000000011"},
+     {"at": "2026-11-29T09:05:00Z", "kind": "joined", "person_id": "cla_00000000000000000000000000000004",
+      "person_name": null, "color": null, "status": null, "reasons": [], "capture_id": null},
+     {"at": "2026-11-29T08:10:00Z", "kind": "capture_result", "person_id": "cla_00000000000000000000000000000002",
+      "person_name": "الثاني", "color": "#EA580C", "status": "needs_more", "reasons": ["remove_glasses"],
+      "capture_id": "clc_00000000000000000000000000000022"},
+     {"at": "2026-11-29T08:07:00Z", "kind": "attempt", "person_id": "cla_00000000000000000000000000000002",
+      "person_name": "الثاني", "color": "#EA580C", "status": "timed_out", "reasons": ["light", "facing"],
+      "capture_id": null},
+     {"at": "2026-11-29T07:00:00Z", "kind": "consented", "person_id": "cla_00000000000000000000000000000003",
+      "person_name": "خالد", "color": null, "status": null, "reasons": [], "capture_id": null},
+     {"at": "2026-11-28T20:00:00Z", "kind": "left", "person_id": null, "person_name": null, "color": null,
+      "status": null, "reasons": [], "capture_id": null}]
+    """
+
+  static let map = """
+    {"version": "display_map_v1", "rings": [1.1739, 2.1417, 3.0732],
+     "points": [
+      {"id": "cla_00000000000000000000000000000001", "name": "الأول", "color": "#2563EB", "x": -0.62, "y": 0.41,
+       "captures": 2, "frames": 20},
+      {"id": "cla_00000000000000000000000000000002", "name": "الثاني", "color": "#EA580C", "x": 1.18, "y": -0.35,
+       "captures": 1, "frames": 10},
+      {"id": "cla_00000000000000000000000000000003", "name": "خالد", "color": null, "x": 0.25, "y": 1.52,
+       "captures": 2, "frames": 20}]}
+    """
+
+  static let detail = """
+    {"id": "cla_00000000000000000000000000000002", "state": "active", "provider": "google", "is_self": false,
+     "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
+     "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
+     "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
+     "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z"},
+     "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
+     "id_document_type": "national_id", "id_issuing_country": "SA", "id_last4": "0008", "phone_last4": "5678",
+     "consent_version": "client-terms-v1", "consent_research_use": true, "consent_at": "2026-11-28T17:32:00Z",
+     "capture_list": [
+      {"id": "clc_00000000000000000000000000000022", "sequence": 2, "status": "needs_more",
+       "reasons": ["remove_glasses"], "series_round": 1, "frame_count": 10, "accepted_frames": 10,
+       "clean_frames": 7,
+       "server_checks": {"integrity": "passed", "measure": "passed", "glasses": "failed", "cover": "passed",
+                         "identity": "not_run", "chain_version": "std-a771-chain-1", "rule": "C0"},
+       "device_model": "iPhone16,2", "os_version": "18.1", "app_version": null,
+       "created_at": "2026-11-29T08:10:00Z", "finalized_at": "2026-11-29T08:11:00Z",
+       "measured_at": "2026-11-29T08:12:00Z", "place": {"x": 1.3, "y": -0.2, "captures": 1, "frames": 7},
+       "frames": [
+        {"index": 0, "stored": false, "quality": {"glasses": "fail", "measured": "pass", "cover": "pass"},
+         "distance_cm": 50.2, "yaw": 0.4, "pitch": -1.1, "roll": 0.2, "iso": 25, "exposure_ms": 8.3,
+         "ev100": 10.9, "face_width_px": 512, "gyro_deg_s": 1.4},
+        {"index": 1, "stored": false, "quality": {"glasses": "pass", "measured": "pass", "cover": "pass"},
+         "distance_cm": 49.8, "yaw": -0.6, "pitch": 0.3, "roll": -0.1, "iso": 25, "exposure_ms": 8.3,
+         "ev100": 10.9, "face_width_px": 516, "gyro_deg_s": 0.9},
+        {"index": 2, "stored": false, "quality": {"glasses": "pass", "measured": "pass", "cover": "pass"},
+         "distance_cm": 50.5, "yaw": 1.2, "pitch": 0.8, "roll": 0.0, "iso": 32, "exposure_ms": 8.3,
+         "ev100": 10.6, "face_width_px": 508, "gyro_deg_s": 2.1}]},
+      {"id": "clc_00000000000000000000000000000021", "sequence": 1, "status": "complete", "reasons": [],
+       "series_round": 1, "frame_count": 10, "accepted_frames": 10, "clean_frames": 10,
+       "server_checks": {"integrity": "passed", "measure": "passed", "glasses": "passed", "cover": "passed",
+                         "identity": "not_run"},
+       "device_model": "iPhone16,2", "os_version": "18.1", "app_version": null,
+       "created_at": "2026-11-28T17:40:00Z", "finalized_at": "2026-11-28T17:41:00Z",
+       "measured_at": "2026-11-28T17:42:00Z", "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
+       "frames": []}],
+     "attempts": [
+      {"outcome": "timed_out", "duration_ms": 180000, "attempts": 1,
+       "reason_counts": {"light": 212, "facing": 96, "distance_or_size": 40},
+       "created_at": "2026-11-29T08:07:00Z"},
+      {"outcome": "complete", "duration_ms": 41000, "attempts": 1, "reason_counts": {"facing": 31},
+       "created_at": "2026-11-28T17:41:00Z"}]}
+    """
+
+  static func parse<T: Decodable>(_ type: T.Type, _ json: String) -> T? {
+    try? JSONDecoder().decode(type, from: Data(json.utf8))
+  }
+}
+
+extension SuperAdminModel {
+  /// CI screenshots only: fills the console with the synthetic content above. No request is made afterwards.
+  func applyDemo() {
+    adoptDemo(
+      overview: SuperAdminDemo.parse(SuperOverview.self, SuperAdminDemo.overview),
+      people: SuperAdminDemo.parse([SuperPerson].self, SuperAdminDemo.people) ?? [],
+      events: SuperAdminDemo.parse([SuperEvent].self, SuperAdminDemo.events) ?? [],
+      map: SuperAdminDemo.parse(SuperMap.self, SuperAdminDemo.map),
+      detail: SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
+  }
+}

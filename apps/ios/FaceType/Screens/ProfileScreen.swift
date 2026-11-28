@@ -44,7 +44,7 @@ enum ProfileStatus {
 }
 
 enum MainTab: String, Hashable {
-  case info, capture, profile
+  case info, capture, profile, admin
 }
 
 struct ProfileScreen: View {
@@ -66,6 +66,12 @@ struct ProfileScreen: View {
       ProfilePage()
         .tabItem { Label(s("tab.profile"), systemImage: "person.crop.circle") }
         .tag(MainTab.profile)
+      // The owner's console (ADR-018): only for the account the server gave the role to.
+      if model.isSuperAdmin {
+        SuperAdminHome(admin: model.superAdmin)
+          .tabItem { Label(s("tab.admin"), systemImage: "eye") }
+          .tag(MainTab.admin)
+      }
     }
   }
 }

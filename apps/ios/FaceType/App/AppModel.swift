@@ -52,6 +52,10 @@ final class AppModel: ObservableObject {
   private let upload = UploadAssertion()
   private let tokens: TokenStore = KeychainTokenStore()
   private var api: ClientAPI!
+  /// The owner's console (ADR-018). It lives here, above the views, because a language switch rebuilds them.
+  private(set) var superAdmin: SuperAdminModel!
+  /// The server gave this account the super-admin role. The server checks it again on every console request.
+  var isSuperAdmin: Bool { state.me?.account.role == "super_admin" }
   private var runner: SpoolRunner!
   private var pumpTask: Task<Void, Never>?
   private var signedIn = false
@@ -67,6 +71,7 @@ final class AppModel: ObservableObject {
     api = ClientAPI(baseURL: base, tokens: tokens) { [weak self] in
       Task { @MainActor in self?.sessionEnded() }
     }
+    superAdmin = SuperAdminModel(api: api)
     runner = SpoolRunner(
       api: api, camera: camera, manifestFile: ProtectedFile(name: "spool-manifest.json"),
       queue: AttemptQueue(file: ProtectedFile(name: "attempt-queue.json")), gateHash: camera.gateHash,
@@ -174,6 +179,7 @@ final class AppModel: ObservableObject {
   private func leaveSession(notice: String, keepTelemetry: Bool) {
     signedIn = false
     mainTab = nil
+    superAdmin.reset()
     pumpTask?.cancel()
     pumpTask = nil
     upload.release()

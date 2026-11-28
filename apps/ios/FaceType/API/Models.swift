@@ -23,6 +23,8 @@ struct AccountView: Decodable, Equatable {
   let provider: String?
   let state: String?
   let created_at: String?
+  /// "super_admin" opens the owner's console (ADR-018). The server grants it and checks it on every request.
+  var role: String? = nil
 }
 
 struct ProfileView: Decodable, Equatable {

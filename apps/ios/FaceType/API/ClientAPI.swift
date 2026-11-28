@@ -29,6 +29,8 @@ enum ProblemContext: String { case auth, profile, capture, other }
 
 enum ClientAPIMapping {
   static let prefix = "/api/v1/client"
+  /// The owner's console (ADR-018): the same token, a lane of its own on the server.
+  static let superPrefix = "/api/v1/superadmin"
   static let refreshSkewMs: Double = 30_000
   static let requestTimeout: TimeInterval = 30
 
@@ -181,14 +183,17 @@ actor ClientAPI {
   // MARK: transport
 
   private func send(
-    _ method: String, _ path: String, body: Any?, token: String?, idempotencyKey: String?
+    _ method: String, _ path: String, body: Any?, token: String?, idempotencyKey: String?,
+    accept: String = "application/json"
   ) async throws -> (Data, HTTPURLResponse) {
-    guard let url = URL(string: base + path) else {
+    // The owner's console is a lane of its own beside /client (ADR-018); everything else is under the client prefix.
+    let root = path.hasPrefix(ClientAPIMapping.superPrefix) ? apiRoot : base
+    guard let url = URL(string: root + path) else {
       throw ClientAPIError(kind: .network, status: 0, retryable: false)
     }
     var request = URLRequest(url: url, timeoutInterval: ClientAPIMapping.requestTimeout)
     request.httpMethod = method
-    request.setValue("application/json", forHTTPHeaderField: "Accept")
+    request.setValue(accept, forHTTPHeaderField: "Accept")
     if let body {
       request.setValue("application/json", forHTTPHeaderField: "Content-Type")
       request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
@@ -240,20 +245,22 @@ actor ClientAPI {
     return current.accessToken
   }
 
-  private func request(
+  func request(
     _ method: String, _ path: String, body: Any? = nil, auth: Bool = true, context: ProblemContext = .other,
-    idempotencyKey: String? = nil
+    idempotencyKey: String? = nil, accept: String = "application/json"
   ) async throws -> Data {
     var used: String? = nil
     if auth { used = try await freshAccessToken() }
-    var (data, response) = try await send(method, path, body: body, token: used, idempotencyKey: idempotencyKey)
+    var (data, response) = try await send(
+      method, path, body: body, token: used, idempotencyKey: idempotencyKey, accept: accept)
     if auth && response.statusCode == 401 {
       if let current = currentTokens(), current.accessToken != used {
         used = current.accessToken
       } else {
         used = try await refresh().accessToken
       }
-      (data, response) = try await send(method, path, body: body, token: used, idempotencyKey: idempotencyKey)
+      (data, response) = try await send(
+        method, path, body: body, token: used, idempotencyKey: idempotencyKey, accept: accept)
       if response.statusCode == 401 {
         endSession()
         throw ClientAPIError(kind: .session_expired, status: 401)
@@ -267,7 +274,7 @@ actor ClientAPI {
     return data
   }
 
-  private func decode<T: Decodable>(_ type: T.Type, _ data: Data) throws -> T {
+  func decode<T: Decodable>(_ type: T.Type, _ data: Data) throws -> T {
     do {
       return try JSONDecoder().decode(type, from: data)
     } catch {
@@ -290,7 +297,7 @@ actor ClientAPI {
   private static let unreserved = CharacterSet(
     charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
 
-  private static func escape(_ value: String) -> String {
+  static func escape(_ value: String) -> String {
     value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? value
   }
 

@@ -177,6 +177,7 @@ export interface ClientAccountView {
   "provider": "google" | "apple" | "mock";
   "state": "active" | "withdrawing";
   "created_at": string;
+  "role"?: "client" | "super_admin";
 }
 
 export interface ClientAppleSignIn {
@@ -1112,6 +1113,159 @@ export interface SessionResponse {
 
 /** FT-03 §8/§11 — HOLDOUT is sealed until the single final evaluation. */
 export type SplitRole = "TRAIN" | "VALIDATION" | "HOLDOUT";
+
+/** One try at the camera, as the phone reported it (no image, no landmarks). */
+export interface SuperAttempt {
+  "outcome": string;
+  "duration_ms": number;
+  "attempts": number;
+  "reason_counts": Record<string, number>;
+  "created_at": string;
+}
+
+export interface SuperCapture {
+  "id": string;
+  "sequence": number;
+  "status": string;
+  "reasons": Array<string>;
+  "series_round": null | number;
+  "frame_count": number;
+  "accepted_frames": number;
+  "clean_frames": null | number;
+  "server_checks": Record<string, unknown>;
+  "device_model": null | string;
+  "os_version": null | string;
+  "app_version": null | string;
+  "created_at": string;
+  "finalized_at": null | string;
+  "measured_at": null | string;
+  "place": SuperPlace | null;
+  "frames": Array<SuperFrame>;
+}
+
+export interface SuperEvent {
+  "at": string;
+  "kind": "joined" | "profile_saved" | "consented" | "capture_started" | "capture_result" | "attempt" | "left";
+  "person_id": null | string;
+  "person_name": null | string;
+  "color": null | string;
+  "status": null | string;
+  "reasons": Array<string>;
+  "capture_id": null | string;
+}
+
+export interface SuperFrame {
+  "index": number;
+  "stored": boolean;
+  "quality": Record<string, string>;
+  "distance_cm": null | number;
+  "yaw": null | number;
+  "pitch": null | number;
+  "roll": null | number;
+  "iso": null | number;
+  "exposure_ms": null | number;
+  "ev100": null | number;
+  "face_width_px": null | number;
+  "gyro_deg_s": null | number;
+}
+
+/** The owner's own name and colour for one person. */
+export interface SuperLabel {
+  "name": string;
+  "color": string;
+  "updated_at": string;
+}
+
+export interface SuperLabelInput {
+  "name": string;
+  "color": string;
+}
+
+export interface SuperMap {
+  "version": null | string;
+  "rings": Array<number>;
+  "points": Array<SuperMapPoint>;
+}
+
+export interface SuperMapPoint {
+  "id": string;
+  "name": null | string;
+  "color": null | string;
+  "x": number;
+  "y": number;
+  "captures": number;
+  "frames": number;
+}
+
+export interface SuperOverview {
+  "people": number;
+  "people_24h": number;
+  "people_with_complete": number;
+  "captures": number;
+  "captures_24h": number;
+  "by_status": Record<string, number>;
+  "waiting_long": number;
+  "attempts_24h": number;
+  "last_activity_at": null | string;
+  "server_time": string;
+}
+
+export interface SuperPerson {
+  "id": string;
+  "state": "active" | "withdrawing";
+  "provider": "google" | "apple" | "mock";
+  "is_self": boolean;
+  "created_at": string;
+  "first_name": null | string;
+  "sex": "male" | "female" | null;
+  "age_years": null | number;
+  "nationality": null | string;
+  "has_profile": boolean;
+  "has_consent": boolean;
+  "captures": number;
+  "complete_captures": number;
+  "last_capture_at": null | string;
+  "last_status": null | string;
+  "label": SuperLabel | null;
+  "place": SuperPlace | null;
+}
+
+export interface SuperPersonDetail {
+  "id": string;
+  "state": "active" | "withdrawing";
+  "provider": "google" | "apple" | "mock";
+  "is_self": boolean;
+  "created_at": string;
+  "first_name": null | string;
+  "sex": "male" | "female" | null;
+  "age_years": null | number;
+  "nationality": null | string;
+  "has_profile": boolean;
+  "has_consent": boolean;
+  "captures": number;
+  "complete_captures": number;
+  "last_capture_at": null | string;
+  "last_status": null | string;
+  "label": SuperLabel | null;
+  "place": SuperPlace | null;
+  "id_document_type": null | string;
+  "id_issuing_country": null | string;
+  "id_last4": null | string;
+  "phone_last4": null | string;
+  "consent_version": null | string;
+  "consent_research_use": boolean | null;
+  "consent_at": null | string;
+  "capture_list": Array<SuperCapture>;
+  "attempts": Array<SuperAttempt>;
+}
+
+/** A place on the display axes: a drawing aid, never a type or a decision. */
+export interface SuperPlace {
+  "x": number;
+  "y": number;
+  "captures": number;
+  "frames": number;
+}
 
 export interface TrackingConsentRequest {
   "granted": boolean;

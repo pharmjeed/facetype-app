@@ -10,6 +10,8 @@ import UIKit
 
 enum DemoScreen: String {
   case signin, setup, setupErrors = "setup-errors", profile, tips
+  /// The owner's console (ADR-018) with synthetic people: the home page, one person, the map.
+  case admin, adminPerson = "admin-person", adminMap = "admin-map"
 
   static var requested: DemoScreen? {
     let args = ProcessInfo.processInfo.arguments
@@ -49,6 +51,10 @@ struct DemoRoot: View {
       case .setup, .setupErrors: ProfileSetupView()
       case .profile: ProfileScreen()
       case .tips: CaptureScreen()
+      case .admin: SuperAdminHome(admin: model.superAdmin)
+      case .adminPerson:
+        NavigationStack { SuperPersonView(admin: model.superAdmin, personId: SuperAdminDemo.personId) }
+      case .adminMap: NavigationStack { SuperMapView(admin: model.superAdmin) }
       }
     }
     .onAppear {
@@ -114,6 +120,9 @@ extension AppModel {
       demoState(ClientState(screen: .profileSetup, me: me))
     case .profile, .tips:
       demoState(ClientState(screen: screen == .profile ? .profile : .capture, me: me))
+    case .admin, .adminPerson, .adminMap:
+      superAdmin.applyDemo()
+      demoState(ClientState(screen: .profile, me: me))
     }
   }
 }

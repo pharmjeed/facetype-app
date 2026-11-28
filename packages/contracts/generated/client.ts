@@ -3,7 +3,7 @@
 // Regenerate with: make contracts
 /* eslint-disable */
 
-import type { AnchorResponse, AnchorReviewRequest, AssociationRunRequest, AssociationRunResponse, AsyncJobAccepted, AtlasBuildRequest, AtlasResponse, AttachCaptureRequest, AuthMe, BenchmarkRequest, BillingPlan, BillingUsage, CaptureStateResponse, ClientAppleSignIn, ClientAttemptInput, ClientCaptureCreate, ClientCaptureCreated, ClientCaptureView, ClientConsentInput, ClientConsentView, ClientDeletionAccepted, ClientFrameComplete, ClientFrameUpload, ClientGoogleSignIn, ClientMe, ClientMockSignIn, ClientNonce, ClientProfileInput, ClientProfileView, ClientRefreshRequest, ClientTokenPair, ConsentFact, CreateAnchorRequest, CreateFieldSessionRequest, CreateScanRequest, CursorPageAuditEntry, CursorPageCaptureStateResponse, CursorPageFieldSessionResponse, CursorPageParticipantSummary, CursorPageResultSummary, DatasetManifestRegisterRequest, DatasetManifestResponse, DatasetSourceRequest, DatasetSourceResponse, DeepHealth, DevTokenRequest, ExperimentRequest, ExperimentResponse, ExperimentRunRequest, ExperimentRunResponse, FeatureFlagResponse, FeatureFlagUpdate, FieldSessionResponse, FieldSessionSummary, FieldStudyPolicyResponse, Health, JobStatusResponse, JoinFieldSessionRequest, ModelResponse, MorphotypeResponse, NeighborResponse, ObservationRequest, ObservationResponse, ParticipantDeletionResponse, ParticipantDetail, ParticipantSummary, PhotoUrl, PrivacyDeleteRequest, PrivacyExportRequest, PrivacyRequestResponse, ProductAggregateResponse, ProductEventRequest, ProductEventResponse, PromotionRequest, PromotionResponse, QualityCheckResponse, RawUploadCompletionRequest, RawUploadCompletionResponse, RecordConsentRequest, ResultResponse, RetakeResponse, RetentionStatus, ScanResponse, SessionResponse, TrackingConsentRequest, TrackingConsentResponse, TrainingRunRequest, UploadRequest, UploadResponse, UserResponse, UserRolesUpdate, WithdrawConsentRequest } from './types.ts';
+import type { AnchorResponse, AnchorReviewRequest, AssociationRunRequest, AssociationRunResponse, AsyncJobAccepted, AtlasBuildRequest, AtlasResponse, AttachCaptureRequest, AuthMe, BenchmarkRequest, BillingPlan, BillingUsage, CaptureStateResponse, ClientAppleSignIn, ClientAttemptInput, ClientCaptureCreate, ClientCaptureCreated, ClientCaptureView, ClientConsentInput, ClientConsentView, ClientDeletionAccepted, ClientFrameComplete, ClientFrameUpload, ClientGoogleSignIn, ClientMe, ClientMockSignIn, ClientNonce, ClientProfileInput, ClientProfileView, ClientRefreshRequest, ClientTokenPair, ConsentFact, CreateAnchorRequest, CreateFieldSessionRequest, CreateScanRequest, CursorPageAuditEntry, CursorPageCaptureStateResponse, CursorPageFieldSessionResponse, CursorPageParticipantSummary, CursorPageResultSummary, DatasetManifestRegisterRequest, DatasetManifestResponse, DatasetSourceRequest, DatasetSourceResponse, DeepHealth, DevTokenRequest, ExperimentRequest, ExperimentResponse, ExperimentRunRequest, ExperimentRunResponse, FeatureFlagResponse, FeatureFlagUpdate, FieldSessionResponse, FieldSessionSummary, FieldStudyPolicyResponse, Health, JobStatusResponse, JoinFieldSessionRequest, ModelResponse, MorphotypeResponse, NeighborResponse, ObservationRequest, ObservationResponse, ParticipantDeletionResponse, ParticipantDetail, ParticipantSummary, PhotoUrl, PrivacyDeleteRequest, PrivacyExportRequest, PrivacyRequestResponse, ProductAggregateResponse, ProductEventRequest, ProductEventResponse, PromotionRequest, PromotionResponse, QualityCheckResponse, RawUploadCompletionRequest, RawUploadCompletionResponse, RecordConsentRequest, ResultResponse, RetakeResponse, RetentionStatus, ScanResponse, SessionResponse, SuperEvent, SuperLabel, SuperLabelInput, SuperMap, SuperOverview, SuperPerson, SuperPersonDetail, TrackingConsentRequest, TrackingConsentResponse, TrainingRunRequest, UploadRequest, UploadResponse, UserResponse, UserRolesUpdate, WithdrawConsentRequest } from './types.ts';
 
 /**
  * The FT error envelope (FT-04 §9). Every non-2xx response is one of these.
@@ -1032,6 +1032,77 @@ export class FaceTypeClient {
       "POST",
       `/api/v1/sessions/anonymous` + (query.toString() ? `?${query}` : ''),
       { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** The newest events */
+  async superadminActivity(options: { limit?: number; signal?: AbortSignal } = {}): Promise<Array<SuperEvent>> {
+    const query = new URLSearchParams();
+    if (options.limit !== undefined) query.set("limit", String(options.limit));
+    const headers: Record<string, string> = {};
+    return this.request<Array<SuperEvent>>(
+      "GET",
+      `/api/v1/superadmin/activity` + (query.toString() ? `?${query}` : ''),
+      { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** One stored photo (audited) */
+  async superadminFrame(captureId: string, index: number, options: { signal?: AbortSignal } = {}): Promise<void> {
+    const query = new URLSearchParams();
+    const headers: Record<string, string> = {};
+    return this.request<void>(
+      "GET",
+      `/api/v1/superadmin/captures/${captureId}/frames/${index}` + (query.toString() ? `?${query}` : ''),
+      { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** Everybody's place on the display axes */
+  async superadminMap(options: { signal?: AbortSignal } = {}): Promise<SuperMap> {
+    const query = new URLSearchParams();
+    const headers: Record<string, string> = {};
+    return this.request<SuperMap>(
+      "GET",
+      `/api/v1/superadmin/map` + (query.toString() ? `?${query}` : ''),
+      { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** Counters of the client lane */
+  async superadminOverview(options: { signal?: AbortSignal } = {}): Promise<SuperOverview> {
+    const query = new URLSearchParams();
+    const headers: Record<string, string> = {};
+    return this.request<SuperOverview>(
+      "GET",
+      `/api/v1/superadmin/overview` + (query.toString() ? `?${query}` : ''),
+      { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** Everybody who signed in */
+  async superadminPeople(options: { signal?: AbortSignal } = {}): Promise<Array<SuperPerson>> {
+    const query = new URLSearchParams();
+    const headers: Record<string, string> = {};
+    return this.request<Array<SuperPerson>>(
+      "GET",
+      `/api/v1/superadmin/people` + (query.toString() ? `?${query}` : ''),
+      { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** One person: masked profile, captures, per-frame checks, attempts */
+  async superadminPerson(personId: string, options: { signal?: AbortSignal } = {}): Promise<SuperPersonDetail> {
+    const query = new URLSearchParams();
+    const headers: Record<string, string> = {};
+    return this.request<SuperPersonDetail>(
+      "GET",
+      `/api/v1/superadmin/people/${personId}` + (query.toString() ? `?${query}` : ''),
+      { body: undefined, headers, signal: options.signal },
+    );
+  }
+  /** Set the owner's name and colour for a person */
+  async superadminSetLabel(personId: string, body: SuperLabelInput, options: { signal?: AbortSignal } = {}): Promise<SuperLabel> {
+    const query = new URLSearchParams();
+    const headers: Record<string, string> = {};
+    return this.request<SuperLabel>(
+      "PUT",
+      `/api/v1/superadmin/people/${personId}/label` + (query.toString() ? `?${query}` : ''),
+      { body: body, headers, signal: options.signal },
     );
   }
   /** Read k-thresholded product funnel and reliability aggregates */

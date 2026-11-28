@@ -1,0 +1,239 @@
+//
+//  SuperAdminModel.swift
+//  What the owner's console shows, loaded from /api/v1/superadmin (ADR-018). Owned by AppModel, above the views,
+//  because a language switch rebuilds every view. Photos are kept in memory only, a few at a time, and are
+//  dropped when the session ends; nothing image-shaped is written to disk.
+//
+
+import SwiftUI
+import UIKit
+
+@MainActor
+final class SuperAdminModel: ObservableObject {
+  @Published private(set) var overview: SuperOverview?
+  @Published private(set) var people: [SuperPerson] = []
+  @Published private(set) var events: [SuperEvent] = []
+  @Published private(set) var map: SuperMap?
+  @Published private(set) var details: [String: SuperPersonDetail] = [:]
+  @Published private(set) var loading = false
+  /// The last refresh did not reach the server (or the role was taken back).
+  @Published private(set) var failed = false
+  @Published private(set) var lastLoaded: Date?
+  /// Small previews, by "capture/index".
+  @Published private(set) var thumbs: [String: UIImage] = [:]
+  @Published private(set) var missingPhotos: Set<String> = []
+  @Published private(set) var savingLabel = false
+  /// nil = nothing to say; true = saved; false = the save failed.
+  @Published var labelSaved: Bool?
+
+  private static let thumbLimit = 60
+  private static let dataLimit = 12
+
+  private let api: ClientAPI
+  /// CI screenshots only: the content is synthetic and no request is ever made.
+  private var demo = false
+  /// The JPEG bytes of the photos opened last, newest at the end.
+  private var photoData: [(key: String, data: Data)] = []
+  private var thumbOrder: [String] = []
+  private var loadingPhotos: Set<String> = []
+
+  init(api: ClientAPI) {
+    self.api = api
+  }
+
+  /// The session ended: nothing about other people stays in memory.
+  func reset() {
+    overview = nil
+    people = []
+    events = []
+    map = nil
+    details = [:]
+    failed = false
+    lastLoaded = nil
+    thumbs = [:]
+    missingPhotos = []
+    photoData = []
+    thumbOrder = []
+    loadingPhotos = []
+    labelSaved = nil
+  }
+
+  /// CI screenshots only (`SuperAdminDemo`): adopts synthetic content and stops every request.
+  func adoptDemo(
+    overview: SuperOverview?, people: [SuperPerson], events: [SuperEvent], map: SuperMap?,
+    detail: SuperPersonDetail?
+  ) {
+    demo = true
+    self.overview = overview
+    self.people = people
+    self.events = events
+    self.map = map
+    if let detail { details[detail.person.id] = detail }
+    failed = false
+    lastLoaded = Date()
+  }
+
+  // MARK: loading
+
+  func refresh() async {
+    if loading || demo { return }
+    loading = true
+    defer { loading = false }
+    do {
+      async let overviewCall = api.superOverview()
+      async let peopleCall = api.superPeople()
+      async let eventsCall = api.superActivity(limit: 60)
+      async let mapCall = api.superMap()
+      let (newOverview, newPeople, newEvents, newMap) = try await (overviewCall, peopleCall, eventsCall, mapCall)
+      overview = newOverview
+      people = newPeople
+      events = newEvents
+      map = newMap
+      failed = false
+      lastLoaded = Date()
+    } catch {
+      failed = true
+    }
+  }
+
+  func loadPerson(_ id: String) async {
+    if demo { return }
+    if let detail = try? await api.superPerson(id: id) {
+      details[id] = detail
+    }
+  }
+
+  func person(_ id: String) -> SuperPerson? {
+    details[id]?.person ?? people.first { $0.id == id }
+  }
+
+  /// Saves the owner's name and colour for a person, then reloads what shows them.
+  func saveLabel(personId: String, name: String, color: String) async {
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty, !savingLabel, !demo else { return }
+    savingLabel = true
+    labelSaved = nil
+    defer { savingLabel = false }
+    do {
+      _ = try await api.superSetLabel(personId: personId, name: String(trimmed.prefix(48)), color: color)
+      labelSaved = true
+      await loadPerson(personId)
+      await refresh()
+    } catch {
+      labelSaved = false
+    }
+  }
+
+  // MARK: photos
+
+  /// Loads one stored photo and keeps a small preview of it. The server records the read.
+  func loadPhoto(captureId: String, index: Int) async {
+    let key = SuperAdminText.photoKey(captureId, index)
+    if demo || thumbs[key] != nil || missingPhotos.contains(key) || loadingPhotos.contains(key) { return }
+    loadingPhotos.insert(key)
+    defer { loadingPhotos.remove(key) }
+    guard let data = try? await api.superFrame(captureId: captureId, index: index), let image = UIImage(data: data)
+    else {
+      missingPhotos.insert(key)
+      return
+    }
+    let side: CGFloat = 360
+    let scale = min(1, side / max(image.size.width, 1))
+    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    let thumb = image.preparingThumbnail(of: size) ?? image
+    thumbs[key] = thumb
+    thumbOrder.append(key)
+    while thumbOrder.count > Self.thumbLimit {
+      thumbs[thumbOrder.removeFirst()] = nil
+    }
+    photoData.removeAll { $0.key == key }
+    photoData.append((key: key, data: data))
+    while photoData.count > Self.dataLimit { photoData.removeFirst() }
+  }
+
+  /// The photo at full size, for the one that is open. Fetched again when its bytes were let go.
+  func fullPhoto(captureId: String, index: Int) async -> UIImage? {
+    let key = SuperAdminText.photoKey(captureId, index)
+    if demo { return nil }
+    if let kept = photoData.first(where: { $0.key == key }) { return UIImage(data: kept.data) }
+    guard let data = try? await api.superFrame(captureId: captureId, index: index) else { return nil }
+    return UIImage(data: data)
+  }
+}
+
+/// Small pure helpers of the console's views.
+enum SuperAdminText {
+  /// The colours offered for a person's label; any other colour comes from the system picker.
+  static let palette = ["#2563EB", "#EA580C", "#16A34A", "#DC2626", "#9333EA", "#0891B2", "#CA8A04", "#DB2777"]
+
+  /// The key of one stored photo in the console's in-memory caches.
+  static func photoKey(_ captureId: String, _ index: Int) -> String { "\(captureId)/\(index)" }
+
+  /// A capture status or an attempt outcome in words; the raw code when the app has no sentence for it.
+  static func status(_ code: String?) -> String {
+    guard let code, !code.isEmpty else { return "" }
+    let key = "admin.status.\(code)"
+    let text = s(key)
+    return text == key ? code : text
+  }
+
+  /// A reason code in words when the app has a sentence for it («more.*»), else the code itself.
+  static func reason(_ code: String) -> String {
+    let key = "more.\(code)"
+    let text = s(key)
+    return text == key ? code : text
+  }
+
+  /// The name of a server check or of a camera condition in words, else the code itself.
+  static func checkName(_ code: String) -> String {
+    let key = "admin.checkname.\(code)"
+    let text = s(key)
+    return text == key ? code : text
+  }
+
+  static func check(_ value: String) -> String {
+    let key = "admin.check.\(value)"
+    let text = s(key)
+    return text == key ? value : text
+  }
+
+  /// "اليوم 14:05" style: the day and the time, in the interface language with Latin digits.
+  static func when(_ iso: String?) -> String {
+    guard let iso, let date = ISO8601DateFormatter.lenient(iso) else { return "" }
+    let f = DateFormatter()
+    f.locale = Locale(identifier: L10n.lang == .ar ? "ar@numbers=latn" : "en")
+    f.dateStyle = .medium
+    f.timeStyle = .short
+    f.doesRelativeDateFormatting = true
+    return f.string(from: date)
+  }
+
+  static func name(_ person: SuperPerson) -> String {
+    person.label?.name ?? person.first_name ?? s("admin.no_name")
+  }
+
+  static func number(_ value: Double?, digits: Int = 0) -> String {
+    guard let value else { return "–" }
+    return String(format: "%.\(digits)f", value)
+  }
+}
+
+extension Color {
+  /// "#RRGGBB" → a colour; nil for anything else.
+  init?(hex: String?) {
+    guard let hex, hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) else {
+      return nil
+    }
+    self.init(
+      .sRGB, red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
+      blue: Double(value & 0xFF) / 255, opacity: 1)
+  }
+
+  /// "#RRGGBB" of this colour in sRGB.
+  var hexString: String {
+    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+    UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+    func byte(_ v: CGFloat) -> Int { Int((min(1, max(0, v)) * 255).rounded()) }
+    return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
+  }
+}
