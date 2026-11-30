@@ -1,8 +1,10 @@
 name: TestFlight upload (native iOS)
 # Manual. Builds the native SwiftUI app (apps/ios) and uploads it to TestFlight with the App Store Connect key.
 # Needs the repository secret ASC_KEY_P8 (set by the owner) and the variables APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID.
-# The team has no registered devices, so the archive is made unsigned and the export signs it for the App Store
-# with a cloud-managed distribution certificate (the route proven on another app of the same team).
+# The team has no registered devices, so the archive is made unsigned and the export signs it for the App Store.
+# Signing: the repository secret IOS_SIGNING_BUNDLE (base64 tar of the owner's Apple Distribution .p12, its App Store
+# profile and the EAS credentials.json holding the .p12 password) -- the same certificate and profile the EAS builds
+# use. Cloud signing is not used: the API key's role does not allow it ("Cloud signing permission error").
 on:
   workflow_dispatch:
 permissions:
@@ -23,6 +25,7 @@ jobs:
         run: |
           for v in TEAM KEY_ID ISSUER; do [ -n "${!v}" ] || { echo "missing variable $v"; exit 1; }; done
           [ -n "${{ secrets.ASC_KEY_P8 }}" ] || { echo "missing secret ASC_KEY_P8"; exit 1; }
+          [ -n "${{ secrets.IOS_SIGNING_BUNDLE }}" ] || { echo "missing secret IOS_SIGNING_BUNDLE"; exit 1; }
           echo "BUILD=$((100 + BUILD_NUMBER))" >> "$GITHUB_ENV"
       - name: Xcode
         run: bash ci/select-xcode.sh
@@ -65,6 +68,31 @@ jobs:
           openssl pkey -in "$key" -noout 2>/dev/null || { echo "ASC_KEY_P8 is not a complete private key (body length ${#body}; a P-256 key has about 184)"; exit 1; }
           echo "the key parses as a private key"
           echo "KEY_PATH=$key" >> "$GITHUB_ENV"
+      - name: Signing certificate and profile
+        env:
+          BUNDLE: ${{ secrets.IOS_SIGNING_BUNDLE }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/signing"; mkdir -p "$d"
+          printf '%s' "$BUNDLE" | tr -d ' \r\n\t' | base64 -D > "$d/bundle.tar" || { echo "IOS_SIGNING_BUNDLE is not base64"; exit 1; }
+          tar -xf "$d/bundle.tar" -C "$d"
+          for f in dist.p12 profile.mobileprovision credentials.json; do [ -s "$d/$f" ] || { echo "bundle lacks $f"; exit 1; }; done
+          pw=$(jq -r '.ios.distributionCertificate.password' "$d/credentials.json")
+          kc="$RUNNER_TEMP/signing.keychain-db"; kpw=$(openssl rand -hex 16)
+          security create-keychain -p "$kpw" "$kc"
+          security set-keychain-settings -lut 3600 "$kc"
+          security unlock-keychain -p "$kpw" "$kc"
+          security import "$d/dist.p12" -k "$kc" -P "$pw" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kpw" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$kc" | grep -c "Apple Distribution" | xargs -I{} echo "distribution identities: {}"
+          security cms -D -i "$d/profile.mobileprovision" > "$d/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$d/profile.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$d/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+          echo "profile: $(/usr/libexec/PlistBuddy -c 'Print Name' "$d/profile.plist") $uuid"
+          echo "PROFILE_UUID=$uuid" >> "$GITHUB_ENV"
+          rm -f "$d/bundle.tar" "$d/dist.p12" "$d/credentials.json"
       - name: Archive (Release, unsigned)
         working-directory: apps/ios
         run: |
@@ -85,9 +113,11 @@ jobs:
       - name: Export locally and check the signed app
         working-directory: apps/ios
         run: |
-          sed -e "s/__TEAM__/$TEAM/" -e "s#<string>upload</string>#<string>export</string>#" "$GITHUB_WORKSPACE/ci/ExportOptions.plist" > build/ExportLocal.plist
+          sed -e "s/__TEAM__/$TEAM/" -e "s#<string>automatic</string>#<string>manual</string>#" \
+            -e "s#<key>signingStyle</key>#<key>signingCertificate</key><string>Apple Distribution</string><key>provisioningProfiles</key><dict><key>ai.facetype</key><string>$PROFILE_UUID</string></dict><key>signingStyle</key>#" \
+            -e "s#<string>upload</string>#<string>export</string>#" "$GITHUB_WORKSPACE/ci/ExportOptions.plist" > build/ExportLocal.plist
           xcodebuild -exportArchive -archivePath build/FaceType.xcarchive -exportOptionsPlist build/ExportLocal.plist \
-            -exportPath build/local -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" \
+            -exportPath build/local -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" > export-local.log 2>&1 \
             || { grep -E "error|Error" export-local.log | sort -u | head -60; tail -60 export-local.log; exit 1; }
           mkdir -p build/check && unzip -q -o build/local/*.ipa -d build/check
@@ -99,15 +129,19 @@ jobs:
       - name: Export and upload to App Store Connect
         working-directory: apps/ios
         run: |
-          sed "s/__TEAM__/$TEAM/" "$GITHUB_WORKSPACE/ci/ExportOptions.plist" > build/ExportOptions.plist
+          sed -e "s/__TEAM__/$TEAM/" -e "s#<string>automatic</string>#<string>manual</string>#" \
+            -e "s#<key>signingStyle</key>#<key>signingCertificate</key><string>Apple Distribution</string><key>provisioningProfiles</key><dict><key>ai.facetype</key><string>$PROFILE_UUID</string></dict><key>signingStyle</key>#" \
+            "$GITHUB_WORKSPACE/ci/ExportOptions.plist" > build/ExportOptions.plist
           xcodebuild -exportArchive -archivePath build/FaceType.xcarchive -exportOptionsPlist build/ExportOptions.plist \
-            -exportPath build/export -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" \
+            -exportPath build/export -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 \
             || { grep -E "error|Error" export.log | sort -u | head -60; tail -60 export.log; exit 1; }
           tail -20 export.log
-      - name: Remove the key
+      - name: Remove the key and the signing keychain
         if: always()
-        run: rm -rf "$RUNNER_TEMP/keys"
+        run: |
+          rm -rf "$RUNNER_TEMP/keys" "$RUNNER_TEMP/signing"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
