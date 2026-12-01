@@ -108,14 +108,16 @@ final class SuperAdminModel: ObservableObject {
   }
 
   /// Saves the owner's name and colour for a person, then reloads what shows them.
-  func saveLabel(personId: String, name: String, color: String) async {
+  /// `personality` is one of the 16 codes, or nil to clear it.
+  func saveLabel(personId: String, name: String, color: String, personality: String?) async {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !savingLabel, !demo else { return }
     savingLabel = true
     labelSaved = nil
     defer { savingLabel = false }
     do {
-      _ = try await api.superSetLabel(personId: personId, name: String(trimmed.prefix(48)), color: color)
+      _ = try await api.superSetLabel(
+        personId: personId, name: String(trimmed.prefix(48)), color: color, personality: personality)
       labelSaved = true
       await loadPerson(personId)
       await refresh()
@@ -215,6 +217,73 @@ enum SuperAdminText {
   static func number(_ value: Double?, digits: Int = 0) -> String {
     guard let value else { return "–" }
     return String(format: "%.\(digits)f", value)
+  }
+
+  // MARK: research standards and the personality ranking (ADR-019)
+
+  /// The sixteen four-letter personality codes, in the server's order.
+  static let personalityCodes: [String] = {
+    var codes: [String] = []
+    for a in ["E", "I"] {
+      for b in ["S", "N"] {
+        for c in ["T", "F"] {
+          for d in ["J", "P"] { codes.append(a + b + c + d) }
+        }
+      }
+    }
+    return codes
+  }()
+
+  /// "" (none) or one of the codes, as the label editor's picker holds it; anything else becomes "".
+  static func pickerCode(_ code: String?) -> String {
+    guard let code = code?.uppercased(), personalityCodes.contains(code) else { return "" }
+    return code
+  }
+
+  /// A share or a fraction clamped to 0...1 for a bar.
+  static func unit(_ value: Double) -> Double {
+    value.isFinite ? min(1, max(0, value)) : 0
+  }
+
+  /// "37%".
+  static func percent(_ value: Double) -> String {
+    "\(Int((unit(value) * 100).rounded()))%"
+  }
+
+  /// The length of each code's bar: the nearest code gets a full bar, a code twice as far a half one,
+  /// a code without anchors none.
+  static func closeness(_ scores: [SuperPersonalityScore]) -> [String: Double] {
+    let nearest = scores.compactMap(\.distance).filter { $0 > 0 }.min()
+    var out: [String: Double] = [:]
+    for score in scores {
+      guard let d = score.distance else {
+        out[score.code] = 0
+        continue
+      }
+      if d <= 0 {
+        out[score.code] = 1
+      } else if let nearest {
+        out[score.code] = unit(nearest / d)
+      } else {
+        out[score.code] = 1
+      }
+    }
+    return out
+  }
+
+  /// "البعد 0.42 R · 3 مراجع", or "لا مرجع" for a code nobody was labelled with.
+  static func rankLine(_ score: SuperPersonalityScore) -> String {
+    guard let d = score.distance else { return s("admin.rank_no_anchors") }
+    return s("admin.rank_distance", ["value": number(d, digits: 2)]) + " · "
+      + s("admin.rank_anchors", ["value": score.n_anchors])
+  }
+
+  /// The list row's research line: "القسم 2 · INTJ"; empty when there is neither.
+  static func rowResearch(_ person: SuperPerson) -> String {
+    var parts: [String] = []
+    if let k4 = person.standards?.k4 { parts.append(s("admin.std_type", ["value": k4.type])) }
+    if let code = person.label?.personality, !code.isEmpty { parts.append(code) }
+    return parts.joined(separator: " · ")
   }
 }
 

@@ -1169,16 +1169,18 @@ export interface SuperFrame {
   "gyro_deg_s": null | number;
 }
 
-/** The owner's own name and colour for one person. */
+/** The owner's own name and colour for one person, and the personality he knows him to have. */
 export interface SuperLabel {
   "name": string;
   "color": string;
   "updated_at": string;
+  "personality": null | string;
 }
 
 export interface SuperLabelInput {
   "name": string;
   "color": string;
+  "personality"?: null | string;
 }
 
 export interface SuperMap {
@@ -1195,6 +1197,15 @@ export interface SuperMapPoint {
   "y": number;
   "captures": number;
   "frames": number;
+}
+
+/** One of the labelled people nearest in the frozen-atlas coordinates. */
+export interface SuperNeighbour {
+  "id": string;
+  "name": string;
+  "color": string;
+  "personality": string;
+  "distance": number;
 }
 
 export interface SuperOverview {
@@ -1228,6 +1239,7 @@ export interface SuperPerson {
   "last_status": null | string;
   "label": SuperLabel | null;
   "place": SuperPlace | null;
+  "standards": SuperStandards | null;
 }
 
 export interface SuperPersonDetail {
@@ -1248,6 +1260,7 @@ export interface SuperPersonDetail {
   "last_status": null | string;
   "label": SuperLabel | null;
   "place": SuperPlace | null;
+  "standards": SuperStandards | null;
   "id_document_type": null | string;
   "id_issuing_country": null | string;
   "id_last4": null | string;
@@ -1257,6 +1270,25 @@ export interface SuperPersonDetail {
   "consent_at": null | string;
   "capture_list": Array<SuperCapture>;
   "attempts": Array<SuperAttempt>;
+  "personality_ranking": SuperPersonalityRanking | null;
+}
+
+/** The 16 codes ordered by nearness of the numbers (ADR-019). Owner-only; not a diagnosis. */
+export interface SuperPersonalityRanking {
+  "basis": string;
+  "version": string;
+  "scale_r": number;
+  "anchors": number;
+  "codes": Array<SuperPersonalityScore>;
+  "nearest_people": Array<SuperNeighbour>;
+}
+
+/** How near one person's numbers are to the people the owner labelled with one code. */
+export interface SuperPersonalityScore {
+  "code": string;
+  "n_anchors": number;
+  "distance": null | number;
+  "nearest_anchor": null | number;
 }
 
 /** A place on the display axes: a drawing aid, never a type or a decision. */
@@ -1265,6 +1297,20 @@ export interface SuperPlace {
   "y": number;
   "captures": number;
   "frames": number;
+}
+
+/** A person's soft types under one research standard (ADR-019): a research display only. */
+export interface SuperStandard {
+  "type": number;
+  "shares": Array<number>;
+  "version": string;
+  "captures_used": number;
+  "comparison_only": boolean;
+}
+
+export interface SuperStandards {
+  "k4": SuperStandard | null;
+  "k8": SuperStandard | null;
 }
 
 export interface TrackingConsentRequest {

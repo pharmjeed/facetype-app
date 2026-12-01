@@ -14,6 +14,54 @@ struct SuperLabel: Decodable, Equatable {
   /// "#RRGGBB".
   let color: String
   let updated_at: String?
+  /// One of the 16 four-letter codes the owner set for this person (ADR-019), or nil.
+  let personality: String?
+}
+
+/// A person's soft types under one research standard (ADR-019): a research display, not a result.
+struct SuperStandard: Decodable, Equatable {
+  /// The type with the largest share, 1-based.
+  let type: Int
+  let shares: [Double]
+  let version: String?
+  let captures_used: Int?
+  /// The eight-type candidate failed the final held-out test: shown for comparison only.
+  let comparison_only: Bool?
+}
+
+struct SuperStandards: Decodable, Equatable {
+  /// Five directions dropped, four types: the authoritative standard.
+  let k4: SuperStandard?
+  /// Four directions dropped, eight types: comparison only.
+  let k8: SuperStandard?
+}
+
+/// How near a person's numbers are to the people the owner labelled with one code (distances in R units).
+struct SuperPersonalityScore: Decodable, Equatable, Identifiable {
+  let code: String
+  let n_anchors: Int
+  let distance: Double?
+  let nearest_anchor: Double?
+
+  var id: String { code }
+}
+
+struct SuperNeighbour: Decodable, Equatable, Identifiable {
+  let id: String
+  let name: String
+  let color: String?
+  let personality: String
+  let distance: Double
+}
+
+/// The 16 codes ordered by nearness of the numbers (ADR-019). Owner-only; not a diagnosis.
+struct SuperPersonalityRanking: Decodable, Equatable {
+  let basis: String
+  let version: String?
+  let scale_r: Double?
+  let anchors: Int
+  let codes: [SuperPersonalityScore]
+  let nearest_people: [SuperNeighbour]
 }
 
 /// A place on the display axes: a drawing aid, never a type or a decision.
@@ -42,6 +90,8 @@ struct SuperPerson: Decodable, Equatable, Identifiable {
   let last_status: String?
   let label: SuperLabel?
   let place: SuperPlace?
+  /// Nil until a complete capture carries research-standard types (and on an older server).
+  let standards: SuperStandards?
 }
 
 struct SuperFrame: Decodable, Equatable, Identifiable {
@@ -102,10 +152,12 @@ struct SuperPersonDetail: Decodable, Equatable {
   let consent_at: String?
   let capture_list: [SuperCapture]
   let attempts: [SuperAttempt]
+  /// Nil while the person has no complete capture with atlas coordinates (and on an older server).
+  let personality_ranking: SuperPersonalityRanking?
 
   private enum Keys: String, CodingKey {
     case id_document_type, id_issuing_country, id_last4, phone_last4
-    case consent_version, consent_research_use, consent_at, capture_list, attempts
+    case consent_version, consent_research_use, consent_at, capture_list, attempts, personality_ranking
   }
 
   init(from decoder: Decoder) throws {
@@ -120,6 +172,7 @@ struct SuperPersonDetail: Decodable, Equatable {
     consent_at = try c.decodeIfPresent(String.self, forKey: .consent_at)
     capture_list = try c.decodeIfPresent([SuperCapture].self, forKey: .capture_list) ?? []
     attempts = try c.decodeIfPresent([SuperAttempt].self, forKey: .attempts) ?? []
+    personality_ranking = try c.decodeIfPresent(SuperPersonalityRanking.self, forKey: .personality_ranking)
   }
 }
 
@@ -179,9 +232,13 @@ extension ClientAPI {
     try decode(SuperPersonDetail.self, try await request("GET", Self.superRoot + "/people/\(Self.escape(id))"))
   }
 
-  func superSetLabel(personId: String, name: String, color: String) async throws -> SuperLabel {
-    let data = try await request(
-      "PUT", Self.superRoot + "/people/\(Self.escape(personId))/label", body: ["name": name, "color": color])
+  /// Saves the owner's label. `personality` nil clears the code (sent as JSON null).
+  func superSetLabel(personId: String, name: String, color: String, personality: String?) async throws
+    -> SuperLabel
+  {
+    let code: Any = personality.map { $0 as Any } ?? NSNull()
+    let body: [String: Any] = ["name": name, "color": color, "personality": code]
+    let data = try await request("PUT", Self.superRoot + "/people/\(Self.escape(personId))/label", body: body)
     return try decode(SuperLabel.self, data)
   }
 

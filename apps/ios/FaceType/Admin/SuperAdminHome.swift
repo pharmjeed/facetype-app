@@ -189,6 +189,9 @@ struct SuperPersonRow: View {
     return parts.joined(separator: " · ")
   }
 
+  /// The four-section type (ADR-019) and the personality code the owner set, when there are any.
+  private var research: String { SuperAdminText.rowResearch(person) }
+
   private var state: String {
     var parts: [String] = []
     if let status = person.last_status { parts.append(SuperAdminText.status(status)) }
@@ -205,6 +208,7 @@ struct SuperPersonRow: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(SuperAdminText.name(person)).font(.body.weight(.semibold))
         if !subtitle.isEmpty { Text(subtitle).font(.footnote).foregroundStyle(.secondary) }
+        if !research.isEmpty { Text(research).font(.footnote.weight(.medium)).foregroundStyle(Color.accentColor) }
       }
       Spacer(minLength: 8)
       Text(state).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.trailing)

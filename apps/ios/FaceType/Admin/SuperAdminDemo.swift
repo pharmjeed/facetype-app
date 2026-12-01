@@ -21,23 +21,38 @@ enum SuperAdminDemo {
       "created_at": "2026-11-23T08:00:00Z", "first_name": "سالم", "sex": "male", "age_years": 31,
       "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 3, "complete_captures": 2,
       "last_capture_at": "2026-11-29T09:20:00Z", "last_status": "complete",
-      "label": {"name": "الأول", "color": "#2563EB", "updated_at": "2026-11-29T09:00:00Z"},
-      "place": {"x": -0.62, "y": 0.41, "captures": 2, "frames": 20}},
+      "label": {"name": "الأول", "color": "#2563EB", "updated_at": "2026-11-29T09:00:00Z", "personality": "INTJ"},
+      "place": {"x": -0.62, "y": 0.41, "captures": 2, "frames": 20},
+      "standards": {
+       "k4": {"type": 1, "shares": [0.52, 0.17, 0.2, 0.11], "version": "a770_drop5_k4", "captures_used": 2,
+              "comparison_only": false},
+       "k8": {"type": 3, "shares": [0.1, 0.12, 0.31, 0.09, 0.08, 0.13, 0.1, 0.07], "version": "a779_drop4_k8",
+              "captures_used": 2, "comparison_only": true}}},
      {"id": "cla_00000000000000000000000000000002", "state": "active", "provider": "google", "is_self": false,
       "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
       "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
       "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
-      "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z"},
-      "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10}},
+      "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z", "personality": null},
+      "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
+      "standards": {
+       "k4": {"type": 2, "shares": [0.18, 0.46, 0.21, 0.15], "version": "a770_drop5_k4", "captures_used": 1,
+              "comparison_only": false},
+       "k8": {"type": 5, "shares": [0.08, 0.11, 0.06, 0.12, 0.27, 0.14, 0.13, 0.09], "version": "a779_drop4_k8",
+              "captures_used": 1, "comparison_only": true}}},
      {"id": "cla_00000000000000000000000000000003", "state": "active", "provider": "apple", "is_self": false,
       "created_at": "2026-11-29T07:00:00Z", "first_name": "خالد", "sex": "male", "age_years": 44,
       "nationality": "EG", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 2,
-      "last_capture_at": "2026-11-29T07:40:00Z", "last_status": "complete", "label": null,
-      "place": {"x": 0.25, "y": 1.52, "captures": 2, "frames": 20}},
+      "last_capture_at": "2026-11-29T07:40:00Z", "last_status": "complete",
+      "label": {"name": "الثالث", "color": "#16A34A", "updated_at": "2026-11-29T08:40:00Z", "personality": "ISTP"},
+      "place": {"x": 0.25, "y": 1.52, "captures": 2, "frames": 20},
+      "standards": {
+       "k4": {"type": 3, "shares": [0.12, 0.22, 0.49, 0.17], "version": "a770_drop5_k4", "captures_used": 2,
+              "comparison_only": false},
+       "k8": null}},
      {"id": "cla_00000000000000000000000000000004", "state": "active", "provider": "google", "is_self": false,
       "created_at": "2026-11-29T09:05:00Z", "first_name": null, "sex": null, "age_years": null,
       "nationality": null, "has_profile": false, "has_consent": false, "captures": 0, "complete_captures": 0,
-      "last_capture_at": null, "last_status": null, "label": null, "place": null}]
+      "last_capture_at": null, "last_status": null, "label": null, "place": null, "standards": null}]
     """
 
   static let events = """
@@ -53,7 +68,7 @@ enum SuperAdminDemo {
       "person_name": "الثاني", "color": "#EA580C", "status": "timed_out", "reasons": ["light", "facing"],
       "capture_id": null},
      {"at": "2026-11-29T07:00:00Z", "kind": "consented", "person_id": "cla_00000000000000000000000000000003",
-      "person_name": "خالد", "color": null, "status": null, "reasons": [], "capture_id": null},
+      "person_name": "الثالث", "color": "#16A34A", "status": null, "reasons": [], "capture_id": null},
      {"at": "2026-11-28T20:00:00Z", "kind": "left", "person_id": null, "person_name": null, "color": null,
       "status": null, "reasons": [], "capture_id": null}]
     """
@@ -65,7 +80,7 @@ enum SuperAdminDemo {
        "captures": 2, "frames": 20},
       {"id": "cla_00000000000000000000000000000002", "name": "الثاني", "color": "#EA580C", "x": 1.18, "y": -0.35,
        "captures": 1, "frames": 10},
-      {"id": "cla_00000000000000000000000000000003", "name": "خالد", "color": null, "x": 0.25, "y": 1.52,
+      {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "x": 0.25, "y": 1.52,
        "captures": 2, "frames": 20}]}
     """
 
@@ -74,8 +89,13 @@ enum SuperAdminDemo {
      "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
      "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
      "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
-     "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z"},
+     "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z", "personality": null},
      "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
+     "standards": {
+       "k4": {"type": 2, "shares": [0.18, 0.46, 0.21, 0.15], "version": "a770_drop5_k4", "captures_used": 1,
+              "comparison_only": false},
+       "k8": {"type": 5, "shares": [0.08, 0.11, 0.06, 0.12, 0.27, 0.14, 0.13, 0.09], "version": "a779_drop4_k8",
+              "captures_used": 1, "comparison_only": true}},
      "id_document_type": "national_id", "id_issuing_country": "SA", "id_last4": "0008", "phone_last4": "5678",
      "consent_version": "client-terms-v1", "consent_research_use": true, "consent_at": "2026-11-28T17:32:00Z",
      "capture_list": [
@@ -110,7 +130,31 @@ enum SuperAdminDemo {
        "reason_counts": {"light": 212, "facing": 96, "distance_or_size": 40},
        "created_at": "2026-11-29T08:07:00Z"},
       {"outcome": "complete", "duration_ms": 41000, "attempts": 1, "reason_counts": {"facing": 31},
-       "created_at": "2026-11-28T17:41:00Z"}]}
+       "created_at": "2026-11-28T17:41:00Z"}],
+     "personality_ranking": {
+      "basis": "atlas_drop5_k4", "version": "atlas_drop5_k4_v1", "scale_r": 19.464, "anchors": 2,
+      "codes": [
+      {"code": "INTJ", "n_anchors": 1, "distance": 0.8412, "nearest_anchor": 0.8412},
+      {"code": "ISTP", "n_anchors": 1, "distance": 1.1236, "nearest_anchor": 1.1236},
+      {"code": "ENFJ", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ENFP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ENTJ", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ENTP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ESFJ", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ESFP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ESTJ", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ESTP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "INFJ", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "INFP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "INTP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ISFJ", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ISFP", "n_anchors": 0, "distance": null, "nearest_anchor": null},
+      {"code": "ISTJ", "n_anchors": 0, "distance": null, "nearest_anchor": null}],
+      "nearest_people": [
+       {"id": "cla_00000000000000000000000000000001", "name": "الأول", "color": "#2563EB", "personality": "INTJ",
+        "distance": 0.8412},
+       {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "personality": "ISTP",
+        "distance": 1.1236}]}}
     """
 
   static func parse<T: Decodable>(_ type: T.Type, _ json: String) -> T? {

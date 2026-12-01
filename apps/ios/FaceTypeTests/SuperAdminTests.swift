@@ -30,7 +30,7 @@ final class SuperAdminTests: XCTestCase {
     let map = try XCTUnwrap(SuperAdminDemo.parse(SuperMap.self, SuperAdminDemo.map))
     XCTAssertEqual(map.points.count, 3)
     XCTAssertEqual(map.rings?.count, 3)
-    XCTAssertNil(map.points[2].color)
+    XCTAssertEqual(map.points[2].color, "#16A34A")
 
     let detail = try XCTUnwrap(SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
     XCTAssertEqual(detail.person.id, SuperAdminDemo.personId)
@@ -43,6 +43,65 @@ final class SuperAdminTests: XCTestCase {
     XCTAssertEqual(detail.capture_list[0].frames?.first?.quality?["glasses"], "fail")
     XCTAssertEqual(detail.capture_list[0].server_checks?["glasses"], .string("failed"))
     XCTAssertEqual(detail.attempts.first?.reason_counts?["light"], 212)
+  }
+
+  /// ADR-019: the label's personality code, the two research standards and the personality ranking.
+  func testTheConsoleReadsTheStandardsAndTheRanking() throws {
+    let people = try XCTUnwrap(SuperAdminDemo.parse([SuperPerson].self, SuperAdminDemo.people))
+    XCTAssertEqual(people[0].label?.personality, "INTJ")
+    XCTAssertNil(people[1].label?.personality)
+    XCTAssertEqual(people[0].standards?.k4?.type, 1)
+    XCTAssertEqual(people[0].standards?.k4?.shares.count, 4)
+    XCTAssertEqual(people[0].standards?.k8?.shares.count, 8)
+    XCTAssertEqual(people[0].standards?.k8?.comparison_only, true)
+    XCTAssertEqual(people[0].standards?.k4?.comparison_only, false)
+    XCTAssertNil(people[2].standards?.k8)
+    XCTAssertNil(people[3].standards)
+    XCTAssertEqual(SuperAdminText.rowResearch(people[0]), "\(s("admin.std_type", ["value": 1])) · INTJ")
+    XCTAssertEqual(SuperAdminText.rowResearch(people[3]), "")
+
+    let detail = try XCTUnwrap(SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
+    XCTAssertEqual(detail.person.standards?.k4?.type, 2)
+    let ranking = try XCTUnwrap(detail.personality_ranking)
+    XCTAssertEqual(ranking.basis, "atlas_drop5_k4")
+    XCTAssertEqual(ranking.anchors, 2)
+    XCTAssertEqual(ranking.codes.count, 16)
+    XCTAssertEqual(Set(ranking.codes.map(\.code)), Set(SuperAdminText.personalityCodes))
+    XCTAssertEqual(ranking.codes.first?.code, "INTJ")
+    XCTAssertNil(ranking.codes.last?.distance)
+    XCTAssertEqual(ranking.nearest_people.map(\.personality), ["INTJ", "ISTP"])
+
+    // An older server sends none of the new fields: everything still decodes.
+    let older = try JSONDecoder().decode(
+      SuperPersonDetail.self,
+      from: Data(#"{"id": "cla_9", "label": {"name": "x", "color": "#000000"}, "capture_list": [], "attempts": []}"#.utf8))
+    XCTAssertNil(older.personality_ranking)
+    XCTAssertNil(older.person.standards)
+    XCTAssertNil(older.person.label?.personality)
+  }
+
+  func testTheRankingHelpers() {
+    XCTAssertEqual(SuperAdminText.personalityCodes.count, 16)
+    XCTAssertEqual(Set(SuperAdminText.personalityCodes).count, 16)
+    XCTAssertEqual(SuperAdminText.personalityCodes.first, "ESTJ")
+    XCTAssertEqual(SuperAdminText.pickerCode("intj"), "INTJ")
+    XCTAssertEqual(SuperAdminText.pickerCode(nil), "")
+    XCTAssertEqual(SuperAdminText.pickerCode("ABCD"), "")
+    XCTAssertEqual(SuperAdminText.percent(0.456), "46%")
+    XCTAssertEqual(SuperAdminText.percent(1.7), "100%")
+    XCTAssertEqual(SuperAdminText.unit(-1), 0)
+    XCTAssertEqual(SuperAdminText.unit(.nan), 0)
+    let scores = [
+      SuperPersonalityScore(code: "INTJ", n_anchors: 2, distance: 0.5, nearest_anchor: 0.4),
+      SuperPersonalityScore(code: "ENFP", n_anchors: 1, distance: 1.0, nearest_anchor: 1.0),
+      SuperPersonalityScore(code: "ISTP", n_anchors: 0, distance: nil, nearest_anchor: nil),
+    ]
+    let bars = SuperAdminText.closeness(scores)
+    XCTAssertEqual(bars["INTJ"], 1)
+    XCTAssertEqual(bars["ENFP"] ?? 0, 0.5, accuracy: 1e-9)
+    XCTAssertEqual(bars["ISTP"], 0)
+    XCTAssertEqual(SuperAdminText.rankLine(scores[2]), s("admin.rank_no_anchors"))
+    XCTAssertTrue(SuperAdminText.rankLine(scores[0]).contains("0.50"))
   }
 
   func testTheRoleComesFromMeAndIsAbsentByDefault() throws {
@@ -88,6 +147,20 @@ final class SuperAdminTests: XCTestCase {
         XCTAssertNotEqual(L10n.s("admin.checkname.\(name)", [:], language: language), "admin.checkname.\(name)")
       }
     }
+    let researchKeys = [
+      "admin.label_personality", "admin.label_personality_none", "admin.label_personality_note",
+      "admin.std_k4_title", "admin.std_k4_note", "admin.std_k8_title", "admin.std_k8_note", "admin.std_result",
+      "admin.std_type", "admin.std_captures", "admin.std_none", "admin.rank_title", "admin.rank_caveat",
+      "admin.rank_basis", "admin.rank_anchors", "admin.rank_no_anchors", "admin.rank_distance", "admin.rank_none",
+      "admin.rank_empty", "admin.nearest_title", "admin.nearest_empty",
+    ]
+    for language in [Lang.ar, Lang.en] {
+      for key in researchKeys {
+        XCTAssertNotEqual(L10n.s(key, [:], language: language), key)
+      }
+    }
+    XCTAssertEqual(L10n.s("admin.std_k8_note", [:], language: .ar), "للمقارنة فقط، لم يجتز الاختبار النهائي")
+    XCTAssertEqual(L10n.s("admin.rank_caveat", [:], language: .ar), "قرب في الأرقام، ليس تشخيصًا")
     XCTAssertEqual(SuperAdminText.status("something_new"), "something_new")
     XCTAssertEqual(SuperAdminText.reason("something_new"), "something_new")
     XCTAssertEqual(SuperAdminText.status(nil), "")

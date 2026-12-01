@@ -4,6 +4,9 @@
 //  terms allow them to be shown (shortened), his captures with what the server decided and why, the stored
 //  photos, and what his phone reported about each try at the camera.
 //  Owner 2026-11-28: «يكون بلون و اسم انا احدده لكل شخص».
+//  ADR-019 (owner 2026-12-01): the two research standards (four sections, authoritative; eight sections, comparison
+//  only), the personality code the owner knows a person to have, and the 16 codes ranked by nearness of the numbers
+//  to the people he labelled. A research display for the owner, not a diagnosis.
 //
 
 import SwiftUI
@@ -15,6 +18,8 @@ struct SuperPersonView: View {
 
   @State private var name = ""
   @State private var color = SuperAdminText.palette[0]
+  /// "" = none, else one of the 16 codes.
+  @State private var personality = ""
   @State private var synced = false
 
   private var detail: SuperPersonDetail? { admin.details[personId] }
@@ -24,6 +29,7 @@ struct SuperPersonView: View {
     guard !synced, let label = admin.details[personId]?.person.label else { return }
     name = label.name
     color = label.color
+    personality = SuperAdminText.pickerCode(label.personality)
     synced = true
   }
 
@@ -37,6 +43,14 @@ struct SuperPersonView: View {
       labelSection
       if let detail {
         detailsSection(detail)
+        standardSection(
+          detail.person.standards?.k4, title: s("admin.std_k4_title"), note: s("admin.std_k4_note"),
+          tint: Color.accentColor)
+        standardSection(
+          detail.person.standards?.k8, title: s("admin.std_k8_title"), note: s("admin.std_k8_note"),
+          tint: Color.orange)
+        rankingSection(detail)
+        nearestSection(detail)
         placeSection(detail.person)
         capturesSection(detail)
         if !detail.attempts.isEmpty { attemptsSection(detail) }
@@ -85,8 +99,16 @@ struct SuperPersonView: View {
         s("admin.label_other_color"),
         selection: Binding(get: { Color(hex: color) ?? Color.blue }, set: { color = $0.hexString }),
         supportsOpacity: false)
+      Picker(s("admin.label_personality"), selection: $personality) {
+        Text(s("admin.label_personality_none")).tag("")
+        ForEach(SuperAdminText.personalityCodes, id: \.self) { code in
+          Text(code).tag(code)
+        }
+      }
+      .accessibilityIdentifier("admin.label_personality")
       Button {
-        Task { await admin.saveLabel(personId: personId, name: name, color: color) }
+        let code = personality.isEmpty ? nil : personality
+        Task { await admin.saveLabel(personId: personId, name: name, color: color, personality: code) }
       } label: {
         if admin.savingLabel {
           ProgressView().frame(maxWidth: .infinity, minHeight: 36)
@@ -104,6 +126,101 @@ struct SuperPersonView: View {
       }
     } header: {
       Text(s("admin.label_title"))
+    } footer: {
+      Text(s("admin.label_personality_note"))
+    }
+  }
+
+  // MARK: the research standards and the personality ranking (ADR-019)
+
+  private func standardSection(_ standard: SuperStandard?, title: String, note: String, tint: Color) -> some View {
+    Section {
+      if let standard {
+        LabeledContent(s("admin.std_result"), value: s("admin.std_type", ["value": standard.type]))
+          .font(.body.weight(.semibold))
+        ForEach(Array(standard.shares.enumerated()), id: \.offset) { index, share in
+          HStack(spacing: 8) {
+            Text(s("admin.std_type", ["value": index + 1]))
+              .font(.footnote)
+              .frame(minWidth: 70, alignment: .leading)
+            ProgressView(value: SuperAdminText.unit(share))
+              .tint(index + 1 == standard.type ? tint : Color.secondary)
+            Text(SuperAdminText.percent(share))
+              .font(.footnote.monospacedDigit())
+              .frame(minWidth: 44, alignment: .trailing)
+          }
+          .accessibilityElement(children: .combine)
+        }
+        Text(s("admin.std_captures", ["value": standard.captures_used ?? 0]))
+          .font(.footnote).foregroundStyle(.secondary)
+      } else {
+        Text(s("admin.std_none")).font(.footnote).foregroundStyle(.secondary)
+      }
+    } header: {
+      Text(title)
+    } footer: {
+      Text(note)
+    }
+  }
+
+  private func rankingSection(_ detail: SuperPersonDetail) -> some View {
+    Section {
+      if let ranking = detail.personality_ranking {
+        if ranking.anchors == 0 {
+          Text(s("admin.rank_empty")).font(.footnote).foregroundStyle(.secondary)
+        }
+        let bars = SuperAdminText.closeness(ranking.codes)
+        ForEach(ranking.codes) { score in
+          VStack(alignment: .leading, spacing: 4) {
+            HStack {
+              Text(score.code).font(.body.monospaced().weight(.semibold))
+              Spacer(minLength: 8)
+              Text(SuperAdminText.rankLine(score)).font(.footnote).foregroundStyle(.secondary)
+            }
+            if score.distance != nil {
+              ProgressView(value: bars[score.code] ?? 0).tint(Color.accentColor)
+            }
+          }
+          .padding(.vertical, 1)
+          .accessibilityElement(children: .combine)
+        }
+      } else {
+        Text(s("admin.rank_none")).font(.footnote).foregroundStyle(.secondary)
+      }
+    } header: {
+      Text(s("admin.rank_title"))
+    } footer: {
+      Text(
+        s("admin.rank_caveat") + "\n"
+          + s("admin.rank_basis", ["value": detail.personality_ranking?.anchors ?? 0]))
+    }
+  }
+
+  private func nearestSection(_ detail: SuperPersonDetail) -> some View {
+    Section {
+      let people = detail.personality_ranking?.nearest_people ?? []
+      if people.isEmpty {
+        Text(s("admin.nearest_empty")).font(.footnote).foregroundStyle(.secondary)
+      }
+      ForEach(people) { neighbour in
+        NavigationLink {
+          SuperPersonView(admin: admin, personId: neighbour.id)
+        } label: {
+          HStack(spacing: 10) {
+            Circle()
+              .fill(Color(hex: neighbour.color) ?? Color.secondary.opacity(0.35))
+              .frame(width: 12, height: 12)
+              .accessibilityHidden(true)
+            Text(neighbour.name).font(.body.weight(.semibold))
+            Text(neighbour.personality).font(.footnote.monospaced()).foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Text(s("admin.rank_distance", ["value": SuperAdminText.number(neighbour.distance, digits: 2)]))
+              .font(.footnote).foregroundStyle(.secondary)
+          }
+        }
+      }
+    } header: {
+      Text(s("admin.nearest_title"))
     }
   }
 
