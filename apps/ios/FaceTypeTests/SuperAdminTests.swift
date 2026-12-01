@@ -74,7 +74,7 @@ final class SuperAdminTests: XCTestCase {
     // An older server sends none of the new fields: everything still decodes.
     let older = try JSONDecoder().decode(
       SuperPersonDetail.self,
-      from: Data(#"{"id": "cla_9", "label": {"name": "x", "color": "#000000"}, "capture_list": [], "attempts": []}"#.utf8))
+      from: Data(##"{"id": "cla_9", "label": {"name": "x", "color": "#000000"}, "capture_list": [], "attempts": []}"##.utf8))
     XCTAssertNil(older.personality_ranking)
     XCTAssertNil(older.person.standards)
     XCTAssertNil(older.person.label?.personality)
