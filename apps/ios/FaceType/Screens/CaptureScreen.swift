@@ -16,16 +16,21 @@ final class CaptureModel: ObservableObject {
   private var burstTask: Task<Void, Never>?
   private var ticker: Task<Void, Never>?
   private weak var app: AppModel?
-  private let gate: FaceTypeClientGateConfig?
+  /// The gate in force now: the standard one, or the owner's light test once he switches it on (tips card only).
+  private var gate: FaceTypeClientGateConfig? { app?.camera.gate?.config }
   private var enqueued = false
+  /// The owner's light test (super admin only): no light-level window; everything else unchanged.
+  @Published var lightTest = false {
+    didSet { app?.camera.lightTest = lightTest }
+  }
 
   init(app: AppModel) {
     self.app = app
+    app.camera.lightTest = false
     let now = Self.nowMs()
     flow = CaptureFlowState(nowMs: now)
     guidance = GuidanceState(nowMs: now)
-    gate = app.camera.gate?.config
-    if let target = gate?.burst.targetFrames { CaptureFlow.targetFrames = target }
+    if let target = app.camera.gate?.config.burst.targetFrames { CaptureFlow.targetFrames = target }
   }
 
   static func nowMs() -> Double { Date().timeIntervalSince1970 * 1000 }
@@ -210,12 +215,14 @@ final class CaptureModel: ObservableObject {
     let pose = gate.pose.enterDeg
     let roll = gate.pose.rollMessageDeg
     let level = gate.light.ev100
+    var light = row("hud.light", v.ev100, level[0], level[1], 1)
+    if lightTest { light = ReadoutRow(id: light.id, now: light.now, target: "—", matched: true) }
     return [
       row("hud.distance", v.distanceCm, distance[0], distance[1], 0),
       row("hud.yaw", v.yaw, -pose, pose, 0),
       row("hud.pitch", v.pitch, -pose, pose, 0),
       row("hud.roll", v.roll, -roll, roll, 0),
-      row("hud.light", v.ev100, level[0], level[1], 1),
+      light,
     ]
   }
 }
@@ -376,6 +383,15 @@ private struct CaptureContent: View {
       Label(s("tips.no_smile"), systemImage: "face.smiling")
       Label(s("tips.light"), systemImage: "sun.max")
       Text(s("tips.auto")).foregroundStyle(.secondary)
+      if app.isSuperAdmin, app.camera.lightTestAvailable {
+        Toggle(isOn: $model.lightTest) {
+          VStack(alignment: .leading, spacing: 2) {
+            Text(s("tips.light_test"))
+            Text(s("tips.light_test_note")).font(.footnote).foregroundStyle(.secondary)
+          }
+        }
+        .accessibilityIdentifier("capture.light_test")
+      }
       primary("tips.start") { model.start() }
       secondary("common.cancel") { await model.cancel() }
     case .help:

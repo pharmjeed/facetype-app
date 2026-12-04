@@ -145,6 +145,22 @@ final class FixtureTests: XCTestCase {
     XCTAssertEqual(gate.config.burst.targetFrames, 10)
   }
 
+  /// The owner's light test (2026-12-04): only the light-level window opens; its own hash marks the captures.
+  func testTheLightTestGateOpensOnlyTheLightLevel() throws {
+    let json = try XCTUnwrap(try fixture("gate")["canonical_json"] as? String)
+    let variant = try XCTUnwrap(CameraService.lightTestVariant(of: json))
+    guard case .success(let standard) = FaceTypeClientGate.parse(json),
+      case .success(let test) = FaceTypeClientGate.parse(variant)
+    else { return XCTFail("gate config refused") }
+    XCTAssertEqual(test.config.light.ev100, [-20, 30])
+    XCTAssertEqual(test.config.labels["light.ev100"], "light_test")
+    XCTAssertNotEqual(test.hash, standard.hash)
+    XCTAssertEqual(test.config.light.maxClipFrac, standard.config.light.maxClipFrac)
+    XCTAssertEqual(test.config.distance.enterCm, standard.config.distance.enterCm)
+    XCTAssertEqual(test.config.pose.enterDeg, standard.config.pose.enterDeg)
+    XCTAssertEqual(test.config.motion.maxBlurFrac, standard.config.motion.maxBlurFrac)
+  }
+
   // MARK: guidance
 
   func testGuidanceMatchesStepByStep() throws {

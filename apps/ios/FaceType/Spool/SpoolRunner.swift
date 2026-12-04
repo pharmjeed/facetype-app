@@ -264,8 +264,10 @@ actor SpoolRunner {
   }
 
   /// Persist a finished burst for the bound account.
+  /// `gateHash` is the hash of the gate this burst was taken with (the owner's light test uses its own gate); nil
+  /// keeps the runner's default.
   func enqueue(frames: [BurstFrameRecord], attempt: Int, device: [String: JSONValue], camera cameraInfo: [String: JSONValue],
-               telemetry: PendingAttempt?) throws -> SpoolManifest {
+               telemetry: PendingAttempt?, gateHash burstGateHash: String? = nil) throws -> SpoolManifest {
     guard let account = accountId else { throw SpoolNativeError(code: "no_account") }
     guard !frames.isEmpty else { throw SpoolNativeError(code: "no_frames") }
     if let existing = loadManifest() {
@@ -280,7 +282,7 @@ actor SpoolRunner {
     let manifest = SpoolManifest(
       accountId: account, clientCaptureId: UUID().uuidString.lowercased(), createdAtMs: t, updatedAtMs: t,
       stage: .pending_create, captureId: nil, attempt: attempt, protocolVersion: protocolVersion,
-      gateConfigHash: gateHash, device: device, camera: cameraInfo,
+      gateConfigHash: burstGateHash ?? gateHash, device: device, camera: cameraInfo,
       frames: frames.enumerated().map { index, f in
         ManifestFrame(index: index, nativeId: f.id, sha256: f.sha256, bytes: f.bytes, width: f.width,
                       height: f.height, uploaded: false, completed: false)

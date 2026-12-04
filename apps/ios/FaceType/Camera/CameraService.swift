@@ -23,14 +23,42 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
 
   /// The gate config every stored frame is measured against (canonical JSON from docs/fixtures/client/gate.json,
   /// bundled as gate-config.json) and its hash.
-  let gateJSON: String
-  let gate: FaceTypeClientGate?
+  private let standardJSON: String
+  private let standardGate: FaceTypeClientGate?
+  /// The owner's light test (super admin only, owner 2026-12-04): the same gate with the light-level window opened
+  /// to every level the camera can meter, so captures at several light levels can be compared. Every other check
+  /// (clipping, dark areas, cheek balance, motion, pose, distance, expression) is unchanged, the level is still
+  /// recorded with every frame, and its own hash marks these captures apart from the standard ones.
+  private let lightTestJSON: String
+  private let lightTestGate: FaceTypeClientGate?
+  /// Set on the capture tips card; reset to false each time the capture screen opens.
+  var lightTest = false
+
+  var gateJSON: String { lightTest && lightTestGate != nil ? lightTestJSON : standardJSON }
+  var gate: FaceTypeClientGate? { lightTest && lightTestGate != nil ? lightTestGate : standardGate }
 
   private init() {
     let url = Bundle.main.url(forResource: "gate-config", withExtension: "json")
-    gateJSON = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
-    if case .success(let parsed) = FaceTypeClientGate.parse(gateJSON) { gate = parsed } else { gate = nil }
+    standardJSON = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    if case .success(let parsed) = FaceTypeClientGate.parse(standardJSON) { standardGate = parsed } else { standardGate = nil }
+    lightTestJSON = Self.lightTestVariant(of: standardJSON) ?? ""
+    if case .success(let parsed) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = parsed } else { lightTestGate = nil }
   }
+
+  /// The standard gate with `light.ev100` opened to [-20, 30] and labelled "light_test"; canonical JSON.
+  static func lightTestVariant(of json: String) -> String? {
+    guard let data = json.data(using: .utf8),
+      var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+      var light = object["light"] as? [String: Any], var labels = object["labels"] as? [String: Any]
+    else { return nil }
+    light["ev100"] = [-20, 30]
+    labels["light.ev100"] = "light_test"
+    object["light"] = light
+    object["labels"] = labels
+    return FaceTypeClientCanonicalJSON.serialize(object)
+  }
+
+  var lightTestAvailable: Bool { lightTestGate != nil }
 
   var gateHash: String { gate?.hash ?? "" }
 

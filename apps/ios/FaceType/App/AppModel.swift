@@ -454,7 +454,7 @@ final class AppModel: ObservableObject {
   func enqueue(frames: [BurstFrameRecord], attempts: Int, telemetry: PendingAttempt) async throws {
     let (device, camera) = cameraDescriptor()
     _ = try await runner.enqueue(frames: frames, attempt: attempts, device: device, camera: camera,
-                                 telemetry: telemetry)
+                                 telemetry: telemetry, gateHash: self.camera.gateHash)
     pump()
   }
 

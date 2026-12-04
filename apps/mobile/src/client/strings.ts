@@ -200,6 +200,8 @@ export const S = {
   'tips.light': 'اجعل ضوء النهار أمام وجهك، قرب نافذة، وأبقِ وجهك كاملًا ظاهرًا',
   'tips.auto': 'ثبّت الجوال أمامك وحرّك نفسك حتى تتطابق الأرقام. يلتقط التطبيق صورة وحده عند كل تطابق، إلى أن تكتمل الصور.',
   'tips.start': 'ابدأ',
+  'tips.light_test': 'اختبار الإضاءة (للمدير فقط)',
+  'tips.light_test_note': 'يلغي شرط مستوى الضوء فقط ويسجّله مع كل صورة؛ بقية الشروط كما هي. لا يُحسب ضمن تجربة الأسبوع.',
 
   'guide.camera_starting': 'جارٍ تشغيل الكاميرا',
   'guide.no_face': 'ضع وجهك داخل الإطار',
@@ -587,6 +589,8 @@ export const EN: { readonly [K in StringKey]: string } = {
   'tips.light': 'Face daylight, near a window, and keep your whole face visible',
   'tips.auto': 'Rest the phone in front of you and move yourself until the numbers match. The app takes a photo by itself at each match, until the photos are complete.',
   'tips.start': 'Start',
+  'tips.light_test': 'Light test (owner only)',
+  'tips.light_test_note': 'Drops only the light-level condition and records the level with every photo; every other condition stays. Not counted in the week test.',
 
   'guide.camera_starting': 'Starting the camera',
   'guide.no_face': 'Place your face inside the frame',

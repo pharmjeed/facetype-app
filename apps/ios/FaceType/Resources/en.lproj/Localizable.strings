@@ -152,6 +152,8 @@
 "tips.light" = "Face daylight, near a window, and keep your whole face visible";
 "tips.auto" = "Rest the phone in front of you and move yourself until the numbers match. The app takes a photo by itself at each match, until the photos are complete.";
 "tips.start" = "Start";
+"tips.light_test" = "Light test (owner only)";
+"tips.light_test_note" = "Drops only the light-level condition and records the level with every photo; every other condition stays. Not counted in the week test.";
 "guide.camera_starting" = "Starting the camera";
 "guide.no_face" = "Place your face inside the frame";
 "guide.multiple_faces" = "Only one face in front of the camera";
