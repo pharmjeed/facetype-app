@@ -272,62 +272,68 @@ private struct CaptureContent: View {
           onProgress: { model.onProgress(accepted: $0, topRejectReason: $1) },
           onError: { model.onError($0) })
           .ignoresSafeArea()
+        // The guidance sits at the top, right under the front camera (owner 2026-12-04): reading it keeps the eyes
+        // and the head near the lens instead of looking down. The oval sits below it.
         let width = geo.size.width * 0.72
         Ellipse()
           .stroke(model.view?.message == .hold_still ? Color.green : Color.white, lineWidth: 4)
           .frame(width: width, height: width / 0.75)
-          .padding(.top, geo.size.height * 0.15)
+          .padding(.top, geo.size.height * 0.27)
           .accessibilityHidden(true)
-        VStack(spacing: 12) {
-          Spacer()
-          if !model.readout.isEmpty { readoutPanel }
-          VStack(spacing: 8) {
+        VStack(spacing: 8) {
+          VStack(spacing: 6) {
             Text(model.liveMessage)
-              .font(.title2.bold())
+              .font(.title3.bold())
               .foregroundStyle(.white)
               .multilineTextAlignment(.center)
             if let sub = model.subMessage {
-              Text(sub).font(.subheadline).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+              Text(sub).font(.footnote).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
             }
             ProgressView(value: model.progress).tint(.green)
           }
-          .padding(16)
+          .padding(.horizontal, 14)
+          .padding(.vertical, 10)
           .frame(maxWidth: .infinity)
-          .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+          .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+          if !model.readout.isEmpty { readoutPanel }
+          Spacer()
           Button(s("common.cancel")) { Task { await model.cancel() } }
             .buttonStyle(.bordered)
             .tint(.white)
             .controlSize(.large)
         }
-        .padding(20)
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 20)
       }
     }
   }
 
-  /// Each reading beside its fixed number; a row turns green when it matches.
+  /// Each reading beside its fixed number, in one compact row under the message; a cell turns green when it matches.
   private var readoutPanel: some View {
-    VStack(spacing: 2) {
-      HStack(spacing: 8) {
-        Text("").frame(maxWidth: .infinity, alignment: .leading)
-        Text(s("hud.now")).frame(width: 64)
-        Text(s("hud.target")).frame(width: 64)
-        Color.clear.frame(width: 22, height: 1)
-      }
-      .font(.caption)
-      .foregroundStyle(.white.opacity(0.75))
+    HStack(alignment: .top, spacing: 4) {
       ForEach(model.readout) { row in
-        HStack(spacing: 8) {
-          Text(s(row.id)).frame(maxWidth: .infinity, alignment: .leading)
-          Text(row.now).monospacedDigit().frame(width: 64)
-          Text(row.target).monospacedDigit().frame(width: 64)
-          Image(systemName: row.matched ? "checkmark.circle.fill" : "circle").frame(width: 22)
+        VStack(spacing: 2) {
+          Text(s(row.id))
+            .font(.caption2)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
+            .frame(minHeight: 26, alignment: .top)
+          Text(row.now).font(.headline).monospacedDigit()
+          Text("\(s("hud.target")) \(row.target)")
+            .font(.caption2).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .opacity(0.8)
+          Image(systemName: row.matched ? "checkmark.circle.fill" : "circle").font(.caption)
         }
-        .font(.footnote.weight(.semibold))
+        .frame(maxWidth: .infinity)
         .foregroundStyle(row.matched ? Color.green : Color.white)
+        .accessibilityElement(children: .combine)
       }
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 10)
+    .padding(.horizontal, 8)
+    .padding(.vertical, 8)
     .frame(maxWidth: .infinity)
     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
     .accessibilityIdentifier("capture.readout")
