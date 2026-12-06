@@ -41,6 +41,21 @@ enum DemoScreen: String {
     guard let i = args.firstIndex(of: "-FTDemoStatus"), i + 1 < args.count else { return "complete" }
     return args[i + 1]
   }
+
+  private static func demoArgument(_ name: String) -> String? {
+    guard requested != nil else { return nil }
+    let args = ProcessInfo.processInfo.arguments
+    guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+    return args[i + 1]
+  }
+
+  /// Demo mode only (`-FTDemoSave <id_taken|network|code>`): what «حفظ ومتابعة» answers in place of the server,
+  /// so a UI test can drive a refusal (the owner's crash of 2026-12-06 on build 109).
+  static var saveOutcome: String? { demoArgument("-FTDemoSave") }
+
+  /// Demo mode only (`-FTDemoIdNumber <text>`): the document number the synthetic form starts with, so a UI test
+  /// can start from a number the phone itself rejects.
+  static var idNumber: String? { demoArgument("-FTDemoIdNumber") }
 }
 
 struct DemoRoot: View {
@@ -114,8 +129,8 @@ extension AppModel {
       demoState(ClientState(screen: .signedOut))
     case .setup:
       form = ProfileForm(full_name: "سارة محمد العلي", id_issuing_country: "SA", id_document_type: .national_id,
-                         id_number: "1000000008", phone: "0512345678", sex: .female, birth_date: "1995-04-23",
-                         nationality: "SA")
+                         id_number: DemoScreen.idNumber ?? "1000000008", phone: "0512345678", sex: .female,
+                         birth_date: "1995-04-23", nationality: "SA")
       demoState(ClientState(screen: .profileSetup, me: me))
     case .setupErrors:
       form = ProfileForm()

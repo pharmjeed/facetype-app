@@ -45,6 +45,38 @@ final class SetupWindowsUITests: XCTestCase {
     if XCTWaiter().wait(for: [gone], timeout: timeout) != .completed { XCTFail(message) }
   }
 
+  /// The owner's crash of 2026-12-06 (build 109, twice): the server refused the document number (409, registered
+  /// to another account) and the app closed. The refusal put a row at the top of the form in the same update in
+  /// which the form scrolled to the field in error, so the list was asked for a row it did not hold yet.
+  /// Three ways to a refusal: the server's "taken", no network, and a document number the phone itself rejects.
+  func testARefusalOnSaveIsShownAndTheAppKeepsRunning() {
+    let cases: [(name: String, extra: [String])] = [
+      ("id-taken", ["-FTDemoSave", "id_taken"]),
+      ("network", ["-FTDemoSave", "network"]),
+      ("bad-number", ["-FTDemoIdNumber", "123"]),
+    ]
+    for lang in ["ar", "en"] {
+      for one in cases {
+        let label = "\(lang) \(one.name)"
+        let app = launch("setup", app: lang, extra: one.extra)
+        let box = app.buttons["terms.checkbox"]
+        XCTAssertTrue(box.waitForExistence(timeout: 5), "terms box missing (\(label))")
+        box.tap()
+        app.buttons["setup.save"].tap()
+        let refusal = app.descendants(matching: .any)["setup.top_error"]
+        let shown = refusal.waitForExistence(timeout: 10)
+        // The scroll to the field in error runs right after the refusal appears; the crash came with it.
+        sleep(3)
+        XCTAssertEqual(app.state, .runningForeground, "the app closed after a refusal (\(label))")
+        XCTAssertTrue(shown, "no refusal shown (\(label))")
+        XCTAssertTrue(refusal.exists && refusal.isHittable, "the refusal is not in view (\(label))")
+        XCTAssertTrue(app.buttons["setup.save"].isHittable, "save button gone after a refusal (\(label))")
+        shot("refusal-\(one.name)-\(lang)")
+        app.terminate()
+      }
+    }
+  }
+
   private func hasFocus(_ element: XCUIElement) -> Bool {
     (element.value(forKey: "hasKeyboardFocus") as? Bool) ?? false
   }

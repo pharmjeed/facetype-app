@@ -5,7 +5,10 @@
 //  country. Owner decisions of 2026-11-26: the agreement is a ticked box under a «الشروط والأحكام» link
 //  (docs/client-terms-v1-ar.md), and the box and «حفظ ومتابعة» stay pinned at the bottom of the screen, always
 //  in view except while the keyboard is up (a tap outside a field closes it). The birth-date window closes with «تم» (or a tap outside it); a country window closes when a country
-//  is chosen. Any refusal is shown at the top of the form and the form scrolls to the first field in error.
+//  is chosen. Any refusal is shown in a bar pinned above the form and the form scrolls to the first field in
+//  error. The refusal is not a row of the form: on build 109 (2026-12-06) it was, a refused document number
+//  inserted that row in the same update in which the form scrolled to the field, UIKit was asked for a row the
+//  list did not hold yet, and the app closed (two TestFlight crash reports from the owner's phone).
 //
 
 import SwiftUI
@@ -48,15 +51,6 @@ struct ProfileSetupView: View {
     NavigationStack {
       ScrollViewReader { proxy in
         Form {
-          if let topError {
-            Section {
-              Label(topError, systemImage: "exclamationmark.circle.fill")
-                .foregroundStyle(.red)
-                .accessibilityAddTraits(.updatesFrequently)
-            }
-            .id("top")
-          }
-
           Section {
             HintedTextField(title: s("setup.full_name"), identifier: "field.full_name", text: $model.form.full_name)
               .textContentType(.name)
@@ -167,6 +161,22 @@ struct ProfileSetupView: View {
         }
         // Dragging the form down also closes the keyboard (a tap outside a field closes it too: KeyboardDismiss).
         .scrollDismissesKeyboard(.interactively)
+        // Pinned above the form, outside the list: the rows of the form are the same before and after a refusal.
+        .safeAreaInset(edge: .top, spacing: 0) {
+          if let topError {
+            Label(topError, systemImage: "exclamationmark.circle.fill")
+              .font(.subheadline)
+              .foregroundStyle(.red)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(.horizontal)
+              .padding(.vertical, 10)
+              .background(.bar)
+              .overlay(alignment: .bottom) { Divider() }
+              .accessibilityElement(children: .combine)
+              .accessibilityAddTraits(.updatesFrequently)
+              .accessibilityIdentifier("setup.top_error")
+          }
+        }
         // Pinned under the form, never scrolled away: the terms box and «حفظ ومتابعة» (owner 2026-11-26: the
         // button sat partly below the bottom of the screen).
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -193,14 +203,10 @@ struct ProfileSetupView: View {
 
   private func save(_ proxy: ScrollViewProxy) {
     Task {
-      let first = await model.saveProfile()
-      withAnimation {
-        if let first {
-          proxy.scrollTo(first, anchor: .top)
-        } else if model.setupError != nil {
-          proxy.scrollTo("top", anchor: .top)
-        }
-      }
+      guard let first = await model.saveProfile() else { return }
+      // In a later turn than the one that shows the refusal, so the scroll never shares an update with it.
+      try? await Task.sleep(nanoseconds: 300_000_000)
+      withAnimation { proxy.scrollTo(first, anchor: .top) }
     }
   }
 

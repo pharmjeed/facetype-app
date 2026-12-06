@@ -319,6 +319,20 @@ final class AppModel: ObservableObject {
     case .success(let values):
       formErrors = [:]
       guard termsOK else { return nil }
+      if let outcome = DemoScreen.saveOutcome {
+        // Demo mode only: the UI test's stand-in for the server's answer.
+        saving = true
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        saving = false
+        switch outcome {
+        case "id_taken":
+          setupError = .identifierTaken
+          return .id_number
+        case "network": setupError = .network
+        default: setupError = .other(code: outcome)
+        }
+        return nil
+      }
       saving = true
       defer { saving = false }
       do {
