@@ -1,0 +1,87 @@
+name: App Store screenshots (native iOS)
+# Manual. Builds the native app for the simulator and takes the App Store screenshots on the largest iPhone
+# (the 6.9-inch size App Store Connect asks for), in Arabic and in English, from the demo mode: synthetic,
+# made-up data and no network. Only the screens a participant sees; the owner's console is not in the set.
+# No credentials.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: bash ci/select-xcode.sh
+      - name: Generate the Xcode project (xcodegen pinned by toolchain.json)
+        working-directory: apps/ios
+        run: |
+          set -euo pipefail
+          url=$(jq -r '.xcodegen.url' toolchain.json)
+          expected=$(jq -r '.xcodegen.sha256' toolchain.json)
+          binary=$(jq -r '.xcodegen.binaryPath' toolchain.json)
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "$url"
+          actual=$(shasum -a 256 "$RUNNER_TEMP/xcodegen.zip" | cut -d ' ' -f 1)
+          [ "$actual" = "$expected" ] || { echo "xcodegen digest mismatch"; exit 1; }
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dist"
+          "$RUNNER_TEMP/xcodegen-dist/$binary" generate
+      - name: Pods (CocoaPods pinned by Gemfile)
+        working-directory: apps/ios
+        run: |
+          bundle config set --local path vendor/bundle
+          bundle install
+          for attempt in 1 2 3; do
+            if bundle exec pod install --repo-update; then exit 0; fi
+            rm -rf Pods FaceType.xcworkspace
+          done
+          exit 1
+      - name: Simulator (the largest iPhone)
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone" || true
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("^iPhone [0-9]+ Pro Max$"))] | last | .udid')
+          [ -n "$udid" ] && [ "$udid" != "null" ] || { echo "no Pro Max simulator"; exit 1; }
+          echo "SIM=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName ""
+      - name: Build for the simulator
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace FaceType.xcworkspace -scheme FaceType -configuration Debug \
+            -destination "id=$SIM" -derivedDataPath build build > build.log 2>&1 \
+            || { grep -n -E "error:" build.log | head -80; tail -40 build.log; exit 1; }
+          tail -3 build.log
+      - name: Screenshots, Arabic and English
+        working-directory: apps/ios
+        run: |
+          set -euo pipefail
+          app=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          xcrun simctl install "$SIM" "$app"
+          mkdir -p store-shots
+          xcrun simctl launch "$SIM" ai.facetype -FTDemo signin -FTLang ar; sleep 12
+          n=0
+          for lang in ar en; do
+            locale=en_US; [ "$lang" = ar ] && locale=ar_SA
+            n=0
+            for screen in signin setup tips capture-next profile; do
+              n=$((n + 1))
+              xcrun simctl terminate "$SIM" ai.facetype || true
+              xcrun simctl launch "$SIM" ai.facetype -FTDemo "$screen" -FTLang "$lang" -AppleLanguages "($lang)" -AppleLocale "$locale"
+              sleep 7
+              xcrun simctl io "$SIM" screenshot "store-shots/$lang-$n-$screen.png"
+            done
+          done
+          sips -g pixelWidth -g pixelHeight store-shots/ar-1-signin.png
+          ls -la store-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-store-shots
+          path: |
+            apps/ios/store-shots
+            apps/ios/build.log
+          if-no-files-found: ignore
