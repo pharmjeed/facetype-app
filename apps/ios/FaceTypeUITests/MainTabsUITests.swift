@@ -123,6 +123,7 @@ final class MainTabsUITests: XCTestCase {
       }
       XCTAssertTrue(app.buttons["account.sign_out"].exists, "sign-out button (\(lang))")
       XCTAssertTrue(delete.isHittable, "delete button (\(lang))")
+      XCTAssertTrue(app.descendants(matching: .any)["legal.privacy"].exists, "privacy policy link (\(lang))")
       shot("\(lang)-tab-info-account")
       delete.tap()
       let confirm = app.buttons[lang == "ar" ? "حذف نهائيًا" : "Delete permanently"]

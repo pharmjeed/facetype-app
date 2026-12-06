@@ -75,6 +75,8 @@
 	<string>$(FACETYPE_GOOGLE_WEB_CLIENT_ID)</string>
 	<key>FTSupportContact</key>
 	<string>$(FACETYPE_CLIENT_SUPPORT_CONTACT)</string>
+	<key>FTPrivacyURL</key>
+	<string>$(FACETYPE_PRIVACY_URL)</string>
 	<key>FTMockAuth</key>
 	<string>$(FACETYPE_CLIENT_MOCK_AUTH)</string>
 </dict>

@@ -52,7 +52,10 @@ targets:
         FACETYPE_GOOGLE_IOS_CLIENT_ID: "967286092515-0is8o69h01lrbkljr5dshlp2547hla4o.apps.googleusercontent.com"
         FACETYPE_GOOGLE_WEB_CLIENT_ID: "967286092515-25tgr9nlrnan7aj082saei9m2lmd7luh.apps.googleusercontent.com"
         FACETYPE_GOOGLE_IOS_URL_SCHEME: "com.googleusercontent.apps.967286092515-0is8o69h01lrbkljr5dshlp2547hla4o"
+        # Filled at build time by the TestFlight workflow from a repository variable; empty in every other build.
         FACETYPE_CLIENT_SUPPORT_CONTACT: ""
+        # The public privacy policy page (site/privacy-policy.html in the public mirror, published by its pages workflow).
+        FACETYPE_PRIVACY_URL: "https://pharmjeed.github.io/facetype-app/privacy-policy.html"
         FACETYPE_CLIENT_MOCK_AUTH: "false"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": NO

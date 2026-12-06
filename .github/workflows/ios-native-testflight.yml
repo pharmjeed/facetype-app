@@ -95,11 +95,15 @@ jobs:
           rm -f "$d/bundle.tar" "$d/dist.p12" "$d/credentials.json"
       - name: Archive (Release, unsigned)
         working-directory: apps/ios
+        env:
+          # The public support address shown in the app; kept out of the repository (repository variable).
+          SUPPORT: ${{ vars.CLIENT_SUPPORT_CONTACT }}
         run: |
           xcodebuild -workspace FaceType.xcworkspace -scheme FaceType -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/FaceType.xcarchive \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            FACETYPE_CLIENT_SUPPORT_CONTACT="$SUPPORT" \
             archive > archive.log 2>&1 || { grep -E "error:|requires a provisioning|No Accounts|No profiles" archive.log | sort -u | head -60; tail -60 archive.log; exit 1; }
           tail -5 archive.log
       # An unsigned archive carries no entitlements; the export re-signs with those it finds in the binary, so sign
@@ -124,7 +128,8 @@ jobs:
           APP=$(find build/check/Payload -maxdepth 1 -name '*.app' | head -1)
           codesign -d --entitlements - "$APP" 2>/dev/null | tee entitlements.txt
           grep -q applesignin entitlements.txt || { echo "Sign in with Apple entitlement missing from the signed app"; exit 1; }
-          plutil -p "$APP/Info.plist" | grep -E "CFBundleShortVersionString|CFBundleVersion|UILaunchScreen|FTApiBaseURL"
+          plutil -p "$APP/Info.plist" | grep -E "CFBundleShortVersionString|CFBundleVersion|UILaunchScreen|FTApiBaseURL|FTPrivacyURL"
+          if [ -n "$(/usr/libexec/PlistBuddy -c 'Print FTSupportContact' "$APP/Info.plist" 2>/dev/null)" ]; then echo "support contact: set"; else echo "support contact: EMPTY"; fi
           ls "$APP" | grep -q face_landmarker.task || { echo "MediaPipe model missing"; exit 1; }
       - name: Export and upload to App Store Connect
         working-directory: apps/ios

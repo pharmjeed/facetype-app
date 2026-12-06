@@ -20,6 +20,27 @@ enum AppConfig {
     return v.isEmpty ? nil : v
   }
 
+  /// The public privacy policy page; nil when the build carries none or something that is not an https address.
+  static var privacyURL: URL? { httpsURL(value("FTPrivacyURL")) }
+
+  /// A mail link to the support contact, when the contact is an email address.
+  static var supportMailURL: URL? {
+    guard let contact = supportContact, isEmail(contact) else { return nil }
+    return URL(string: "mailto:\(contact)")
+  }
+
+  static func httpsURL(_ raw: String) -> URL? {
+    guard let url = URL(string: raw), url.scheme?.lowercased() == "https", url.host != nil else { return nil }
+    return url
+  }
+
+  static func isEmail(_ raw: String) -> Bool {
+    let parts = raw.split(separator: "@", omittingEmptySubsequences: false)
+    guard parts.count == 2, !parts[0].isEmpty, parts[1].contains("."), !parts[1].hasPrefix("."), !parts[1].hasSuffix(".")
+    else { return false }
+    return !raw.contains(where: { $0.isWhitespace || $0 == "?" || $0 == "&" || $0 == "/" })
+  }
+
   /// The mock sign-in exists only in a Debug build with the flag set.
   static var mockAuth: Bool {
     #if DEBUG

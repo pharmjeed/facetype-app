@@ -116,6 +116,9 @@
 "account.delete_confirm" = "حذف نهائيًا";
 "account.delete_failed" = "تعذّر حذف الحساب. حاول مرة أخرى.";
 "account.deleted" = "حُذف حسابك وبياناتك.";
+"legal.title" = "الخصوصية والتواصل";
+"legal.privacy" = "سياسة الخصوصية";
+"legal.contact" = "راسلنا";
 "status.none" = "لم تصوّر بعد";
 "status.uploading" = "جارٍ الرفع";
 "status.checking" = "جارٍ التحقق";

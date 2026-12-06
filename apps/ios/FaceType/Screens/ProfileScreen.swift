@@ -123,11 +123,48 @@ struct InfoPage: View {
             LabeledContent(s("setup.nationality"), value: Countries.name(p.nationality))
           }
         }
+        LegalSection()
         AccountSection()
       }
       .listStyle(.insetGrouped)
       .navigationTitle(s("tab.info"))
       .modifier(PageToolbar(refresh: false))
+    }
+  }
+}
+
+/// The privacy policy page and the support contact, both outside the app (Safari, Mail). Each row shows only
+/// when the build carries it; the section is absent when it carries neither.
+struct LegalSection: View {
+  var body: some View {
+    if AppConfig.privacyURL != nil || AppConfig.supportMailURL != nil {
+      Section {
+        PrivacyPolicyLink()
+        if let mail = AppConfig.supportMailURL, let contact = AppConfig.supportContact {
+          Link(destination: mail) {
+            LabeledContent {
+              Text(contact).environment(\.layoutDirection, .leftToRight)
+            } label: {
+              Label(s("legal.contact"), systemImage: "envelope")
+            }
+          }
+          .accessibilityIdentifier("legal.contact")
+        }
+      } header: {
+        Text(s("legal.title"))
+      }
+    }
+  }
+}
+
+/// The link to the privacy policy page; nothing when the build carries no address.
+struct PrivacyPolicyLink: View {
+  var body: some View {
+    if let url = AppConfig.privacyURL {
+      Link(destination: url) {
+        Label(s("legal.privacy"), systemImage: "hand.raised")
+      }
+      .accessibilityIdentifier("legal.privacy")
     }
   }
 }

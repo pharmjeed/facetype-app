@@ -116,6 +116,9 @@
 "account.delete_confirm" = "Delete permanently";
 "account.delete_failed" = "The account could not be deleted. Try again.";
 "account.deleted" = "Your account and data were deleted.";
+"legal.title" = "Privacy and contact";
+"legal.privacy" = "Privacy policy";
+"legal.contact" = "Contact us";
 "status.none" = "No photos yet";
 "status.uploading" = "Uploading";
 "status.checking" = "Checking";

@@ -93,6 +93,7 @@ struct SignInView: View {
           Text(s("signin.privacy_note"))
             .font(.footnote)
             .foregroundStyle(.secondary)
+          PrivacyPolicyLink().font(.footnote)
         }
         .padding(20)
       }

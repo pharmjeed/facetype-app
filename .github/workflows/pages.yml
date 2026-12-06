@@ -1,0 +1,44 @@
+name: Site (privacy policy and support page)
+# Publishes site/ on GitHub Pages: the privacy policy and the support page the App Store record and the app link
+# to. The contact address is not in the repository: it is filled from the repository variable
+# CLIENT_SUPPORT_CONTACT at publish time. No credentials.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill the contact address
+        env:
+          CONTACT: ${{ vars.CLIENT_SUPPORT_CONTACT }}
+        run: |
+          set -euo pipefail
+          [ -n "$CONTACT" ] || { echo "repository variable CLIENT_SUPPORT_CONTACT is not set"; exit 1; }
+          printf '%s' "$CONTACT" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' \
+            || { echo "CLIENT_SUPPORT_CONTACT is not an email address"; exit 1; }
+          mkdir -p _site
+          cp -R site/. _site/
+          grep -rl CONTACT_EMAIL _site | xargs sed -i "s/CONTACT_EMAIL/$CONTACT/g"
+          if grep -rq CONTACT_EMAIL _site; then echo "a placeholder was left"; exit 1; fi
+          touch _site/.nojekyll
+          ls -la _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
