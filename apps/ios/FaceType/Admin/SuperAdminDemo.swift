@@ -20,6 +20,7 @@ enum SuperAdminDemo {
     [{"id": "cla_00000000000000000000000000000001", "state": "active", "provider": "apple", "is_self": true,
       "created_at": "2026-11-23T08:00:00Z", "first_name": "سالم", "sex": "male", "age_years": 31,
       "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 3, "complete_captures": 2,
+      "adopt_target": 5, "adopted": false,
       "last_capture_at": "2026-11-29T09:20:00Z", "last_status": "complete",
       "label": {"name": "الأول", "color": "#2563EB", "updated_at": "2026-11-29T09:00:00Z", "personality": "INTJ"},
       "place": {"x": -0.62, "y": 0.41, "captures": 2, "frames": 20},
@@ -31,6 +32,7 @@ enum SuperAdminDemo {
      {"id": "cla_00000000000000000000000000000002", "state": "active", "provider": "google", "is_self": false,
       "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
       "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
+      "adopt_target": 5, "adopted": false,
       "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
       "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z", "personality": null},
       "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
@@ -42,6 +44,7 @@ enum SuperAdminDemo {
      {"id": "cla_00000000000000000000000000000003", "state": "active", "provider": "apple", "is_self": false,
       "created_at": "2026-11-29T07:00:00Z", "first_name": "خالد", "sex": "male", "age_years": 44,
       "nationality": "EG", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 2,
+      "adopt_target": 5, "adopted": false,
       "last_capture_at": "2026-11-29T07:40:00Z", "last_status": "complete",
       "label": {"name": "الثالث", "color": "#16A34A", "updated_at": "2026-11-29T08:40:00Z", "personality": "ISTP"},
       "place": {"x": 0.25, "y": 1.52, "captures": 2, "frames": 20},
@@ -52,6 +55,7 @@ enum SuperAdminDemo {
      {"id": "cla_00000000000000000000000000000004", "state": "active", "provider": "google", "is_self": false,
       "created_at": "2026-11-29T09:05:00Z", "first_name": null, "sex": null, "age_years": null,
       "nationality": null, "has_profile": false, "has_consent": false, "captures": 0, "complete_captures": 0,
+      "adopt_target": 5, "adopted": false,
       "last_capture_at": null, "last_status": null, "label": null, "place": null, "standards": null}]
     """
 
@@ -88,6 +92,7 @@ enum SuperAdminDemo {
     {"id": "cla_00000000000000000000000000000002", "state": "active", "provider": "google", "is_self": false,
      "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
      "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
+     "adopt_target": 5, "adopted": false,
      "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
      "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z", "personality": null},
      "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},

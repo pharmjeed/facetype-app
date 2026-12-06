@@ -45,6 +45,57 @@ final class CaptureOfferTests: XCTestCase {
     }
   }
 
+  // MARK: the five captures (ADR-020, owner 2026-12-06)
+
+  func testTheFiveCapturesAreCountedFromTheServerAndThisScreen() {
+    func summary(_ complete: Int?, _ target: Int?) -> CaptureSummary {
+      CaptureSummary(count: 9, last_at: nil, latest_status: "complete", next_repeat_due_at: nil,
+                     complete_count: complete, adopt_target: target)
+    }
+    // An older server reports neither number: no count is shown and the screen behaves as before.
+    XCTAssertNil(FiveCaptures.progress(summary(nil, nil), baseline: 0, completedHere: 0))
+    XCTAssertNil(FiveCaptures.progress(nil, baseline: 0, completedHere: 0))
+    XCTAssertNil(FiveCaptures.progress(summary(2, 0), baseline: 0, completedHere: 0))
+    // The server's count, or what completed on this screen while `me` is still being refreshed.
+    XCTAssertEqual(FiveCaptures.progress(summary(2, 5), baseline: 2, completedHere: 0),
+                   FiveCaptures.Progress(done: 2, target: 5))
+    XCTAssertEqual(FiveCaptures.progress(summary(2, 5), baseline: 2, completedHere: 1)?.done, 3)
+    XCTAssertEqual(FiveCaptures.progress(summary(3, 5), baseline: 2, completedHere: 1)?.done, 3)
+    let third = FiveCaptures.Progress(done: 2, target: 5)
+    XCTAssertFalse(third.finished)
+    XCTAssertEqual(third.next, 3)
+    // Never above the target, and finished from the fifth on.
+    let all = FiveCaptures.progress(summary(7, 5), baseline: 7, completedHere: 1)
+    XCTAssertEqual(all, FiveCaptures.Progress(done: 5, target: 5))
+    XCTAssertEqual(all?.finished, true)
+    XCTAssertEqual(all?.next, 5)
+  }
+
+  func testTheCaptureSummaryReadsTheCountsAndToleratesAnOlderServer() throws {
+    let new = Data(#"{"count": 3, "last_at": null, "latest_status": "complete", "next_repeat_due_at": null, "complete_count": 2, "adopt_target": 5}"#.utf8)
+    let read = try JSONDecoder().decode(CaptureSummary.self, from: new)
+    XCTAssertEqual(read.complete_count, 2)
+    XCTAssertEqual(read.adopt_target, 5)
+    let old = Data(#"{"count": 3, "last_at": null, "latest_status": "complete", "next_repeat_due_at": null}"#.utf8)
+    let before = try JSONDecoder().decode(CaptureSummary.self, from: old)
+    XCTAssertNil(before.complete_count)
+    XCTAssertNil(before.adopt_target)
+  }
+
+  func testTheFiveCaptureStringsExistInBothLanguagesAndFillTheirNumbers() {
+    for key in ["tips.five", "complete.progress", "complete.next_tip", "complete.next", "complete.all_body",
+                "profile.capture_progress", "admin.adopt_title", "admin.adopt_adopted", "admin.adopt_provisional",
+                "admin.adopt_note"] {
+      for lang in [Lang.ar, .en] {
+        XCTAssertNotEqual(L10n.s(key, language: lang), key, "missing \(lang) string for \(key)")
+      }
+    }
+    for lang in [Lang.ar, .en] {
+      let text = L10n.s("complete.progress", ["done": 2, "target": 5], language: lang)
+      XCTAssertTrue(text.contains("2") && text.contains("5") && !text.contains("{"), text)
+    }
+  }
+
   private func manifest(_ stage: SpoolStage) -> SpoolManifest {
     SpoolManifest(
       accountId: "a", clientCaptureId: "c", createdAtMs: 0, updatedAtMs: 0, stage: stage, captureId: nil, attempt: 1,

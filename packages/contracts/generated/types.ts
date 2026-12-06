@@ -217,6 +217,8 @@ export interface ClientCaptureSummary {
   "last_at": null | string;
   "latest_status": "uploading" | "checking" | "received" | "stored" | "needs_retake" | "measuring" | "needs_more" | "complete" | null;
   "next_repeat_due_at": null | string;
+  "complete_count"?: number;
+  "adopt_target"?: number;
 }
 
 export interface ClientCaptureView {
@@ -1235,6 +1237,8 @@ export interface SuperPerson {
   "has_consent": boolean;
   "captures": number;
   "complete_captures": number;
+  "adopt_target": number;
+  "adopted": boolean;
   "last_capture_at": null | string;
   "last_status": null | string;
   "label": SuperLabel | null;
@@ -1256,6 +1260,8 @@ export interface SuperPersonDetail {
   "has_consent": boolean;
   "captures": number;
   "complete_captures": number;
+  "adopt_target": number;
+  "adopted": boolean;
   "last_capture_at": null | string;
   "last_status": null | string;
   "label": SuperLabel | null;

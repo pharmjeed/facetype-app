@@ -43,6 +43,7 @@ struct SuperPersonView: View {
       labelSection
       if let detail {
         detailsSection(detail)
+        adoptionSection(detail.person)
         standardSection(
           detail.person.standards?.k4, title: s("admin.std_k4_title"), note: s("admin.std_k4_note"),
           tint: Color.accentColor)
@@ -128,6 +129,29 @@ struct SuperPersonView: View {
       Text(s("admin.label_title"))
     } footer: {
       Text(s("admin.label_personality_note"))
+    }
+  }
+
+  // MARK: adopted or provisional (ADR-020, owner 2026-12-06)
+
+  @ViewBuilder private func adoptionSection(_ p: SuperPerson) -> some View {
+    if let target = p.adopt_target, let adopted = p.adopted {
+      let done = p.complete_captures ?? 0
+      Section {
+        Label(
+          adopted
+            ? s("admin.adopt_adopted", ["done": done])
+            : s("admin.adopt_provisional", ["done": done, "target": target]),
+          systemImage: adopted ? "checkmark.seal.fill" : "hourglass"
+        )
+        .foregroundStyle(adopted ? Color.green : Color.orange)
+        .accessibilityIdentifier("admin.adoption")
+        if !adopted { ProgressView(value: Double(min(done, target)), total: Double(target)) }
+      } header: {
+        Text(s("admin.adopt_title"))
+      } footer: {
+        Text(s("admin.adopt_note", ["target": target]))
+      }
     }
   }
 

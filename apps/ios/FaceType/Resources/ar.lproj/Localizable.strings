@@ -95,6 +95,7 @@
 "profile.capture_title" = "التصوير";
 "profile.last_capture" = "آخر تصوير: {date}";
 "profile.capture_count" = "عدد مرات التصوير: {count}";
+"profile.capture_progress" = "التصويرات المكتملة: {done} من {target}";
 "profile.repeat_due" = "يمكنك تصوير مرة ثانية بعد {date} (اختياري) لقياس ثبات الصور.";
 "profile.repeat_now" = "يمكنك الآن تصوير مرة ثانية (اختياري) لقياس ثبات الصور.";
 "profile.personality_title" = "نتيجة الشخصية";
@@ -149,7 +150,8 @@
 "tips.title" = "قبل التصوير";
 "tips.glasses" = "انزع النظارة";
 "tips.no_smile" = "بدون ابتسامة";
-"tips.light" = "اجعل ضوء النهار أمام وجهك، قرب نافذة، وأبقِ وجهك كاملًا ظاهرًا";
+"tips.light" = "اجعل الضوء أمام وجهك لا خلفه، وأبقِ وجهك كاملًا ظاهرًا";
+"tips.five" = "نأخذ {target} تصويرات متتالية. غيّر الإضاءة قليلًا بين كل تصويرة وأخرى لزيادة الدقة.";
 "tips.auto" = "ثبّت الجوال أمامك وحرّك نفسك حتى تتطابق الأرقام. يلتقط التطبيق صورة وحده عند كل تطابق، إلى أن تكتمل الصور.";
 "tips.start" = "ابدأ";
 "tips.light_test" = "اختبار الإضاءة (للمدير فقط)";
@@ -161,7 +163,7 @@
 "guide.move_back" = "ابتعد قليلًا";
 "guide.centre" = "توسّط داخل الإطار";
 "guide.look_straight" = "انظر إلى الشاشة مباشرة ورأسك مستقيم";
-"guide.light" = "اضبط الإضاءة: ضوء نهار قوي أمام وجهك";
+"guide.light" = "اضبط الإضاءة: اجعل الضوء أمام وجهك";
 "guide.hold_still" = "اثبت…";
 "hud.now" = "الآن";
 "hud.target" = "المطلوب";
@@ -203,6 +205,10 @@
 "more.more_photos" = "نحتاج بضع صور أخرى ليكتمل القياس.";
 "complete.title" = "اكتملت صورك";
 "complete.body" = "وصلت صورك واكتمل فحصها. شكرًا لك.";
+"complete.progress" = "تمّت التصويرة {done} من {target}";
+"complete.next_tip" = "غيّر الإضاءة قليلًا ثم صوّر التالية. مثلًا: اقترب من النافذة أو ابتعد عنها، أو أشعل مصباحًا أو أطفئه.";
+"complete.next" = "التصويرة التالية";
+"complete.all_body" = "اكتملت تصويراتك كلها ({target}). شكرًا لك.";
 "capture.back_profile" = "العودة إلى ملفي";
 "camera.permission_denied" = "لا يمكن التصوير دون إذن استخدام الكاميرا.";
 "camera.open_settings" = "فتح الإعدادات";
@@ -332,6 +338,10 @@
 "admin.std_result" = "القسم الأقرب";
 "admin.std_type" = "القسم {value}";
 "admin.std_captures" = "من {value} تصوير مكتمل";
+"admin.adopt_title" = "اعتماد النتيجة";
+"admin.adopt_adopted" = "معتمدة — التصويرات المكتملة: {done}";
+"admin.adopt_provisional" = "مبدئية — المكتمل {done} من {target}";
+"admin.adopt_note" = "نتيجة الشخص هي متوسط أرقام تصويراته المكتملة، وتُعتمد بعد {target} تصويرات.";
 "admin.std_none" = "لا نتيجة قبل أول تصوير مكتمل.";
 "admin.rank_title" = "ترتيب الشخصيات الـ16 حسب قرب الأرقام";
 "admin.rank_caveat" = "قرب في الأرقام، ليس تشخيصًا";

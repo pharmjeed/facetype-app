@@ -45,7 +45,7 @@ export interface ClientGateConfig {
    * moves; a frame is taken each time every reading matches its number. A
    * continuous reading never equals a number exactly, so each ENTER limit is
    * the number ± the reading's own resolution (distance 50 ± 1 cm; yaw, pitch
-   * and roll 0 ± 2°; light level EV100 11 ± 0.5). The EXIT limits are wider by
+   * and roll 0 ± 2°). The light level is a RANGE, not a set-point (see `light`). The EXIT limits are wider by
    * one more step and only steady the live guidance.
    */
   /** MediaPipe `numFaces`; any detected second face blocks storing. */
@@ -62,7 +62,8 @@ export interface ClientGateConfig {
    * `ev100` is the light level the camera metered, as an exposure value at
    * ISO 100: log2(N² / t) − log2(ISO / 100), with N the lens aperture and t the
    * exposure time in seconds. A frame is accepted only inside this window
-   * (owner 2026-11-28: one fixed light level for everyone). `ev100ExitWiden`
+   * (owner 2026-12-05: any level from 4.5 up to the earlier fixed level, 11 ± 0.5; no other
+   * light condition for the person. Before that, 2026-11-28: 11 ± 0.5 only). `ev100ExitWiden`
    * widens it for the live guidance hysteresis only. A camera that reports no
    * `ev100` is not checked for the level.
    */
@@ -120,7 +121,7 @@ export const CLIENT_GATE_CONFIG: ClientGateConfig = {
   distance: { enterCm: [49, 51], exitCm: [48, 52], irisMm: 11.7 },
   size: { minFaceWidthPx: 220, preferredFaceWidthPx: 350, maxFaceWidthFrac: 0.7 },
   centre: { eyeMidX: [0.4, 0.6], faceCentreY: [0.35, 0.65], edgeMarginFrac: 0.05 },
-  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.5, 2], ev100: [10.5, 11.5], ev100ExitWiden: 0.25 },
+  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.5, 2], ev100: [4.5, 11.5], ev100ExitWiden: 0.25 },
   motion: { maxBlurFrac: 0.003 },
   expression: { maxSmile: 0.3, maxJawOpen: 0.05 },
   eyes: { maxBlink: 0.5, minRelativeOpening: 0.7 },

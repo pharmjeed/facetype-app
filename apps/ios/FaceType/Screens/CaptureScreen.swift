@@ -23,14 +23,27 @@ final class CaptureModel: ObservableObject {
   @Published var lightTest = false {
     didSet { app?.camera.lightTest = lightTest }
   }
+  /// The five captures (ADR-020): the server's complete count when this screen opened, and how many completed here.
+  private let completeBaseline: Int
+  @Published private(set) var completedHere = 0
+
+  var five: FiveCaptures.Progress? {
+    FiveCaptures.progress(app?.state.me?.captures, baseline: completeBaseline, completedHere: completedHere)
+  }
 
   init(app: AppModel) {
     self.app = app
     app.camera.lightTest = false
+    completeBaseline = app.state.me?.captures?.complete_count ?? 0
     let now = Self.nowMs()
     flow = CaptureFlowState(nowMs: now)
     guidance = GuidanceState(nowMs: now)
     if let target = app.camera.gate?.config.burst.targetFrames { CaptureFlow.targetFrames = target }
+    if DemoScreen.requested == .captureNext {
+      // Screenshot mode only: the card after the second of the five captures.
+      flow.phase = .complete
+      completedHere = 2
+    }
   }
 
   static func nowMs() -> Double { Date().timeIntervalSince1970 * 1000 }
@@ -113,7 +126,12 @@ final class CaptureModel: ObservableObject {
   }
 
   func spoolChanged(_ outcome: SpoolOutcome) {
+    let before = flow.phase
     send(.spoolStatus(outcome, nowMs: Self.nowMs()))
+    if flow.phase == .complete, before != .complete {
+      completedHere += 1
+      Task { [weak self] in await self?.app?.refreshMe() }
+    }
   }
 
   // MARK: actions
@@ -154,6 +172,15 @@ final class CaptureModel: ObservableObject {
     enqueued = false
     send(.continueCapture(nowMs: Self.nowMs()))
     guidance = GuidanceState(nowMs: Self.nowMs())
+  }
+
+  /// The next of the five captures: a fresh capture, straight to the camera (the tips were read once).
+  func nextCapture() async {
+    await app?.acknowledge()
+    enqueued = false
+    enqueueFailed = false
+    flow = CaptureFlowState(nowMs: Self.nowMs())
+    start()
   }
 
   // MARK: the one live message
@@ -382,6 +409,10 @@ private struct CaptureContent: View {
       Label(s("tips.glasses"), systemImage: "eyeglasses")
       Label(s("tips.no_smile"), systemImage: "face.smiling")
       Label(s("tips.light"), systemImage: "sun.max")
+      if let five = model.five, !five.finished {
+        Label(s("tips.five", ["target": five.target]), systemImage: "square.stack.3d.up")
+          .accessibilityIdentifier("capture.five_tip")
+      }
       Text(s("tips.auto")).foregroundStyle(.secondary)
       if app.isSuperAdmin, app.camera.lightTestAvailable {
         Toggle(isOn: $model.lightTest) {
@@ -439,9 +470,25 @@ private struct CaptureContent: View {
       primary("capture.back_profile") { await model.finish() }
     case .complete:
       Image(systemName: "checkmark.seal.fill").font(.system(size: 56)).foregroundStyle(.green)
-      title("complete.title")
-      Text(s("complete.body"))
-      primary("capture.back_profile") { await model.finish() }
+      if let five = model.five {
+        if five.finished {
+          title("complete.title")
+          Text(s("complete.all_body", ["target": five.target]))
+          primary("capture.back_profile") { await model.finish() }
+        } else {
+          Text(s("complete.progress", ["done": five.done, "target": five.target]))
+            .font(.title2.bold())
+            .accessibilityIdentifier("capture.five_progress")
+          ProgressView(value: Double(five.done), total: Double(five.target))
+          Label(s("complete.next_tip"), systemImage: "sun.max")
+          primary("complete.next") { await model.nextCapture() }
+          secondary("capture.back_profile") { await model.finish() }
+        }
+      } else {
+        title("complete.title")
+        Text(s("complete.body"))
+        primary("capture.back_profile") { await model.finish() }
+      }
     case .more(let reasons):
       title("more.title")
       Text(s(Messages.moreReasonKey(reasons.first)))

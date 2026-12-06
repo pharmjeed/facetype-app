@@ -100,6 +100,27 @@ enum ClientFlow {
   }
 }
 
+// MARK: - the five captures (ADR-020)
+
+/// Owner 2026-12-06: a person takes five captures one after another, and the mean of their numbers is the
+/// adopted result. The app only counts and advises a change of light between captures; it never blocks.
+enum FiveCaptures {
+  struct Progress: Equatable {
+    let done: Int
+    let target: Int
+    var finished: Bool { done >= target }
+    /// The number of the capture about to be taken (1-based), never above the target.
+    var next: Int { min(done + 1, target) }
+  }
+
+  /// `baseline` is the server's complete count when the capture screen opened and `completedHere` the captures
+  /// that completed on this screen since: the count stays right while `me` is being refreshed.
+  static func progress(_ captures: CaptureSummary?, baseline: Int, completedHere: Int) -> Progress? {
+    guard let target = captures?.adopt_target, target > 0, let server = captures?.complete_count else { return nil }
+    return Progress(done: min(target, max(server, baseline + completedHere)), target: target)
+  }
+}
+
 // MARK: - capture flow
 
 enum CameraErrorCode: String {

@@ -10,6 +10,8 @@ import UIKit
 
 enum DemoScreen: String {
   case signin, setup, setupErrors = "setup-errors", profile, tips
+  /// The card after a complete capture while some of the five are still to take (ADR-020).
+  case captureNext = "capture-next"
   /// The owner's console (ADR-018) with synthetic people: the home page, one person, the map.
   case admin, adminPerson = "admin-person", adminMap = "admin-map"
 
@@ -50,7 +52,7 @@ struct DemoRoot: View {
       case .signin: SignInView()
       case .setup, .setupErrors: ProfileSetupView()
       case .profile: ProfileScreen()
-      case .tips: CaptureScreen()
+      case .tips, .captureNext: CaptureScreen()
       case .admin: SuperAdminHome(admin: model.superAdmin)
       case .adminPerson:
         NavigationStack { SuperPersonView(admin: model.superAdmin, personId: SuperAdminDemo.personId) }
@@ -103,7 +105,7 @@ extension AppModel {
       consent: screen == .profile ? ConsentView(id: "c", version: "client-terms-v1", store_accepted: true,
                                                 research_use: true, created_at: nil) : nil,
       captures: CaptureSummary(count: 1, last_at: "2026-11-25T09:00:00Z", latest_status: DemoScreen.captureStatus,
-                               next_repeat_due_at: "2026-12-02T09:00:00Z"),
+                               next_repeat_due_at: "2026-12-02T09:00:00Z", complete_count: 1, adopt_target: 5),
       personality: PersonalityView(status: "unavailable"))
     switch screen {
     case .signin:
@@ -118,7 +120,7 @@ extension AppModel {
       _ = Validation.validateProfile(form)
       if case .failure(let e) = Validation.validateProfile(form) { formErrors = e.fields }
       demoState(ClientState(screen: .profileSetup, me: me))
-    case .profile, .tips:
+    case .profile, .tips, .captureNext:
       demoState(ClientState(screen: screen == .profile ? .profile : .capture, me: me))
     case .admin, .adminPerson, .adminMap:
       superAdmin.applyDemo()

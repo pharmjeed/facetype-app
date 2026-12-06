@@ -139,14 +139,22 @@ test('fixed set-points: the distance passes only at 50 ± 1 cm, roll only at 0 �
   assert.equal(state.checks.facing.pass, false);
 });
 
-test('one fixed light level: a reported EV100 outside 11 ± 0.5 fails the light check', () => {
-  assert.deepEqual(C.light.ev100, [10.5, 11.5]);
+test('the light range (owner 2026-12-05): a reported EV100 outside 4.5 … 11.5 fails the light check', () => {
+  assert.deepEqual(C.light.ev100, [4.5, 11.5]);
   // A camera that reports no level is not checked for it.
   let state = feed(initialGuidance(0), series(0, 5, (t) => good(t)));
   assert.equal(state.checks.light.pass, true);
   state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 7.2 })));
-  assert.equal(state.checks.light.pass, false, 'room light is far below the level');
+  assert.equal(state.checks.light.pass, true, 'ordinary room light is inside the range');
+  state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 3.6 })));
+  assert.equal(state.checks.light.pass, false, 'too dim: below the lower limit');
   assert.equal(guidanceView(state, C).message, 'light');
+  // Hysteresis at the lower limit: 4.3 stays inside the widened exit window (>= 4.25), 4.2 leaves it.
+  state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 4.8 })));
+  state = feed(state, series(400, 5, (t) => good(t, { ev100: 4.3 })));
+  assert.equal(state.checks.light.pass, true);
+  state = feed(state, series(800, 5, (t) => good(t, { ev100: 4.2 })));
+  assert.equal(state.checks.light.pass, false);
   state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 13 })));
   assert.equal(state.checks.light.pass, false, 'direct sun is above it');
   state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 11.2 })));

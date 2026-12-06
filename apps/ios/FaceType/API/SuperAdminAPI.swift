@@ -86,6 +86,10 @@ struct SuperPerson: Decodable, Equatable, Identifiable {
   let has_consent: Bool?
   let captures: Int?
   let complete_captures: Int?
+  /// ADR-020: the result is the mean of the complete captures, adopted once there are `adopt_target` of them.
+  /// Nil on an older server.
+  let adopt_target: Int?
+  let adopted: Bool?
   let last_capture_at: String?
   let last_status: String?
   let label: SuperLabel?

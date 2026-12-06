@@ -189,6 +189,11 @@ struct CapturePage: View {
               .accessibilityIdentifier("capture.status")
             if let captures = me.captures {
               Text(s("profile.capture_count", ["count": captures.count])).foregroundStyle(.secondary)
+              if let five = FiveCaptures.progress(captures, baseline: 0, completedHere: 0) {
+                Text(s("profile.capture_progress", ["done": five.done, "target": five.target]))
+                  .foregroundStyle(.secondary)
+                  .accessibilityIdentifier("capture.progress")
+              }
               if let last = captures.last_at, !ProfileStatus.isoDay(last).isEmpty {
                 Text(s("profile.last_capture", ["date": ProfileStatus.isoDay(last)])).foregroundStyle(.secondary)
               }

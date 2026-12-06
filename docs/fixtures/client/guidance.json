@@ -18129,6 +18129,1482 @@
      },
      "rearmed": false,
      "view": {
+      "message": "hold_still",
+      "holdProgress": 0,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1066,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.132,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1132,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.264,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1198,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.396,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1264,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.528,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1330,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.66,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1396,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.792,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1462,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.924,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1528,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1594,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1660,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1726,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1792,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1858,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1924,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1990,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2056,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2122,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2188,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2254,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2320,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2386,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2452,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2518,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2584,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2650,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2716,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2782,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2848,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2914,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 7.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "light_level_too_dim",
+   "start_ms": 1000,
+   "steps": [
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1000,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 3.6
+     },
+     "rearmed": false,
+     "view": {
       "message": "light",
       "holdProgress": 0,
       "ready": false,
@@ -18174,7 +19650,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18223,7 +19699,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18272,7 +19748,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18321,7 +19797,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18370,7 +19846,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18419,7 +19895,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18468,7 +19944,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18517,7 +19993,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18566,7 +20042,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18615,7 +20091,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18664,7 +20140,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18713,7 +20189,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18762,7 +20238,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18811,7 +20287,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18860,7 +20336,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18909,7 +20385,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -18958,7 +20434,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19007,7 +20483,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19056,7 +20532,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19105,7 +20581,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19154,7 +20630,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19203,7 +20679,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19252,7 +20728,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19301,7 +20777,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19350,7 +20826,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19399,7 +20875,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19448,7 +20924,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19497,7 +20973,7 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
@@ -19546,13 +21022,2224 @@
        "eyes": true,
        "sharp": true
       },
-      "ev100": 7.2
+      "ev100": 3.6
      },
      "rearmed": false,
      "view": {
       "message": "light",
       "holdProgress": 0,
       "ready": false,
+      "failing": "light"
+     }
+    }
+   ]
+  },
+  {
+   "name": "light_level_low_edge",
+   "start_ms": 1000,
+   "steps": [
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1000,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1066,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.132,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1132,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.264,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1198,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.396,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1264,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.528,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1330,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.66,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1396,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.792,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1462,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 0.924,
+      "ready": false,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1528,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1594,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1660,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1726,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1792,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1858,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1924,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.8
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 1990,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2056,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2122,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2188,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2254,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2320,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2386,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2452,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2518,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2584,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2650,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2716,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2782,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2848,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2914,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.3
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 2980,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3046,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": null
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3112,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3178,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "hold_still",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3244,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3310,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3376,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3442,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3508,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3574,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3640,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3706,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3772,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3838,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
+      "failing": "light"
+     }
+    },
+    {
+     "measure": {
+      "frameId": "sim-0",
+      "tsMs": 3904,
+      "faces": 1,
+      "yaw": 1,
+      "pitch": -1,
+      "roll": 0.5,
+      "interPupilPx": 120,
+      "faceBox": [
+       0.3,
+       0.25,
+       0.4,
+       0.5
+      ],
+      "eyeMidX": 0.5,
+      "faceCentreY": 0.5,
+      "faceWidthPx": 380,
+      "distanceCm": 50,
+      "clipFrac": 0.002,
+      "crushFrac": 0.004,
+      "cheekRatio": 1.05,
+      "smile": 0.05,
+      "jawOpen": 0.01,
+      "blinkL": 0.1,
+      "blinkR": 0.1,
+      "sharpness": 0.8,
+      "gyroDegPerS": 2,
+      "exposureTimeNs": 16666666.666666666,
+      "checks": {
+       "oneFace": true,
+       "distanceOrSize": true,
+       "centred": true,
+       "facing": true,
+       "light": true,
+       "expression": true,
+       "eyes": true,
+       "sharp": true
+      },
+      "ev100": 4.2
+     },
+     "rearmed": false,
+     "view": {
+      "message": "light",
+      "holdProgress": 1,
+      "ready": true,
       "failing": "light"
      }
     }

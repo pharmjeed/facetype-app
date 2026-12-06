@@ -56,6 +56,10 @@ struct CaptureSummary: Decodable, Equatable {
   let last_at: String?
   let latest_status: String?
   let next_repeat_due_at: String?
+  /// ADR-020 (owner 2026-12-06): captures the server found complete, and how many make the result adopted.
+  /// Nil on a server that does not report them yet; the app then shows no count.
+  var complete_count: Int? = nil
+  var adopt_target: Int? = nil
 }
 
 struct PersonalityView: Decodable, Equatable {

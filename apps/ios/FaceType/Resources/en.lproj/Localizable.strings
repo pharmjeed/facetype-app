@@ -95,6 +95,7 @@
 "profile.capture_title" = "Photos";
 "profile.last_capture" = "Last photos: {date}";
 "profile.capture_count" = "Number of sessions: {count}";
+"profile.capture_progress" = "Complete captures: {done} of {target}";
 "profile.repeat_due" = "You can take photos a second time after {date} (optional) to measure how stable they are.";
 "profile.repeat_now" = "You can now take photos a second time (optional) to measure how stable they are.";
 "profile.personality_title" = "Personality result";
@@ -149,7 +150,8 @@
 "tips.title" = "Before you start";
 "tips.glasses" = "Take off your glasses";
 "tips.no_smile" = "No smile";
-"tips.light" = "Face daylight, near a window, and keep your whole face visible";
+"tips.light" = "Keep the light in front of your face, not behind it, and keep your whole face visible";
+"tips.five" = "We take {target} captures in a row. Change the light a little between captures for better accuracy.";
 "tips.auto" = "Rest the phone in front of you and move yourself until the numbers match. The app takes a photo by itself at each match, until the photos are complete.";
 "tips.start" = "Start";
 "tips.light_test" = "Light test (owner only)";
@@ -161,7 +163,7 @@
 "guide.move_back" = "Move a little back";
 "guide.centre" = "Centre yourself in the frame";
 "guide.look_straight" = "Look straight at the screen, head upright";
-"guide.light" = "Adjust the light: strong daylight in front of your face";
+"guide.light" = "Adjust the light: keep it in front of your face";
 "guide.hold_still" = "Hold still…";
 "hud.now" = "Now";
 "hud.target" = "Target";
@@ -203,6 +205,10 @@
 "more.more_photos" = "We need a few more photos to complete the measurement.";
 "complete.title" = "Your photos are complete";
 "complete.body" = "Your photos arrived and their check is complete. Thank you.";
+"complete.progress" = "Capture {done} of {target} is done";
+"complete.next_tip" = "Change the light a little, then take the next one. For example: move closer to the window or away from it, or switch a lamp on or off.";
+"complete.next" = "Next capture";
+"complete.all_body" = "All {target} of your captures are complete. Thank you.";
 "capture.back_profile" = "Back to my profile";
 "camera.permission_denied" = "Photos cannot be taken without camera permission.";
 "camera.open_settings" = "Open Settings";
@@ -332,6 +338,10 @@
 "admin.std_result" = "Nearest section";
 "admin.std_type" = "Section {value}";
 "admin.std_captures" = "From {value} complete captures";
+"admin.adopt_title" = "Result status";
+"admin.adopt_adopted" = "Adopted — complete captures: {done}";
+"admin.adopt_provisional" = "Provisional — {done} of {target} complete";
+"admin.adopt_note" = "The result of a person is the mean of the numbers of the complete captures; it is adopted after {target} captures.";
 "admin.std_none" = "No result before the first complete capture.";
 "admin.rank_title" = "The 16 personalities ranked by nearness of the numbers";
 "admin.rank_caveat" = "Nearness in the numbers, not a diagnosis";
