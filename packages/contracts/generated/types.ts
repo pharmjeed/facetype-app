@@ -1177,12 +1177,15 @@ export interface SuperLabel {
   "color": string;
   "updated_at": string;
   "personality": null | string;
+  "reference"?: boolean;
+  "personality_set_at"?: null | string;
 }
 
 export interface SuperLabelInput {
   "name": string;
   "color": string;
   "personality"?: null | string;
+  "reference"?: boolean | null;
 }
 
 export interface SuperMap {
@@ -1201,7 +1204,7 @@ export interface SuperMapPoint {
   "frames": number;
 }
 
-/** One of the labelled people nearest in the frozen-atlas coordinates. */
+/** One of the references nearest in the frozen-atlas coordinates. */
 export interface SuperNeighbour {
   "id": string;
   "name": string;
@@ -1277,6 +1280,7 @@ export interface SuperPersonDetail {
   "capture_list": Array<SuperCapture>;
   "attempts": Array<SuperAttempt>;
   "personality_ranking": SuperPersonalityRanking | null;
+  "same_type": SuperSameTypes | null;
 }
 
 /** The 16 codes ordered by nearness of the numbers (ADR-019). Owner-only; not a diagnosis. */
@@ -1289,7 +1293,7 @@ export interface SuperPersonalityRanking {
   "nearest_people": Array<SuperNeighbour>;
 }
 
-/** How near one person's numbers are to the people the owner labelled with one code. */
+/** How near one person's numbers are to the owner's references of one code. */
 export interface SuperPersonalityScore {
   "code": string;
   "n_anchors": number;
@@ -1303,6 +1307,27 @@ export interface SuperPlace {
   "y": number;
   "captures": number;
   "frames": number;
+}
+
+/** One of the owner's reference people, as he named him (ADR-021). */
+export interface SuperReference {
+  "id": string;
+  "name": string;
+  "color": string;
+  "personality": string;
+  "adopted": boolean;
+}
+
+/** The references whose type under one standard is this person's type (ADR-021). */
+export interface SuperSameType {
+  "type": number;
+  "references": number;
+  "same": Array<SuperReference>;
+}
+
+export interface SuperSameTypes {
+  "k4": SuperSameType | null;
+  "k8": SuperSameType | null;
 }
 
 /** A person's soft types under one research standard (ADR-019): a research display only. */

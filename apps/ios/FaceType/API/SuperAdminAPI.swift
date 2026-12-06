@@ -16,6 +16,17 @@ struct SuperLabel: Decodable, Equatable {
   let updated_at: String?
   /// One of the 16 four-letter codes the owner set for this person (ADR-019), or nil.
   let personality: String?
+  /// ADR-021: the person is a reference for his code, one of the people everybody is compared with.
+  /// Nil on an older server, where every person with a code was one.
+  let reference: Bool?
+  /// When the code was last set or changed. Nil without a code and on an older server.
+  let personality_set_at: String?
+
+  /// A reference as the app treats it on any server: on one older than ADR-021 a code alone made one.
+  var isReference: Bool {
+    guard let code = personality, !code.isEmpty else { return false }
+    return reference ?? true
+  }
 }
 
 /// A person's soft types under one research standard (ADR-019): a research display, not a result.
@@ -62,6 +73,28 @@ struct SuperPersonalityRanking: Decodable, Equatable {
   let anchors: Int
   let codes: [SuperPersonalityScore]
   let nearest_people: [SuperNeighbour]
+}
+
+/// One of the owner's reference people, as he named him (ADR-021).
+struct SuperReference: Decodable, Equatable, Identifiable {
+  let id: String
+  let name: String
+  let color: String?
+  let personality: String
+  let adopted: Bool?
+}
+
+/// The references whose type under one standard is this person's type (ADR-021).
+struct SuperSameType: Decodable, Equatable {
+  let type: Int
+  /// References with a result under this standard, the person himself excluded.
+  let references: Int?
+  let same: [SuperReference]
+}
+
+struct SuperSameTypes: Decodable, Equatable {
+  let k4: SuperSameType?
+  let k8: SuperSameType?
 }
 
 /// A place on the display axes: a drawing aid, never a type or a decision.
@@ -158,10 +191,14 @@ struct SuperPersonDetail: Decodable, Equatable {
   let attempts: [SuperAttempt]
   /// Nil while the person has no complete capture with atlas coordinates (and on an older server).
   let personality_ranking: SuperPersonalityRanking?
+  /// ADR-021: under each standard, the references of the person's own type. Nil without a result (and on an
+  /// older server).
+  let same_type: SuperSameTypes?
 
   private enum Keys: String, CodingKey {
     case id_document_type, id_issuing_country, id_last4, phone_last4
     case consent_version, consent_research_use, consent_at, capture_list, attempts, personality_ranking
+    case same_type
   }
 
   init(from decoder: Decoder) throws {
@@ -177,6 +214,7 @@ struct SuperPersonDetail: Decodable, Equatable {
     capture_list = try c.decodeIfPresent([SuperCapture].self, forKey: .capture_list) ?? []
     attempts = try c.decodeIfPresent([SuperAttempt].self, forKey: .attempts) ?? []
     personality_ranking = try c.decodeIfPresent(SuperPersonalityRanking.self, forKey: .personality_ranking)
+    same_type = try c.decodeIfPresent(SuperSameTypes.self, forKey: .same_type)
   }
 }
 
@@ -236,12 +274,15 @@ extension ClientAPI {
     try decode(SuperPersonDetail.self, try await request("GET", Self.superRoot + "/people/\(Self.escape(id))"))
   }
 
-  /// Saves the owner's label. `personality` nil clears the code (sent as JSON null).
-  func superSetLabel(personId: String, name: String, color: String, personality: String?) async throws
-    -> SuperLabel
+  /// Saves the owner's label. `personality` nil clears the code (sent as JSON null). `reference` (ADR-021) says
+  /// whether the person is a reference for that code; without a code it is always false.
+  func superSetLabel(personId: String, name: String, color: String, personality: String?, reference: Bool)
+    async throws -> SuperLabel
   {
     let code: Any = personality.map { $0 as Any } ?? NSNull()
-    let body: [String: Any] = ["name": name, "color": color, "personality": code]
+    let body: [String: Any] = [
+      "name": name, "color": color, "personality": code, "reference": personality != nil && reference,
+    ]
     let data = try await request("PUT", Self.superRoot + "/people/\(Self.escape(personId))/label", body: body)
     return try decode(SuperLabel.self, data)
   }

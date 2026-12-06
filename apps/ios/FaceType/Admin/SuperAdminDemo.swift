@@ -1,6 +1,7 @@
 //
 //  SuperAdminDemo.swift
-//  Synthetic content of the owner's console for the CI screenshots (`-FTDemo admin | admin-person | admin-map`)
+//  Synthetic content of the owner's console for the CI screenshots
+//  (`-FTDemo admin | admin-person | admin-map | admin-refs`)
 //  and for the decoding tests. The texts below are the server's wire shapes (schemas/superadmin.py), so the
 //  tests that decode them also check that the app reads what the server sends. Nobody here is a real person.
 //
@@ -22,7 +23,8 @@ enum SuperAdminDemo {
       "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 3, "complete_captures": 2,
       "adopt_target": 5, "adopted": false,
       "last_capture_at": "2026-11-29T09:20:00Z", "last_status": "complete",
-      "label": {"name": "الأول", "color": "#2563EB", "updated_at": "2026-11-29T09:00:00Z", "personality": "INTJ"},
+      "label": {"name": "الأول", "color": "#2563EB", "updated_at": "2026-11-29T09:00:00Z", "personality": "INTJ",
+                "reference": true, "personality_set_at": "2026-11-29T09:00:00Z"},
       "place": {"x": -0.62, "y": 0.41, "captures": 2, "frames": 20},
       "standards": {
        "k4": {"type": 1, "shares": [0.52, 0.17, 0.2, 0.11], "version": "a770_drop5_k4", "captures_used": 2,
@@ -46,10 +48,11 @@ enum SuperAdminDemo {
       "nationality": "EG", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 2,
       "adopt_target": 5, "adopted": false,
       "last_capture_at": "2026-11-29T07:40:00Z", "last_status": "complete",
-      "label": {"name": "الثالث", "color": "#16A34A", "updated_at": "2026-11-29T08:40:00Z", "personality": "ISTP"},
+      "label": {"name": "الثالث", "color": "#16A34A", "updated_at": "2026-11-29T08:40:00Z", "personality": "ISTP",
+                "reference": true, "personality_set_at": "2026-11-29T08:40:00Z"},
       "place": {"x": 0.25, "y": 1.52, "captures": 2, "frames": 20},
       "standards": {
-       "k4": {"type": 3, "shares": [0.12, 0.22, 0.49, 0.17], "version": "a770_drop5_k4", "captures_used": 2,
+       "k4": {"type": 2, "shares": [0.12, 0.49, 0.22, 0.17], "version": "a770_drop5_k4", "captures_used": 2,
               "comparison_only": false},
        "k8": null}},
      {"id": "cla_00000000000000000000000000000004", "state": "active", "provider": "google", "is_self": false,
@@ -159,7 +162,12 @@ enum SuperAdminDemo {
        {"id": "cla_00000000000000000000000000000001", "name": "الأول", "color": "#2563EB", "personality": "INTJ",
         "distance": 0.8412},
        {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "personality": "ISTP",
-        "distance": 1.1236}]}}
+        "distance": 1.1236}]},
+     "same_type": {
+      "k4": {"type": 2, "references": 2, "same": [
+       {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "personality": "ISTP",
+        "adopted": false}]},
+      "k8": {"type": 5, "references": 1, "same": []}}}
     """
 
   static func parse<T: Decodable>(_ type: T.Type, _ json: String) -> T? {

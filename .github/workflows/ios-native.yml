@@ -79,7 +79,7 @@ jobs:
           # running in English must still draw left to right and not mirror UIKit-backed lists and fields.
           for phone in en ar; do
             for lang in ar en; do
-              for screen in signin setup setup-errors profile tips capture-next admin admin-person admin-map; do
+              for screen in signin setup setup-errors profile tips capture-next admin admin-person admin-map admin-refs; do
                 xcrun simctl terminate "$SIM" ai.facetype || true
                 # The phone's language is always passed: the app stores its own AppleLanguages on a language
                 # switch, which would otherwise stand in for the phone's from the second launch on.

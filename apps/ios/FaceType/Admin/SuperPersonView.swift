@@ -7,6 +7,8 @@
 //  ADR-019 (owner 2026-12-01): the two research standards (four sections, authoritative; eight sections, comparison
 //  only), the personality code the owner knows a person to have, and the 16 codes ranked by nearness of the numbers
 //  to the people he labelled. A research display for the owner, not a diagnosis.
+//  ADR-021 (owner 2026-12-06): the owner marks a person as a reference for his code, and one section puts the
+//  three standards side by side before he decides: four sections, eight sections, the nearest personality.
 //
 
 import SwiftUI
@@ -20,6 +22,8 @@ struct SuperPersonView: View {
   @State private var color = SuperAdminText.palette[0]
   /// "" = none, else one of the 16 codes.
   @State private var personality = ""
+  /// A reference for that code (ADR-021); means nothing while there is no code.
+  @State private var reference = false
   @State private var synced = false
 
   private var detail: SuperPersonDetail? { admin.details[personId] }
@@ -30,6 +34,7 @@ struct SuperPersonView: View {
     name = label.name
     color = label.color
     personality = SuperAdminText.pickerCode(label.personality)
+    reference = label.isReference
     synced = true
   }
 
@@ -44,6 +49,7 @@ struct SuperPersonView: View {
       if let detail {
         detailsSection(detail)
         adoptionSection(detail.person)
+        threeSection(detail)
         standardSection(
           detail.person.standards?.k4, title: s("admin.std_k4_title"), note: s("admin.std_k4_note"),
           tint: Color.accentColor)
@@ -107,9 +113,16 @@ struct SuperPersonView: View {
         }
       }
       .accessibilityIdentifier("admin.label_personality")
+      Toggle(s("admin.label_reference"), isOn: $reference)
+        .disabled(personality.isEmpty)
+        .accessibilityIdentifier("admin.label_reference")
       Button {
         let code = personality.isEmpty ? nil : personality
-        Task { await admin.saveLabel(personId: personId, name: name, color: color, personality: code) }
+        let isReference = code != nil && reference
+        Task {
+          await admin.saveLabel(
+            personId: personId, name: name, color: color, personality: code, reference: isReference)
+        }
       } label: {
         if admin.savingLabel {
           ProgressView().frame(maxWidth: .infinity, minHeight: 36)
@@ -152,6 +165,66 @@ struct SuperPersonView: View {
       } footer: {
         Text(s("admin.adopt_note", ["target": target]))
       }
+    }
+  }
+
+  // MARK: the three standards side by side (ADR-021, owner 2026-12-06)
+
+  /// One standard's line: the person's section, then the references of that section.
+  @ViewBuilder private func threeRow(title: String, standard: SuperStandard?, same: SuperSameType?) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack {
+        Text(title).font(.body.weight(.semibold))
+        Spacer(minLength: 8)
+        if let standard {
+          Text(s("admin.std_type", ["value": standard.type]) + " · " + SuperAdminText.percent(standard.shares.max() ?? 0))
+            .font(.body.monospacedDigit())
+        } else {
+          Text(s("admin.three_no_result")).font(.footnote).foregroundStyle(.secondary)
+        }
+      }
+      if standard != nil, let same {
+        Text(SuperAdminText.sameLine(same)).font(.footnote).foregroundStyle(.secondary)
+      }
+    }
+    .padding(.vertical, 1)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func threeSection(_ detail: SuperPersonDetail) -> some View {
+    let nearest = SuperAdminText.nearestCode(detail.personality_ranking)
+    let nearestPerson = detail.personality_ranking?.nearest_people.first
+    return Section {
+      threeRow(title: s("admin.three_k4"), standard: detail.person.standards?.k4, same: detail.same_type?.k4)
+      threeRow(title: s("admin.three_k8"), standard: detail.person.standards?.k8, same: detail.same_type?.k8)
+      VStack(alignment: .leading, spacing: 4) {
+        HStack {
+          Text(s("admin.three_nearest")).font(.body.weight(.semibold))
+          Spacer(minLength: 8)
+          if let nearest {
+            Text(nearest.code).font(.body.monospaced().weight(.semibold))
+          } else {
+            Text(s("admin.rank_no_anchors")).font(.footnote).foregroundStyle(.secondary)
+          }
+        }
+        if let nearestPerson {
+          Text(
+            s(
+              "admin.three_nearest_person",
+              [
+                "name": nearestPerson.name, "code": nearestPerson.personality,
+                "value": SuperAdminText.number(nearestPerson.distance, digits: 2),
+              ])
+          )
+          .font(.footnote).foregroundStyle(.secondary)
+        }
+      }
+      .padding(.vertical, 1)
+      .accessibilityElement(children: .combine)
+    } header: {
+      Text(s("admin.three_title"))
+    } footer: {
+      Text(s("admin.three_note"))
     }
   }
 

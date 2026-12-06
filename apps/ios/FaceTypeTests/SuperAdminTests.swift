@@ -57,7 +57,9 @@ final class SuperAdminTests: XCTestCase {
     XCTAssertEqual(people[0].standards?.k4?.comparison_only, false)
     XCTAssertNil(people[2].standards?.k8)
     XCTAssertNil(people[3].standards)
-    XCTAssertEqual(SuperAdminText.rowResearch(people[0]), "\(s("admin.std_type", ["value": 1])) · INTJ")
+    XCTAssertEqual(
+      SuperAdminText.rowResearch(people[0]),
+      "\(s("admin.std_type", ["value": 1])) · INTJ · \(s("admin.row_reference"))")
     XCTAssertEqual(SuperAdminText.rowResearch(people[3]), "")
 
     let detail = try XCTUnwrap(SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
@@ -78,6 +80,64 @@ final class SuperAdminTests: XCTestCase {
     XCTAssertNil(older.personality_ranking)
     XCTAssertNil(older.person.standards)
     XCTAssertNil(older.person.label?.personality)
+  }
+
+  /// ADR-021: the reference flag, the references of the person's own type, and the page of the 16 codes.
+  func testTheConsoleReadsTheReferencesAndTheThreeStandards() throws {
+    let people = try XCTUnwrap(SuperAdminDemo.parse([SuperPerson].self, SuperAdminDemo.people))
+    XCTAssertEqual(people[0].label?.reference, true)
+    XCTAssertEqual(people[0].label?.isReference, true)
+    XCTAssertEqual(people[1].label?.isReference, false)  // a name and a colour, no code
+    XCTAssertNotNil(people[0].label?.personality_set_at)
+
+    let groups = SuperAdminText.references(people)
+    XCTAssertEqual(groups.map(\.code), SuperAdminText.personalityCodes)
+    XCTAssertEqual(groups.filter { !$0.people.isEmpty }.map(\.code).sorted(), ["INTJ", "ISTP"])
+    XCTAssertEqual(groups.first { $0.code == "INTJ" }?.people.map(\.id), [people[0].id])
+    XCTAssertEqual(
+      SuperAdminText.adoption(people[0]), s("admin.refs_provisional", ["done": 2, "target": 5]))
+
+    let detail = try XCTUnwrap(SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
+    let same = try XCTUnwrap(detail.same_type)
+    XCTAssertEqual(same.k4?.type, 2)
+    XCTAssertEqual(same.k4?.references, 2)
+    XCTAssertEqual(same.k4?.same.map(\.personality), ["ISTP"])
+    XCTAssertEqual(same.k8?.same.count, 0)
+    let sameK4 = try XCTUnwrap(same.k4)
+    let sameK8 = try XCTUnwrap(same.k8)
+    XCTAssertTrue(SuperAdminText.sameLine(sameK4).contains("ISTP (الثالث)"))
+    XCTAssertEqual(SuperAdminText.sameLine(sameK8), s("admin.three_same_none"))
+    XCTAssertEqual(SuperAdminText.nearestCode(detail.personality_ranking)?.code, "INTJ")
+    XCTAssertNil(SuperAdminText.nearestCode(nil))
+
+    // A server older than ADR-021 sends a code and no flag: the person was an anchor there, so he is one here.
+    let older = try JSONDecoder().decode(
+      SuperLabel.self, from: Data(##"{"name": "x", "color": "#000000", "personality": "ENFP"}"##.utf8))
+    XCTAssertNil(older.reference)
+    XCTAssertTrue(older.isReference)
+    let decided = try JSONDecoder().decode(
+      SuperLabel.self,
+      from: Data(##"{"name": "x", "color": "#000000", "personality": "ENFP", "reference": false}"##.utf8))
+    XCTAssertFalse(decided.isReference)
+    let plain = try JSONDecoder().decode(
+      SuperLabel.self, from: Data(##"{"name": "x", "color": "#000000", "reference": true}"##.utf8))
+    XCTAssertFalse(plain.isReference)
+    let olderDetail = try JSONDecoder().decode(
+      SuperPersonDetail.self, from: Data(##"{"id": "cla_9", "capture_list": [], "attempts": []}"##.utf8))
+    XCTAssertNil(olderDetail.same_type)
+
+    let keys = [
+      "admin.label_reference", "admin.row_reference", "admin.three_title", "admin.three_k4", "admin.three_k8",
+      "admin.three_nearest", "admin.three_same", "admin.three_same_none", "admin.three_no_result",
+      "admin.three_nearest_person", "admin.three_note", "admin.refs", "admin.refs_covered", "admin.refs_none",
+      "admin.refs_note", "admin.refs_adopted", "admin.refs_provisional",
+    ]
+    for language in [Lang.ar, Lang.en] {
+      for key in keys {
+        XCTAssertNotEqual(L10n.s(key, [:], language: language), key)
+      }
+    }
+    XCTAssertEqual(L10n.s("admin.refs_covered", ["done": 2, "total": 16], language: .ar), "لها مرجع: 2 من 16")
   }
 
   func testTheRankingHelpers() {

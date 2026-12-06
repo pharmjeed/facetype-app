@@ -12,8 +12,9 @@ enum DemoScreen: String {
   case signin, setup, setupErrors = "setup-errors", profile, tips
   /// The card after a complete capture while some of the five are still to take (ADR-020).
   case captureNext = "capture-next"
-  /// The owner's console (ADR-018) with synthetic people: the home page, one person, the map.
-  case admin, adminPerson = "admin-person", adminMap = "admin-map"
+  /// The owner's console (ADR-018) with synthetic people: the home page, one person, the map, and the
+  /// references of the 16 personalities (ADR-021).
+  case admin, adminPerson = "admin-person", adminMap = "admin-map", adminRefs = "admin-refs"
 
   static var requested: DemoScreen? {
     let args = ProcessInfo.processInfo.arguments
@@ -57,6 +58,7 @@ struct DemoRoot: View {
       case .adminPerson:
         NavigationStack { SuperPersonView(admin: model.superAdmin, personId: SuperAdminDemo.personId) }
       case .adminMap: NavigationStack { SuperMapView(admin: model.superAdmin) }
+      case .adminRefs: NavigationStack { SuperReferencesView(admin: model.superAdmin) }
       }
     }
     .onAppear {
@@ -122,7 +124,7 @@ extension AppModel {
       demoState(ClientState(screen: .profileSetup, me: me))
     case .profile, .tips, .captureNext:
       demoState(ClientState(screen: screen == .profile ? .profile : .capture, me: me))
-    case .admin, .adminPerson, .adminMap:
+    case .admin, .adminPerson, .adminMap, .adminRefs:
       superAdmin.applyDemo()
       demoState(ClientState(screen: .profile, me: me))
     }

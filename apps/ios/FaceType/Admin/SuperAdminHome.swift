@@ -55,6 +55,12 @@ struct SuperAdminHome: View {
           }
           .accessibilityIdentifier("admin.people")
           NavigationLink {
+            SuperReferencesView(admin: admin)
+          } label: {
+            Label(s("admin.refs"), systemImage: "person.crop.circle.badge.checkmark")
+          }
+          .accessibilityIdentifier("admin.refs")
+          NavigationLink {
             SuperMapView(admin: admin)
           } label: {
             Label(s("admin.map"), systemImage: "circle.grid.cross")
@@ -172,6 +178,59 @@ struct SuperPeopleView: View {
     }
     .listStyle(.insetGrouped)
     .navigationTitle(s("admin.people"))
+    .navigationBarTitleDisplayMode(.inline)
+    .refreshable { await admin.refresh() }
+  }
+}
+
+/// The 16 personalities and the person the owner made a reference for each (ADR-021, owner 2026-12-06:
+/// «احدد لكل شخصية شخص معتمد يصور من جواله»). A personality without one says so.
+struct SuperReferencesView: View {
+  @ObservedObject var admin: SuperAdminModel
+
+  private var groups: [SuperReferenceGroup] { SuperAdminText.references(admin.people) }
+  private var covered: Int { groups.filter { !$0.people.isEmpty }.count }
+
+  var body: some View {
+    List {
+      Section {
+        ForEach(groups) { group in
+          if group.people.isEmpty {
+            HStack {
+              Text(group.code).font(.body.monospaced().weight(.semibold))
+              Spacer(minLength: 8)
+              Text(s("admin.refs_none")).font(.footnote).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+          } else {
+            ForEach(group.people) { person in
+              NavigationLink {
+                SuperPersonView(admin: admin, personId: person.id)
+              } label: {
+                HStack(spacing: 10) {
+                  Text(group.code).font(.body.monospaced().weight(.semibold))
+                  Circle()
+                    .fill(Color(hex: person.label?.color) ?? Color.secondary.opacity(0.35))
+                    .frame(width: 12, height: 12)
+                    .accessibilityHidden(true)
+                  Text(SuperAdminText.name(person)).font(.body)
+                  Spacer(minLength: 8)
+                  Text(SuperAdminText.adoption(person)).font(.footnote)
+                    .foregroundStyle(person.adopted == true ? Color.green : Color.orange)
+                }
+                .accessibilityElement(children: .combine)
+              }
+            }
+          }
+        }
+      } header: {
+        Text(s("admin.refs_covered", ["done": covered, "total": groups.count]))
+      } footer: {
+        Text(s("admin.refs_note"))
+      }
+    }
+    .listStyle(.insetGrouped)
+    .navigationTitle(s("admin.refs"))
     .navigationBarTitleDisplayMode(.inline)
     .refreshable { await admin.refresh() }
   }

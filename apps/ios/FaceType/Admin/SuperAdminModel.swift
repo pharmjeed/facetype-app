@@ -108,8 +108,8 @@ final class SuperAdminModel: ObservableObject {
   }
 
   /// Saves the owner's name and colour for a person, then reloads what shows them.
-  /// `personality` is one of the 16 codes, or nil to clear it.
-  func saveLabel(personId: String, name: String, color: String, personality: String?) async {
+  /// `personality` is one of the 16 codes, or nil to clear it; `reference` makes him a reference for it (ADR-021).
+  func saveLabel(personId: String, name: String, color: String, personality: String?, reference: Bool) async {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !savingLabel, !demo else { return }
     savingLabel = true
@@ -117,7 +117,8 @@ final class SuperAdminModel: ObservableObject {
     defer { savingLabel = false }
     do {
       _ = try await api.superSetLabel(
-        personId: personId, name: String(trimmed.prefix(48)), color: color, personality: personality)
+        personId: personId, name: String(trimmed.prefix(48)), color: color, personality: personality,
+        reference: reference)
       labelSaved = true
       await loadPerson(personId)
       await refresh()
@@ -161,6 +162,14 @@ final class SuperAdminModel: ObservableObject {
     guard let data = try? await api.superFrame(captureId: captureId, index: index) else { return nil }
     return UIImage(data: data)
   }
+}
+
+/// One of the 16 codes with the owner's references for it (ADR-021); `people` is empty while it has none.
+struct SuperReferenceGroup: Identifiable, Equatable {
+  let code: String
+  let people: [SuperPerson]
+
+  var id: String { code }
 }
 
 /// Small pure helpers of the console's views.
@@ -278,12 +287,42 @@ enum SuperAdminText {
       + s("admin.rank_anchors", ["value": score.n_anchors])
   }
 
-  /// The list row's research line: "القسم 2 · INTJ"; empty when there is neither.
+  /// The list row's research line: "القسم 2 · INTJ · مرجع"; empty when there is nothing to say.
   static func rowResearch(_ person: SuperPerson) -> String {
     var parts: [String] = []
     if let k4 = person.standards?.k4 { parts.append(s("admin.std_type", ["value": k4.type])) }
     if let code = person.label?.personality, !code.isEmpty { parts.append(code) }
+    if person.label?.isReference == true { parts.append(s("admin.row_reference")) }
     return parts.joined(separator: " · ")
+  }
+
+  // MARK: the references and the three standards (ADR-021)
+
+  /// "INTJ (الأول)، ISTP (الثالث)": the references of the person's own type, or the words for "none yet".
+  static func sameLine(_ same: SuperSameType) -> String {
+    if same.same.isEmpty { return s("admin.three_same_none") }
+    let names = same.same.map { "\($0.personality) (\($0.name))" }
+    return s("admin.three_same", ["value": names.joined(separator: L10n.lang == .ar ? "، " : ", ")])
+  }
+
+  /// The code nearest in the numbers: the first of the ranking that has a reference.
+  static func nearestCode(_ ranking: SuperPersonalityRanking?) -> SuperPersonalityScore? {
+    ranking?.codes.first { $0.distance != nil }
+  }
+
+  /// The 16 codes in the server's order, each with the people the owner made a reference for it.
+  static func references(_ people: [SuperPerson]) -> [SuperReferenceGroup] {
+    personalityCodes.map { code in
+      SuperReferenceGroup(
+        code: code, people: people.filter { $0.label?.isReference == true && $0.label?.personality == code })
+    }
+  }
+
+  /// "معتمد" or "مبدئي 2 من 5" for a reference's own result (ADR-020); empty on an older server.
+  static func adoption(_ person: SuperPerson) -> String {
+    guard let target = person.adopt_target, let adopted = person.adopted else { return "" }
+    if adopted { return s("admin.refs_adopted") }
+    return s("admin.refs_provisional", ["done": person.complete_captures ?? 0, "target": target])
   }
 }
 
