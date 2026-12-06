@@ -45,11 +45,14 @@ struct SuperPersonView: View {
 
   var body: some View {
     List {
+      // Owner 2026-12-06: «تظهر لي نتيجة ثلاث معايير قبل اعتماد شخصيته»: the result first, then the decision.
+      if let detail {
+        adoptionSection(detail.person)
+        threeSection(detail)
+      }
       labelSection
       if let detail {
         detailsSection(detail)
-        adoptionSection(detail.person)
-        threeSection(detail)
         standardSection(
           detail.person.standards?.k4, title: s("admin.std_k4_title"), note: s("admin.std_k4_note"),
           tint: Color.accentColor)
