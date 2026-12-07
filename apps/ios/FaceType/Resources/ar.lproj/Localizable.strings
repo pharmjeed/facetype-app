@@ -101,6 +101,10 @@
 "profile.personality_title" = "نتيجة الشخصية";
 "profile.personality_unavailable" = "النتيجة غير متاحة بعد";
 "profile.personality_note" = "لا يوجد حتى الآن نموذج مثبت علميًا، لذلك لا نعرض أي نتيجة.";
+"profile.assigned_title" = "شخصيتك";
+"profile.assigned_open" = "افتح ملف شخصيتي: البوصلة والملف الشامل";
+"profile.assigned_note" = "حدّدها لك فريق البحث. ليست نتيجة آلية من صورك.";
+"profile.assigned_failed" = "تعذّر تحميل الملف. تحقّق من الإنترنت ثم حاول مرة أخرى.";
 "profile.capture" = "التصوير";
 "profile.refresh" = "تحديث";
 "tab.info" = "معلوماتي";
@@ -335,6 +339,7 @@
 "admin.label_personality_none" = "غير محددة";
 "admin.label_personality_note" = "المرجع هو من يُقارَن به غيره. اجعل الشخص مرجعًا إن كنت تعرف شخصيته يقينًا.";
 "admin.label_reference" = "مرجع لهذه الشخصية";
+"admin.label_shared" = "أظهر الشخصية له في ملفه";
 "admin.row_reference" = "مرجع";
 "admin.three_title" = "المعايير الثلاثة";
 "admin.three_k4" = "معيار الأربعة";

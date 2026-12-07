@@ -321,6 +321,11 @@ actor ClientAPI {
 
   func me() async throws -> ClientMe { try decode(ClientMe.self, try await request("GET", "/me")) }
 
+  /// ADR-022: the written profile of the person's own shown code, one self-contained HTML page.
+  func personalityPage() async throws -> String {
+    String(decoding: try await request("GET", "/me/personality/page", accept: "text/html"), as: UTF8.self)
+  }
+
   func putProfile(_ values: ProfileValues) async throws {
     let body = (try JSONSerialization.jsonObject(with: JSONEncoder().encode(values))) as? [String: Any] ?? [:]
     _ = try await request("PUT", "/me/profile", body: body, context: .profile)

@@ -71,6 +71,27 @@ final class MainTabsUITests: XCTestCase {
   }
 
   /// When the server asks for more photos, the camera is offered on «التصوير».
+  /// ADR-022: a person the owner showed a code sees it on «ملفي» with the words that it is the research team's
+  /// own label, and it opens the written profile; the "not available" block is not there for him.
+  func testAShownPersonalityOpensItsProfile() {
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "-FTDemo", "profile", "-FTDemoPersonality", "ENTJ", "-FTLang", "ar", "-AppleLanguages", "(ar)",
+      "-AppleLocale", "ar_SA",
+    ]
+    app.launch()
+    let row = app.descendants(matching: .any)["profile.assigned"]
+    XCTAssertTrue(row.waitForExistence(timeout: 30), "the shown code on the profile page")
+    XCTAssertTrue(anything(app, containing: "ENTJ").exists, "the code")
+    XCTAssertTrue(anything(app, containing: "فريق البحث").exists, "who set it")
+    XCTAssertFalse(app.staticTexts["profile.personality"].exists, "the unavailable block beside a shown code")
+    shot("ar-profile-assigned")
+    row.tap()
+    XCTAssertTrue(
+      app.descendants(matching: .any)["personality.page"].waitForExistence(timeout: 15), "the profile page")
+    shot("ar-personality-page")
+  }
+
   func testCameraOfferedWhenMorePhotosAreNeeded() {
     continueAfterFailure = true
     for lang in ["ar", "en"] {

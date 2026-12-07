@@ -34,6 +34,19 @@ enum DemoScreen: String {
     requested != nil && ProcessInfo.processInfo.arguments.contains("-FTLegacyTextFields")
   }
 
+  /// Demo mode only (`-FTDemoPersonality <code>`): the synthetic person was shown this code (ADR-022).
+  static var assignedPersonality: AssignedPersonality? {
+    demoArgument("-FTDemoPersonality").map { AssignedPersonality(code: $0, source: "research_team") }
+  }
+
+  /// Demo mode only: a stand-in for the server's page.
+  static var personalityPage: String {
+    "<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">"
+      + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>"
+      + "<body style=\"font-family:-apple-system;padding:24px\"><h1>\(assignedPersonality?.code ?? "")</h1>"
+      + "<p>صفحة تجريبية للعرض فقط.</p></body></html>"
+  }
+
   /// Demo mode only (`-FTDemoStatus <status>`): the server status of the synthetic person's latest photos.
   /// Default `complete`.
   static var captureStatus: String {
@@ -123,7 +136,8 @@ extension AppModel {
                                                 research_use: true, created_at: nil) : nil,
       captures: CaptureSummary(count: 1, last_at: "2026-11-25T09:00:00Z", latest_status: DemoScreen.captureStatus,
                                next_repeat_due_at: "2026-12-02T09:00:00Z", complete_count: 1, adopt_target: 5),
-      personality: PersonalityView(status: "unavailable"))
+      personality: PersonalityView(status: "unavailable"),
+      assigned_personality: screen == .profile ? DemoScreen.assignedPersonality : nil)
     switch screen {
     case .signin:
       demoState(ClientState(screen: .signedOut))

@@ -24,6 +24,8 @@ struct SuperPersonView: View {
   @State private var personality = ""
   /// A reference for that code (ADR-021); means nothing while there is no code.
   @State private var reference = false
+  /// The person sees the code and its written profile in his own app (ADR-022); nothing while there is no code.
+  @State private var shared = false
   @State private var synced = false
 
   private var detail: SuperPersonDetail? { admin.details[personId] }
@@ -35,6 +37,7 @@ struct SuperPersonView: View {
     color = label.color
     personality = SuperAdminText.pickerCode(label.personality)
     reference = label.isReference
+    shared = label.shared ?? false
     synced = true
   }
 
@@ -119,12 +122,16 @@ struct SuperPersonView: View {
       Toggle(s("admin.label_reference"), isOn: $reference)
         .disabled(personality.isEmpty)
         .accessibilityIdentifier("admin.label_reference")
+      Toggle(s("admin.label_shared"), isOn: $shared)
+        .disabled(personality.isEmpty)
+        .accessibilityIdentifier("admin.label_shared")
       Button {
         let code = personality.isEmpty ? nil : personality
         let isReference = code != nil && reference
         Task {
           await admin.saveLabel(
-            personId: personId, name: name, color: color, personality: code, reference: isReference)
+            personId: personId, name: name, color: color, personality: code, reference: isReference,
+            shared: code != nil && shared)
         }
       } label: {
         if admin.savingLabel {

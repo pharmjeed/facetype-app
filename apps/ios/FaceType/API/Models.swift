@@ -72,6 +72,20 @@ struct ClientMe: Decodable, Equatable {
   let consent: ConsentView?
   let captures: CaptureSummary?
   let personality: PersonalityView?
+  /// ADR-022: the code the research team gave this person and chose to show him. A human's label, never a
+  /// model result; nil on an older server and for everybody the owner showed nothing.
+  var assigned_personality: AssignedPersonality? = nil
+}
+
+struct AssignedPersonality: Decodable, Equatable {
+  let code: String
+  var source: String? = nil
+
+  static let codes: Set<String> = Set(
+    ["E", "I"].flatMap { a in ["S", "N"].flatMap { b in ["T", "F"].flatMap { c in ["J", "P"].map { a + b + c + $0 } } } })
+
+  /// The code when it is one of the 16; anything else is not shown.
+  var known: String? { Self.codes.contains(code) ? code : nil }
 }
 
 struct FrameUploadTarget: Codable, Equatable {

@@ -109,7 +109,10 @@ final class SuperAdminModel: ObservableObject {
 
   /// Saves the owner's name and colour for a person, then reloads what shows them.
   /// `personality` is one of the 16 codes, or nil to clear it; `reference` makes him a reference for it (ADR-021).
-  func saveLabel(personId: String, name: String, color: String, personality: String?, reference: Bool) async {
+  /// `shared` shows the code, with its written profile, to the person in his own app (ADR-022).
+  func saveLabel(
+    personId: String, name: String, color: String, personality: String?, reference: Bool, shared: Bool
+  ) async {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !savingLabel, !demo else { return }
     savingLabel = true
@@ -118,7 +121,7 @@ final class SuperAdminModel: ObservableObject {
     do {
       _ = try await api.superSetLabel(
         personId: personId, name: String(trimmed.prefix(48)), color: color, personality: personality,
-        reference: reference)
+        reference: reference, shared: shared)
       labelSaved = true
       await loadPerson(personId)
       await refresh()

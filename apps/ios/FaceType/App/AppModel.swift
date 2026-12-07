@@ -489,6 +489,12 @@ final class AppModel: ObservableObject {
 
   /// Screenshot mode only (DemoScreen.swift).
   func demoState(_ next: ClientState) { state = next }
+
+  /// ADR-022: the page of the person's own shown code. The demo mode has no server and shows a stub.
+  func personalityPage() async throws -> String {
+    if DemoScreen.requested != nil { return DemoScreen.personalityPage }
+    return try await api.personalityPage()
+  }
 }
 
 /// One `beginBackgroundTask` at a time for the upload. iOS gives an app that leaves the screen a short, limited

@@ -6,8 +6,10 @@
 //   - «التصوير»: the capture status, and the button that opens the camera. It is offered again after complete
 //     photos (build 12, owner 2026-11-26 «ارجع الكاميرا لي لنجرب عليها»), labelled «تصوير جديد»; never while a
 //     burst is still on its way. There is no repeat invitation;
-//   - «ملفي»: the person's profile. Today it shows who the person is and the personality block, which always reads
-//     «النتيجة غير متاحة بعد»: there is no validated model, so there is nothing else it could truthfully say.
+//   - «ملفي»: the person's profile. It shows who the person is and the personality block, which reads
+//     «النتيجة غير متاحة بعد»: there is no validated model, so there is no computed result to show. The one
+//     exception is a human's label (ADR-022): when the owner gave the person a code and chose to show it, the
+//     block shows that code and opens its written profile (PersonalityPageScreen.swift).
 //  Refresh: pull to refresh, or the toolbar button on «التصوير» and «ملفي».
 //
 
@@ -293,12 +295,33 @@ struct ProfilePage: View {
             .accessibilityIdentifier("profile.header")
           }
         }
-        Section {
-          Text(s("profile.personality_unavailable")).font(.headline)
-            .accessibilityIdentifier("profile.personality")
-          Text(s("profile.personality_note")).font(.footnote).foregroundStyle(.secondary)
-        } header: {
-          Text(s("profile.personality_title"))
+        if let code = model.state.me?.assigned_personality?.known {
+          // ADR-022: the code the owner gave this person by hand and chose to show him, with its written
+          // profile. Said plainly: it is not a result computed from the photos.
+          Section {
+            NavigationLink {
+              PersonalityPageScreen(code: code)
+            } label: {
+              VStack(alignment: .leading, spacing: 4) {
+                Text(code).font(.system(.largeTitle, design: .serif).weight(.bold))
+                  .environment(\.layoutDirection, .leftToRight)
+                Text(s("profile.assigned_open")).font(.subheadline).foregroundStyle(.secondary)
+              }
+              .padding(.vertical, 4)
+            }
+            .accessibilityIdentifier("profile.assigned")
+            Text(s("profile.assigned_note")).font(.footnote).foregroundStyle(.secondary)
+          } header: {
+            Text(s("profile.assigned_title"))
+          }
+        } else {
+          Section {
+            Text(s("profile.personality_unavailable")).font(.headline)
+              .accessibilityIdentifier("profile.personality")
+            Text(s("profile.personality_note")).font(.footnote).foregroundStyle(.secondary)
+          } header: {
+            Text(s("profile.personality_title"))
+          }
         }
       }
       .listStyle(.insetGrouped)

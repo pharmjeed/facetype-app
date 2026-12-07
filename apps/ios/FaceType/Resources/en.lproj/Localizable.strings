@@ -101,6 +101,10 @@
 "profile.personality_title" = "Personality result";
 "profile.personality_unavailable" = "The result is not available yet";
 "profile.personality_note" = "There is no scientifically validated model yet, so no result is shown.";
+"profile.assigned_title" = "Your personality";
+"profile.assigned_open" = "Open my personality profile: the compass and the full profile";
+"profile.assigned_note" = "Set for you by the research team. It is not an automatic result from your photos.";
+"profile.assigned_failed" = "Could not load the profile. Check your internet connection and try again.";
 "profile.capture" = "Take photos";
 "profile.refresh" = "Refresh";
 "tab.info" = "My details";
@@ -335,6 +339,7 @@
 "admin.label_personality_none" = "Not set";
 "admin.label_personality_note" = "A reference is someone others are compared with. Make a person a reference when you know the personality for certain.";
 "admin.label_reference" = "Reference for this personality";
+"admin.label_shared" = "Show him this personality in his profile";
 "admin.row_reference" = "Reference";
 "admin.three_title" = "The three standards";
 "admin.three_k4" = "Standard of four";

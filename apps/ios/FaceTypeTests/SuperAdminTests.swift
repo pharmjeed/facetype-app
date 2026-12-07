@@ -127,7 +127,7 @@ final class SuperAdminTests: XCTestCase {
     XCTAssertNil(olderDetail.same_type)
 
     let keys = [
-      "admin.label_reference", "admin.row_reference", "admin.three_title", "admin.three_k4", "admin.three_k8",
+      "admin.label_reference", "admin.label_shared", "admin.row_reference", "admin.three_title", "admin.three_k4", "admin.three_k8",
       "admin.three_nearest", "admin.three_same", "admin.three_same_none", "admin.three_no_result",
       "admin.three_nearest_person", "admin.three_note", "admin.refs", "admin.refs_covered", "admin.refs_none",
       "admin.refs_note", "admin.refs_adopted", "admin.refs_provisional",

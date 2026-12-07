@@ -21,6 +21,8 @@ struct SuperLabel: Decodable, Equatable {
   let reference: Bool?
   /// When the code was last set or changed. Nil without a code and on an older server.
   let personality_set_at: String?
+  /// ADR-022: the owner chose to show the person his code and its written profile. Nil on an older server.
+  var shared: Bool? = nil
 
   /// A reference as the app treats it on any server: on one older than ADR-021 a code alone made one.
   var isReference: Bool {
@@ -276,12 +278,14 @@ extension ClientAPI {
 
   /// Saves the owner's label. `personality` nil clears the code (sent as JSON null). `reference` (ADR-021) says
   /// whether the person is a reference for that code; without a code it is always false.
-  func superSetLabel(personId: String, name: String, color: String, personality: String?, reference: Bool)
-    async throws -> SuperLabel
-  {
+  /// `shared` (ADR-022) says whether the person sees the code in his own app; without a code it is always false.
+  func superSetLabel(
+    personId: String, name: String, color: String, personality: String?, reference: Bool, shared: Bool
+  ) async throws -> SuperLabel {
     let code: Any = personality.map { $0 as Any } ?? NSNull()
     let body: [String: Any] = [
       "name": name, "color": color, "personality": code, "reference": personality != nil && reference,
+      "shared": personality != nil && shared,
     ]
     let data = try await request("PUT", Self.superRoot + "/people/\(Self.escape(personId))/label", body: body)
     return try decode(SuperLabel.self, data)
