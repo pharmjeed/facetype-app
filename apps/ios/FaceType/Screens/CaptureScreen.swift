@@ -259,6 +259,10 @@ final class CaptureModel: ObservableObject {
       row("hud.pitch", v.pitch, -pose, pose, 0),
       row("hud.roll", v.roll, -roll, roll, 0),
       light,
+      // Side light as a whole-number percentage, the way the owner set it (3 … 9).
+      row(
+        "hud.cheek", v.cheekRatio.flatMap { $0 > 0 ? (max($0, 1 / $0) - 1) * 100 : nil },
+        gate.light.cheekImbalance[0] * 100, gate.light.cheekImbalance[1] * 100, 0),
     ]
   }
 }

@@ -221,6 +221,7 @@ export const S = {
   'hud.pitch': 'الرفع والخفض',
   'hud.roll': 'الميلان',
   'hud.light': 'الإضاءة',
+  'hud.cheek': 'الضوء الجانبي ٪',
   'guide.no_smile': 'بدون ابتسامة',
   'guide.eyes': 'افتح عينيك بشكل طبيعي',
 
@@ -637,6 +638,7 @@ export const EN: { readonly [K in StringKey]: string } = {
   'hud.pitch': 'Up / down',
   'hud.roll': 'Tilt',
   'hud.light': 'Light',
+  'hud.cheek': 'Side light %',
   'guide.no_smile': 'No smile',
   'guide.eyes': 'Open your eyes naturally',
 

@@ -60,6 +60,8 @@ struct FaceTypeClientGateConfig: Decodable {
     let maxClipFrac: Double
     let maxCrushFrac: Double
     let cheekRatio: [Double]
+    /// Side light (ADR-023): max(r, 1/r) − 1 with r = `cheekRatio`, as a [low, high] pair.
+    let cheekImbalance: [Double]
     /// The one light level a frame is accepted at (owner 2026-11-28): an
     /// exposure value at ISO 100, as a [low, high] pair around the number.
     let ev100: [Double]
@@ -195,6 +197,7 @@ struct FaceTypeClientGate {
     if !isFraction(c.light.maxClipFrac) || !isFraction(c.light.maxCrushFrac) || !isPair(c.light.cheekRatio) {
       return "light"
     }
+    if !isPair(c.light.cheekImbalance) { return "light.cheekImbalance" }
     if !isPair(c.light.ev100) || !(c.light.ev100ExitWiden.isFinite && c.light.ev100ExitWiden >= 0) {
       return "light.ev100"
     }

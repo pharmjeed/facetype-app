@@ -207,6 +207,9 @@ enum Guidance {
       guard let clip = v.clipFrac, let crush = v.crushFrac, let ratio = v.cheekRatio else { return .failing(.light) }
       let k = was ? GuidanceTiming.lightExitFactor : 1
       let r = c.light.cheekRatio
+      // Side light (ADR-023): the brighter cheek's excess over the other, inside the owner's band.
+      let band = c.light.cheekImbalance
+      let imbalance = ratio > 0 ? max(ratio, 1 / ratio) - 1 : Double.infinity
       let exposureOk = v.exposureTimeNs.map { $0 <= GuidanceTiming.maxExposureNs } ?? true
       // One fixed light level (owner 2026-11-28); a camera that reports no level is not checked for it.
       let widen = was ? c.light.ev100ExitWiden : 0
@@ -214,6 +217,7 @@ enum Guidance {
       let levelOk = v.ev100.map { within($0, level[0] - widen, level[1] + widen) } ?? true
       let ok =
         levelOk && clip <= c.light.maxClipFrac * k && crush <= c.light.maxCrushFrac * k && within(ratio, r[0] / k, r[1] * k)
+        && within(imbalance, band[0] / k, band[1] * k)
         && exposureOk
       return ok ? .passing : .failing(.light)
     }

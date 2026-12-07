@@ -65,9 +65,8 @@ export interface ClientGateConfig {
    * (owner 2026-12-05: any level from 4.5 up to the earlier fixed level, 11 ± 0.5; no other
    * light condition for the person. Before that, 2026-11-28: 11 ± 0.5 only).
    * Owner 2026-12-07 (ADR-023, after the live tests A8.30 and A8.31): the window is 8 … 10, and
-   * `cheekRatio` (mean luma of the subject's right cheek / left cheek) is held to 0.92 … 1.09,
-   * i.e. the brighter cheek at most 9% above the other (the owner's number, the largest his front-lit captures
-   * of that day showed): light from the side is refused. `ev100ExitWiden`
+   * `cheekRatio` (mean luma of the subject's right cheek / left cheek) is an outer bound only; the
+   * side-light requirement itself is `cheekImbalance`. `ev100ExitWiden`
    * widens it for the live guidance hysteresis only. A camera that reports no
    * `ev100` is not checked for the level.
    */
@@ -75,6 +74,13 @@ export interface ClientGateConfig {
     maxClipFrac: number;
     maxCrushFrac: number;
     cheekRatio: [number, number];
+    /**
+     * Side light as the person reads it: how much brighter the brighter cheek is than the other,
+     * max(r, 1/r) − 1 with r = `cheekRatio`. Owner 2026-12-07: «3 و4 و5 و6 و7 و8 و9 مقبول، غيره غير مقبول»,
+     * i.e. a whole-number percentage from 3 to 9, so the limits are 2.5% and 9.5%. Below 3% is refused
+     * too: that is his decision, against my advice (it refuses the most evenly lit faces).
+     */
+    cheekImbalance: [number, number];
     ev100: [number, number];
     ev100ExitWiden: number;
   };
@@ -125,7 +131,7 @@ export const CLIENT_GATE_CONFIG: ClientGateConfig = {
   distance: { enterCm: [49, 51], exitCm: [48, 52], irisMm: 11.7 },
   size: { minFaceWidthPx: 220, preferredFaceWidthPx: 350, maxFaceWidthFrac: 0.7 },
   centre: { eyeMidX: [0.4, 0.6], faceCentreY: [0.35, 0.65], edgeMarginFrac: 0.05 },
-  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.92, 1.09], ev100: [8, 10], ev100ExitWiden: 0.25 },
+  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.91, 1.1], cheekImbalance: [0.025, 0.095], ev100: [8, 10], ev100ExitWiden: 0.25 },
   motion: { maxBlurFrac: 0.003 },
   expression: { maxSmile: 0.3, maxJawOpen: 0.05 },
   eyes: { maxBlink: 0.5, minRelativeOpening: 0.7 },
@@ -152,6 +158,7 @@ export const CLIENT_GATE_CONFIG: ClientGateConfig = {
     'light.maxClipFrac': 'default',
     'light.maxCrushFrac': 'default',
     'light.cheekRatio': 'owner',
+    'light.cheekImbalance': 'owner',
     'light.ev100': 'owner',
     'light.ev100ExitWiden': 'default',
     'motion.maxBlurFrac': 'validated',

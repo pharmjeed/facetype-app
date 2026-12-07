@@ -60,6 +60,8 @@ struct FaceTypeClientGateConfig: Decodable {
     let maxClipFrac: Double
     let maxCrushFrac: Double
     let cheekRatio: [Double]
+    /// Side light (ADR-023): max(r, 1/r) − 1 with r = `cheekRatio`, as a [low, high] pair.
+    let cheekImbalance: [Double]
     /// Decoded for the contract; this older module does not apply the light
     /// level (the native app in apps/ios does).
     let ev100: [Double]
@@ -193,6 +195,7 @@ struct FaceTypeClientGate {
     if !isFraction(c.light.maxClipFrac) || !isFraction(c.light.maxCrushFrac) || !isPair(c.light.cheekRatio) {
       return "light"
     }
+    if !isPair(c.light.cheekImbalance) { return "light.cheekImbalance" }
     if !isFraction(c.expression.maxSmile) || !isFraction(c.expression.maxJawOpen) { return "expression" }
     if !isFraction(c.eyes.maxBlink) || !isFraction(c.eyes.minRelativeOpening) { return "eyes" }
     if !isFraction(c.sharpness.minRelativeToBurstMax) { return "sharpness" }

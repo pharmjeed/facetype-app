@@ -397,6 +397,7 @@ final class FaceTypeClientFrameAnalyzer {
     if let clip = m.clipFrac, let crush = m.crushFrac {
       c.light = clip <= gate.light.maxClipFrac && crush <= gate.light.maxCrushFrac
         && within(m.cheekRatio, gate.light.cheekRatio)
+        && within(m.cheekRatio.flatMap { $0 > 0 ? max($0, 1 / $0) - 1 : nil }, gate.light.cheekImbalance)
     }
 
     if let smile = m.smile, let jaw = m.jawOpen, smile.isFinite, jaw.isFinite {

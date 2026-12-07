@@ -257,3 +257,15 @@ test('the simulator script walks through no face → closer → centre → ready
   for (const message of ['no_face', 'move_closer', 'centre', 'hold_still']) assert.ok(seen.has(message), message);
   assert.equal(guidanceView(state, C).ready, true);
 });
+
+test('side light (owner 2026-12-07, ADR-023): the brighter cheek must be 3 … 9 % above the other', () => {
+  assert.deepEqual(C.light.cheekImbalance, [0.025, 0.095]);
+  const light = (cheekRatio: number) => feed(initialGuidance(0), series(0, 5, (t) => good(t, { cheekRatio }))).checks.light.pass;
+  assert.equal(light(1.05), true);
+  assert.equal(light(1.09), true);
+  assert.equal(light(0.93), true, 'either cheek may be the brighter one');
+  assert.equal(light(1.01), false, 'below 3 %: refused by the owner decision');
+  assert.equal(light(1.12), false);
+  assert.equal(light(0.76), false, 'the tilted captures of 2026-12-07');
+  assert.equal(light(1.46), false, 'the side-lit captures of 2026-12-07');
+});

@@ -179,6 +179,7 @@
 "hud.pitch" = "الرفع والخفض";
 "hud.roll" = "الميلان";
 "hud.light" = "الإضاءة";
+"hud.cheek" = "الضوء الجانبي ٪";
 "guide.no_smile" = "بدون ابتسامة";
 "guide.eyes" = "افتح عينيك بشكل طبيعي";
 "burst.progress" = "جارٍ الالتقاط {accepted} من {target}";

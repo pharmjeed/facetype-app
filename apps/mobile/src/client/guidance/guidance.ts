@@ -228,6 +228,9 @@ function evaluate(
       if (v.clipFrac === null || v.crushFrac === null || v.cheekRatio === null) return failing('light');
       const k = was ? GUIDANCE_TIMING.lightExitFactor : 1;
       const [r0, r1] = config.light.cheekRatio;
+      // Side light (ADR-023): the brighter cheek's excess over the other, inside the owner's band.
+      const [i0, i1] = config.light.cheekImbalance;
+      const imbalance = v.cheekRatio > 0 ? Math.max(v.cheekRatio, 1 / v.cheekRatio) - 1 : Infinity;
       const exposureOk = v.exposureTimeNs === null || v.exposureTimeNs <= GUIDANCE_TIMING.maxExposureNs;
       // One fixed light level (owner 2026-11-28); a camera that reports no level is not checked for it.
       const widen = was ? config.light.ev100ExitWiden : 0;
@@ -238,6 +241,7 @@ function evaluate(
         v.clipFrac <= config.light.maxClipFrac * k &&
         v.crushFrac <= config.light.maxCrushFrac * k &&
         within(v.cheekRatio, [r0 / k, r1 * k]) &&
+        within(imbalance, [i0 / k, i1 * k]) &&
         exposureOk;
       return ok ? { pass: true, message: null } : failing('light');
     }
