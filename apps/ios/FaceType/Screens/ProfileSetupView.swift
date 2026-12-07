@@ -191,7 +191,15 @@ struct ProfileSetupView: View {
           keyboardShown = false
         }
         .navigationTitle(s("setup.title"))
-        .toolbar { ToolbarItem(placement: .navigationBarTrailing) { LanguageToggle() } }
+        .toolbar {
+          ToolbarItem(placement: .navigationBarTrailing) { LanguageToggle() }
+          // A person who signed in to the wrong account must be able to leave from here: the session survives a
+          // reinstall (Keychain), and this page was a dead end without it (owner 2026-12-07).
+          ToolbarItem(placement: .navigationBarLeading) {
+            Button(s("account.sign_out")) { Task { await model.signOut() } }
+              .accessibilityIdentifier("setup.sign_out")
+          }
+        }
         .sheet(item: $sheet) { which in
           sheetContent(which)
             .modifier(LanguageDirection(language: model.language))

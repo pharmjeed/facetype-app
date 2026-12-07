@@ -202,6 +202,15 @@ final class CaptureModel: ObservableObject {
   }
 
   var subMessage: String? {
+    // While frames are being taken the guidance can pass and the camera still refuse frames (its limits are the
+    // ENTER limits, the guidance's are wider). The most frequent refusal is named, so the wait is never silent
+    // (owner 2026-12-07: «تظهر كلمة جار الالتقاط ولا يلتقط شيء»).
+    if case .bursting(_, _, let top) = flow.phase, let top, (view?.message ?? .camera_starting) == .hold_still,
+      top != "effects_active", top != "internal",
+      let key = Messages.rejectReasonKey(top, current: .hold_still)
+    {
+      return s(key)
+    }
     guard case .guiding(let reason, let retrying) = flow.phase, retrying else { return nil }
     if let reason, let key = Messages.rejectReasonKey(reason, current: view?.message ?? .camera_starting) {
       return s("burst.incomplete", ["reason": s(key)])

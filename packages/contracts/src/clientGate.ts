@@ -63,7 +63,10 @@ export interface ClientGateConfig {
    * ISO 100: log2(N² / t) − log2(ISO / 100), with N the lens aperture and t the
    * exposure time in seconds. A frame is accepted only inside this window
    * (owner 2026-12-05: any level from 4.5 up to the earlier fixed level, 11 ± 0.5; no other
-   * light condition for the person. Before that, 2026-11-28: 11 ± 0.5 only). `ev100ExitWiden`
+   * light condition for the person. Before that, 2026-11-28: 11 ± 0.5 only).
+   * Owner 2026-12-07 (ADR-023, after the live tests A8.30 and A8.31): the window is 8 … 10, and
+   * `cheekRatio` (mean luma of the subject's right cheek / left cheek) is held to 0.87 … 1.15,
+   * i.e. the brighter cheek at most 15% above the other: light from the side is refused. `ev100ExitWiden`
    * widens it for the live guidance hysteresis only. A camera that reports no
    * `ev100` is not checked for the level.
    */
@@ -121,7 +124,7 @@ export const CLIENT_GATE_CONFIG: ClientGateConfig = {
   distance: { enterCm: [49, 51], exitCm: [48, 52], irisMm: 11.7 },
   size: { minFaceWidthPx: 220, preferredFaceWidthPx: 350, maxFaceWidthFrac: 0.7 },
   centre: { eyeMidX: [0.4, 0.6], faceCentreY: [0.35, 0.65], edgeMarginFrac: 0.05 },
-  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.5, 2], ev100: [4.5, 11.5], ev100ExitWiden: 0.25 },
+  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.87, 1.15], ev100: [8, 10], ev100ExitWiden: 0.25 },
   motion: { maxBlurFrac: 0.003 },
   expression: { maxSmile: 0.3, maxJawOpen: 0.05 },
   eyes: { maxBlink: 0.5, minRelativeOpening: 0.7 },
@@ -147,7 +150,7 @@ export const CLIENT_GATE_CONFIG: ClientGateConfig = {
     'centre.edgeMarginFrac': 'default',
     'light.maxClipFrac': 'default',
     'light.maxCrushFrac': 'default',
-    'light.cheekRatio': 'default',
+    'light.cheekRatio': 'owner',
     'light.ev100': 'owner',
     'light.ev100ExitWiden': 'default',
     'motion.maxBlurFrac': 'validated',
