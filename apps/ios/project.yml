@@ -45,7 +45,7 @@ targets:
         # iPhone only: a universal bundle with a portrait-only Info.plist is refused at upload (ITMS-90474).
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "2.1.1"
+        MARKETING_VERSION: "2.1.3"
         CURRENT_PROJECT_VERSION: "16"
         # Public identifiers read by AppConfig.swift through Info.plist (never a secret).
         FACETYPE_API_URL: "https://facetype.193-122-83-224.sslip.io"
