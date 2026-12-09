@@ -104,13 +104,30 @@ final class FaceTypeClientCameraView: UIView, FaceTypeClientCameraEventSink {
     onError?(["code": code, "message": message])
   }
 
+  /// The preview turns exactly as the stored frames do. On a camera mounted
+  /// as on every iPhone before 17 that is the proven 90 degrees. On a
+  /// differently mounted camera (iPhone 17's Center Stage front camera) the
+  /// system's rotation coordinator is asked, while the phone is held upright
+  /// in portrait, and the stored frames follow it when it differs.
   func clientCameraAttachPreview(_ session: AVCaptureSession?) {
     guard activation != nil || session == nil else { return }
     previewLayer.session = session
-    guard let connection = previewLayer.connection else { return }
+    guard let session, let connection = previewLayer.connection else { return }
     if #available(iOS 17.0, *) {
-      if connection.isVideoRotationAngleSupported(FaceTypeClientCameraController.portraitRotationDeg) {
-        connection.videoRotationAngle = FaceTypeClientCameraController.portraitRotationDeg
+      let state = controller.portraitRotationState()
+      var angle = state.deg
+      if !state.landscapeMounted, controller.isHeldUprightPortrait() != false,
+         let device = session.inputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first {
+        let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
+        if let upright = FaceTypeClientCameraController.quarterTurn(
+          Double(coordinator.videoRotationAngleForHorizonLevelPreview)
+        ), upright != angle {
+          angle = upright
+          controller.applyPortraitRotation(upright)
+        }
+      }
+      if connection.isVideoRotationAngleSupported(angle) {
+        connection.videoRotationAngle = angle
       }
     } else if connection.isVideoOrientationSupported {
       connection.videoOrientation = .portrait
