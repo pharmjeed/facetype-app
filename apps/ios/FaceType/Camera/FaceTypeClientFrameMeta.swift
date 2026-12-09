@@ -32,6 +32,23 @@ struct FaceTypeClientCameraSnapshot {
   /// Nominal focal length in upright delivered-frame pixels, from the
   /// active format's (distortion-corrected) horizontal field of view.
   let nominalFocalPx: Double?
+
+  /// The same camera after its output connection was turned to `deg`.
+  func with(rotationAppliedDeg deg: Double) -> FaceTypeClientCameraSnapshot {
+    FaceTypeClientCameraSnapshot(
+      cameraId: cameraId,
+      deviceType: deviceType,
+      formatWidth: formatWidth,
+      formatHeight: formatHeight,
+      rotationAppliedDeg: deg,
+      mirrored: mirrored,
+      stabilization: stabilization,
+      hdr: hdr,
+      distortionCorrection: distortionCorrection,
+      intrinsicDeliveryEnabled: intrinsicDeliveryEnabled,
+      nominalFocalPx: nominalFocalPx
+    )
+  }
 }
 
 struct FaceTypeClientIntrinsics {

@@ -25,9 +25,10 @@
 //
 //  THREADS. Session lifecycle runs on `sessionQueue`; every frame, the
 //  analyser, the gate and the burst live on `videoQueue`; UI and RN events on
-//  main. `lock` guards only `generation`, `sink` and the observed-capability
-//  flags. No queue ever waits synchronously on `sessionQueue`, so the
-//  `videoQueue.sync` calls made from it cannot deadlock.
+//  main. `lock` guards only `generation`, `sink`, the observed-capability
+//  flags and the output rotation the view reads. No queue ever waits
+//  synchronously on `sessionQueue`, so the `videoQueue.sync` calls made from
+//  it cannot deadlock.
 //
 
 import AVFoundation
@@ -62,8 +63,9 @@ final class FaceTypeClientCameraController: NSObject {
 
   /// `onFrameMeasure` and `onBurstProgress` are capped at 15 Hz.
   static let eventIntervalNs: UInt64 = 1_000_000_000 / 15
-  /// Upright portrait from the sensor's native landscape orientation.
-  static let portraitRotationDeg: Double = 90
+  /// Upright portrait from a landscape-mounted sensor whose output
+  /// connection starts at 0 (every front camera up to iPhone 16).
+  static let legacyPortraitRotationDeg: Double = 90
   /// A throughput cap, not a gate: more than 30 fps only costs analysis time.
   static let maxRequestedFps: Double = 30
 
@@ -78,6 +80,10 @@ final class FaceTypeClientCameraController: NSObject {
   private weak var sink: FaceTypeClientCameraEventSink?
   private var observedIntrinsicMatrix = false
   private var observedFocalLengthMm: Double?
+  /// The output connection's own angle before the app set one, and the
+  /// angle applied for upright portrait (see `portraitRotation(defaultDeg:)`).
+  private var outputDefaultRotationDeg: Double = 0
+  private var outputPortraitRotationDeg: Double = FaceTypeClientCameraController.legacyPortraitRotationDeg
 
   // `sessionQueue`-confined.
   private var session: AVCaptureSession?
@@ -246,8 +252,12 @@ final class FaceTypeClientCameraController: NSObject {
       emitError(.cameraUnavailable, "The video output has no connection to the front camera.")
       return
     }
-    let rotation = Self.configure(connection)
+    let (rotation, defaultRotation) = Self.configure(connection)
     captureSession.commitConfiguration()
+    lock.lock()
+    outputDefaultRotationDeg = defaultRotation
+    outputPortraitRotationDeg = rotation
+    lock.unlock()
 
     Self.disableCenterStageWhereAllowed()
 
@@ -457,8 +467,9 @@ final class FaceTypeClientCameraController: NSObject {
     }
   }
 
-  /// Returns the rotation actually applied, in degrees.
-  private static func configure(_ connection: AVCaptureConnection) -> Double {
+  /// Returns the rotation actually applied and the connection's own angle
+  /// before it, in degrees.
+  private static func configure(_ connection: AVCaptureConnection) -> (applied: Double, defaultDeg: Double) {
     // Stored frames are never mirrored. The automatic flag must be cleared
     // before `isVideoMirrored` may be set at all.
     if connection.isVideoMirroringSupported {
@@ -466,14 +477,18 @@ final class FaceTypeClientCameraController: NSObject {
       connection.isVideoMirrored = false
     }
     var rotation: Double = 0
+    var defaultDeg: Double = 0
     if #available(iOS 17.0, *) {
-      if connection.isVideoRotationAngleSupported(portraitRotationDeg) {
-        connection.videoRotationAngle = portraitRotationDeg
+      defaultDeg = Double(connection.videoRotationAngle)
+      let target = portraitRotation(defaultDeg: defaultDeg)
+      if connection.isVideoRotationAngleSupported(target) {
+        connection.videoRotationAngle = target
       }
       rotation = Double(connection.videoRotationAngle)
     } else if connection.isVideoOrientationSupported {
+      // iOS 16 runs only on phones whose front camera is landscape-mounted.
       connection.videoOrientation = .portrait
-      rotation = portraitRotationDeg
+      rotation = legacyPortraitRotationDeg
     }
     if connection.isVideoStabilizationSupported {
       connection.preferredVideoStabilizationMode = .off
@@ -481,7 +496,73 @@ final class FaceTypeClientCameraController: NSObject {
     if connection.isCameraIntrinsicMatrixDeliverySupported {
       connection.isCameraIntrinsicMatrixDeliveryEnabled = true
     }
-    return rotation
+    return (rotation, defaultDeg)
+  }
+
+  /// The angle that turns this camera's buffers upright portrait: its
+  /// output connection's own starting angle plus a quarter turn.
+  ///
+  /// Front cameras up to iPhone 16 start at 0 and need 90. The Center Stage
+  /// front camera of iPhone 17 is mounted a quarter turn differently, and its
+  /// output connection starts at a non-zero angle so that buffers keep the old
+  /// landscape orientation (Apple, developer forums threads 813548 and
+  /// 825928). A fixed 90 therefore laid the face on its side on that phone
+  /// (owner's report 2026-12-09: roll -86 in the live readout). On a
+  /// landscape-mounted camera this is exactly the old 90. The view replaces
+  /// it with the rotation coordinator's angle when the two differ
+  /// (`applyPortraitRotation`).
+  static func portraitRotation(defaultDeg: Double) -> Double {
+    guard let start = quarterTurn(defaultDeg) else { return legacyPortraitRotationDeg }
+    return (start + 90).truncatingRemainder(dividingBy: 360)
+  }
+
+  /// `deg` as 0, 90, 180 or 270 if it lies within 1 degree of one of them.
+  static func quarterTurn(_ deg: Double) -> Double? {
+    guard deg.isFinite else { return nil }
+    let wrapped = (deg.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
+    let quarter = (wrapped / 90).rounded()
+    guard abs(wrapped - quarter * 90) <= 1 else { return nil }
+    return (quarter * 90).truncatingRemainder(dividingBy: 360)
+  }
+
+  /// What the view needs to rotate its preview the same way: the angle
+  /// applied to the stored frames, and whether the camera is mounted as on
+  /// every iPhone before 17 (output connection starting at 0).
+  func portraitRotationState() -> (deg: Double, landscapeMounted: Bool) {
+    lock.lock()
+    defer { lock.unlock() }
+    return (outputPortraitRotationDeg, Self.quarterTurn(outputDefaultRotationDeg) == 0)
+  }
+
+  /// True while gravity says the phone is held upright in portrait (not
+  /// flat, not on its side); nil before the first motion sample.
+  func isHeldUprightPortrait() -> Bool? {
+    guard let gravity = motion.deviceMotion?.gravity else { return nil }
+    let planar = (gravity.x * gravity.x + gravity.y * gravity.y).squareRoot()
+    return planar >= 0.5 && orientationDeg() == 0
+  }
+
+  /// Turns the stored frames to `angle` (the view's rotation coordinator
+  /// reading). Never during a burst: all frames of one burst share one
+  /// orientation. Frames measured before it are rejected by the roll gate.
+  func applyPortraitRotation(_ angle: Double) {
+    guard let target = Self.quarterTurn(angle) else { return }
+    videoQueue.async {
+      guard self.burst == nil, let run = self.running,
+            let connection = run.output.connection(with: .video) else { return }
+      guard #available(iOS 17.0, *), connection.isVideoRotationAngleSupported(target) else { return }
+      connection.videoRotationAngle = target
+      let applied = Double(connection.videoRotationAngle)
+      self.running = Running(
+        session: run.session,
+        device: run.device,
+        output: run.output,
+        camera: run.camera.with(rotationAppliedDeg: applied)
+      )
+      self.lock.lock()
+      self.outputPortraitRotationDeg = applied
+      self.lock.unlock()
+    }
   }
 
   /// Center Stage is a process-wide setting. Taking `.app` control is what
