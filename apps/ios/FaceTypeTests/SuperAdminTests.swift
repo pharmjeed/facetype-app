@@ -227,6 +227,57 @@ final class SuperAdminTests: XCTestCase {
     XCTAssertEqual(SuperAdminText.photoKey("clc_1", 3), "clc_1/3")
   }
 
+  /// ADR-024 (owner 2026-12-13): matching numbers and distances per capture, within a person and between references.
+  func testTheConsoleReadsTheMatchesAndTheReferenceTable() throws {
+    let detail = try XCTUnwrap(SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
+    XCTAssertEqual(detail.match_basis?.ready, true)
+    XCTAssertEqual(detail.match_basis?.numbers, 452)
+    XCTAssertNil(detail.consistency)
+    XCTAssertNil(detail.capture_list[0].reference_matches)
+    XCTAssertEqual(detail.person.chosen_captures, 1)
+    XCTAssertEqual(detail.person.counted_captures, 1)
+    XCTAssertNil(detail.capture_list[0].chosen)
+    XCTAssertEqual(detail.capture_list[1].chosen, true)
+    XCTAssertEqual(detail.capture_list[1].counted, true)
+    let choice = try JSONDecoder().decode(
+      SuperCaptureChoice.self,
+      from: Data(
+        ##"{"capture_id": "clc_1", "person_id": "cla_1", "adopted": true, "chosen_captures": 5, "counted_captures": 5}"##
+          .utf8))
+    XCTAssertEqual(choice.counted_captures, 5)
+    let matches = try XCTUnwrap(detail.capture_list[1].reference_matches)
+    XCTAssertEqual(matches.map(\.personality), ["INTJ", "ISTP"])
+    XCTAssertEqual(SuperAdminText.nearestMatch(matches)?.name, "الأول")
+    XCTAssertNil(SuperAdminText.nearestMatch(nil))
+    XCTAssertEqual(
+      L10n.fill("{share}|{distance}", ["share": SuperAdminText.percent(0.62), "distance": "0.84"]), "62%|0.84")
+    XCTAssertEqual(
+      SuperAdminText.matchLine(share: 0.62, distance: 0.8412),
+      s("admin.match_line", ["share": "62%", "distance": "0.84"]))
+    XCTAssertEqual(
+      SuperAdminText.matchLine(share: nil, distance: nil), s("admin.match_line", ["share": "–", "distance": "–"]))
+
+    let table = try XCTUnwrap(SuperAdminDemo.parse(SuperReferenceTable.self, SuperAdminDemo.references))
+    XCTAssertEqual(table.references.count, 2)
+    XCTAssertEqual(table.pairs.count, 1)
+    XCTAssertEqual(table.references[0].consistency?.pairs, 1)
+    XCTAssertNil(table.references[1].consistency)
+    XCTAssertEqual(SuperAdminText.referenceName(table.pairs[0].a, in: table), "الأول (INTJ)")
+    XCTAssertEqual(SuperAdminText.referenceName("cla_unknown", in: table), "cla_unknown")
+
+    let keys = [
+      "admin.match_title", "admin.match_note", "admin.match_not_ready", "admin.match_basis", "admin.match_none",
+      "admin.match_line", "admin.match_capture", "admin.self_title", "admin.self_share", "admin.self_distance",
+      "admin.self_pairs", "admin.self_none", "admin.refs_pairs_title", "admin.refs_pairs_note",
+      "admin.refs_pairs_none", "admin.refs_self_title", "five.same_place", "admin.chosen_toggle",
+      "admin.chosen_count", "admin.chosen_none", "admin.chosen_note", "admin.chosen_failed",
+    ]
+    for language in [Lang.ar, Lang.en] {
+      for key in keys { XCTAssertNotEqual(L10n.s(key, [:], language: language), key) }
+    }
+    XCTAssertTrue(L10n.s("five.same_place", [:], language: .ar).contains("المكان نفسه"))
+  }
+
   @MainActor
   func testTheDemoContentFillsTheConsoleWithoutARequest() async {
     let api = ClientAPI(baseURL: "https://invalid.invalid", tokens: MemoryTokenStore()) {}
@@ -238,8 +289,12 @@ final class SuperAdminTests: XCTestCase {
     XCTAssertEqual(model.map?.points.count, 3)
     XCTAssertEqual(model.person(SuperAdminDemo.personId)?.first_name, "فهد")
     XCTAssertEqual(model.details[SuperAdminDemo.personId]?.capture_list.count, 2)
+    XCTAssertEqual(model.referenceTable?.pairs.count, 1)
+    await model.loadReferences()
+    XCTAssertEqual(model.referenceTable?.pairs.count, 1)
     model.reset()
     XCTAssertTrue(model.people.isEmpty)
+    XCTAssertNil(model.referenceTable)
     XCTAssertNil(model.map)
   }
 }

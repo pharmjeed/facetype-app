@@ -399,6 +399,18 @@ private struct CaptureContent: View {
     .background(Color(.systemBackground))
   }
 
+  /// Owner 2026-12-13 (ADR-024): «عند التصوير اشعار بوجوب اكمال الخمس تصويرات من نفس المكان». Advice only: no gate
+  /// checks it.
+  private var samePlaceNotice: some View {
+    Label(s("five.same_place"), systemImage: "exclamationmark.triangle.fill")
+      .font(.body.weight(.semibold))
+      .foregroundStyle(Color.orange)
+      .padding(12)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+      .accessibilityIdentifier("capture.same_place")
+  }
+
   private func title(_ key: String) -> some View {
     Text(s(key)).font(.largeTitle.bold())
   }
@@ -425,6 +437,7 @@ private struct CaptureContent: View {
       if let five = model.five, !five.finished {
         Label(s("tips.five", ["target": five.target]), systemImage: "square.stack.3d.up")
           .accessibilityIdentifier("capture.five_tip")
+        samePlaceNotice
       }
       Text(s("tips.auto")).foregroundStyle(.secondary)
       if app.isSuperAdmin, app.camera.lightTestAvailable {
@@ -493,7 +506,8 @@ private struct CaptureContent: View {
             .font(.title2.bold())
             .accessibilityIdentifier("capture.five_progress")
           ProgressView(value: Double(five.done), total: Double(five.target))
-          Label(s("complete.next_tip"), systemImage: "sun.max")
+          samePlaceNotice
+          Label(s("complete.next_tip"), systemImage: "mappin.and.ellipse")
           primary("complete.next") { await model.nextCapture() }
           secondary("capture.back_profile") { await model.finish() }
         }

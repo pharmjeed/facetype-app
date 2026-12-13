@@ -9,6 +9,8 @@
 //  to the people he labelled. A research display for the owner, not a diagnosis.
 //  ADR-021 (owner 2026-12-06): the owner marks a person as a reference for his code, and one section puts the
 //  three standards side by side before he decides: four sections, eight sections, the nearest personality.
+//  ADR-024 (owner 2026-12-13): «نسبة الارقام المتطابقة مع من يمثل كل شخصية … عند كل تصوير لشخص» and «نسبة التطابق
+//  في تصويراته»: every capture against every reference, and his own captures against each other.
 //
 
 import SwiftUI
@@ -52,6 +54,8 @@ struct SuperPersonView: View {
       if let detail {
         adoptionSection(detail.person)
         threeSection(detail)
+        selfSection(detail)
+        matchSection(detail)
       }
       labelSection
       if let detail {
@@ -238,6 +242,75 @@ struct SuperPersonView: View {
     }
   }
 
+  // MARK: matching numbers and distances (ADR-024, owner 2026-12-13)
+
+  private func selfSection(_ detail: SuperPersonDetail) -> some View {
+    Section {
+      if let c = detail.consistency {
+        LabeledContent(
+          s("admin.self_share"), value: c.median_share.map(SuperAdminText.percent) ?? "–")
+          .accessibilityIdentifier("admin.self_share")
+        LabeledContent(
+          s("admin.self_distance"), value: SuperAdminText.number(c.median_distance, digits: 2) + " R")
+        Text(s("admin.self_pairs", ["pairs": c.pairs, "captures": c.captures]))
+          .font(.footnote).foregroundStyle(.secondary)
+      } else {
+        Text(s("admin.self_none")).font(.footnote).foregroundStyle(.secondary)
+      }
+    } header: {
+      Text(s("admin.self_title"))
+    } footer: {
+      if detail.match_basis?.ready == false { Text(s("admin.match_not_ready")) }
+    }
+  }
+
+  private func matchSection(_ detail: SuperPersonDetail) -> some View {
+    let measured = detail.capture_list.filter { $0.reference_matches != nil }
+    return Section {
+      if measured.isEmpty || measured.allSatisfy({ $0.reference_matches?.isEmpty ?? true }) {
+        Text(s(measured.isEmpty ? "admin.captures_empty" : "admin.match_none"))
+          .font(.footnote).foregroundStyle(.secondary)
+      } else {
+        ForEach(measured) { capture in
+          DisclosureGroup {
+            ForEach(capture.reference_matches ?? []) { match in
+              SuperMatchRow(match: match)
+            }
+          } label: {
+            VStack(alignment: .leading, spacing: 2) {
+              HStack {
+                Text(s("admin.match_capture", ["value": capture.sequence ?? 0])).font(.body.weight(.semibold))
+                  .foregroundStyle(SuperCaptureView.tint(capture.status))
+                Spacer(minLength: 8)
+                Text(SuperAdminText.when(capture.created_at)).font(.footnote).foregroundStyle(.secondary)
+              }
+              if let nearest = SuperAdminText.nearestMatch(capture.reference_matches) {
+                Text(
+                  "\(nearest.personality) (\(nearest.name)) · "
+                    + SuperAdminText.matchLine(share: nearest.share, distance: nearest.distance)
+                )
+                .font(.footnote).foregroundStyle(.secondary)
+              }
+            }
+          }
+          .accessibilityIdentifier("admin.match_capture")
+        }
+      }
+    } header: {
+      Text(s("admin.match_title"))
+    } footer: {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(s("admin.match_note"))
+        if let basis = detail.match_basis {
+          Text(
+            basis.ready
+              ? s("admin.match_basis", ["pairs": basis.pairs ?? 0, "people": basis.people ?? 0])
+              : s("admin.match_not_ready"))
+        }
+      }
+    }
+  }
+
   // MARK: the research standards and the personality ranking (ADR-019)
 
   private func standardSection(_ standard: SuperStandard?, title: String, note: String, tint: Color) -> some View {
@@ -385,6 +458,18 @@ struct SuperPersonView: View {
       if detail.capture_list.isEmpty {
         Text(s("admin.captures_empty")).foregroundStyle(.secondary)
       }
+      if let counted = detail.person.counted_captures {
+        Text(
+          (detail.person.chosen_captures ?? 0) > 0
+            ? s("admin.chosen_count", ["value": counted])
+            : s("admin.chosen_none", ["value": counted])
+        )
+        .font(.footnote.weight(.semibold))
+        .accessibilityIdentifier("admin.chosen_count")
+      }
+      if admin.adoptionFailed {
+        Text(s("admin.chosen_failed")).font(.footnote).foregroundStyle(Color.red)
+      }
       ForEach(detail.capture_list) { capture in
         NavigationLink {
           SuperCaptureView(admin: admin, capture: capture)
@@ -407,9 +492,24 @@ struct SuperPersonView: View {
           }
           .padding(.vertical, 2)
         }
+        if capture.status == "complete", capture.chosen != nil {
+          Toggle(
+            isOn: Binding(
+              get: { capture.chosen == true },
+              set: { value in
+                Task { await admin.setAdopted(personId: personId, captureId: capture.id, adopted: value) }
+              })
+          ) {
+            Text(s("admin.chosen_toggle")).font(.footnote)
+          }
+          .disabled(admin.savingAdoption != nil)
+          .accessibilityIdentifier("admin.chosen_toggle")
+        }
       }
     } header: {
       Text(s("admin.stat_captures"))
+    } footer: {
+      Text(s("admin.chosen_note"))
     }
   }
 
@@ -504,6 +604,13 @@ struct SuperCaptureView: View {
           Text(s("admin.checks"))
         }
       }
+      if let matches = capture.reference_matches, !matches.isEmpty {
+        Section {
+          ForEach(matches) { match in SuperMatchRow(match: match) }
+        } header: {
+          Text(s("admin.match_title"))
+        }
+      }
       Section {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
           ForEach(frames) { frame in
@@ -560,6 +667,26 @@ struct SuperCaptureView: View {
       parts.append("\(s("admin.frame_light")) \(SuperAdminText.number(iso, digits: 0))")
     }
     return parts.joined(separator: " · ")
+  }
+}
+
+/// One reference against a capture or a person: colour, name, code, share of matching numbers and distance.
+struct SuperMatchRow: View {
+  let match: SuperReferenceMatch
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Circle()
+        .fill(Color(hex: match.color) ?? Color.secondary.opacity(0.35))
+        .frame(width: 12, height: 12)
+        .accessibilityHidden(true)
+      Text(match.personality).font(.footnote.monospaced().weight(.semibold))
+      Text(match.name).font(.footnote)
+      Spacer(minLength: 8)
+      Text(SuperAdminText.matchLine(share: match.share, distance: match.distance))
+        .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 

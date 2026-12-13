@@ -228,11 +228,85 @@ struct SuperReferencesView: View {
       } footer: {
         Text(s("admin.refs_note"))
       }
+      pairsSection
+      selfSection
     }
     .listStyle(.insetGrouped)
     .navigationTitle(s("admin.refs"))
     .navigationBarTitleDisplayMode(.inline)
-    .refreshable { await admin.refresh() }
+    .refreshable {
+      await admin.refresh()
+      await admin.loadReferences()
+    }
+    .task { await admin.loadReferences() }
+  }
+
+  // MARK: the references against each other (ADR-024, owner 2026-12-13)
+
+  @ViewBuilder private var pairsSection: some View {
+    if let table = admin.referenceTable {
+      Section {
+        if table.pairs.isEmpty {
+          Text(s("admin.refs_pairs_none")).font(.footnote).foregroundStyle(.secondary)
+        }
+        ForEach(table.pairs) { pair in
+          VStack(alignment: .leading, spacing: 2) {
+            Text(
+              SuperAdminText.referenceName(pair.a, in: table) + "  ↔  "
+                + SuperAdminText.referenceName(pair.b, in: table)
+            )
+            .font(.subheadline.weight(.semibold))
+            Text(SuperAdminText.matchLine(share: pair.share, distance: pair.distance))
+              .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+          }
+          .accessibilityElement(children: .combine)
+        }
+      } header: {
+        Text(s("admin.refs_pairs_title"))
+      } footer: {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(s("admin.refs_pairs_note"))
+          if let basis = table.basis {
+            Text(
+              basis.ready
+                ? s("admin.match_basis", ["pairs": basis.pairs ?? 0, "people": basis.people ?? 0])
+                : s("admin.match_not_ready"))
+          }
+        }
+      }
+      .accessibilityIdentifier("admin.refs_pairs")
+    }
+  }
+
+  @ViewBuilder private var selfSection: some View {
+    if let table = admin.referenceTable, !table.references.isEmpty {
+      Section {
+        ForEach(table.references) { row in
+          VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+              Circle()
+                .fill(Color(hex: row.color) ?? Color.secondary.opacity(0.35))
+                .frame(width: 12, height: 12)
+                .accessibilityHidden(true)
+              Text(row.personality).font(.footnote.monospaced().weight(.semibold))
+              Text(row.name).font(.subheadline)
+            }
+            if let c = row.consistency {
+              Text(
+                SuperAdminText.matchLine(share: c.median_share, distance: c.median_distance) + " · "
+                  + s("admin.self_pairs", ["pairs": c.pairs, "captures": c.captures])
+              )
+              .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+            } else {
+              Text(s("admin.self_none")).font(.footnote).foregroundStyle(.secondary)
+            }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      } header: {
+        Text(s("admin.refs_self_title"))
+      }
+    }
   }
 }
 

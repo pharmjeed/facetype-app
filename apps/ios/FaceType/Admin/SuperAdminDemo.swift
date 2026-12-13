@@ -95,7 +95,7 @@ enum SuperAdminDemo {
     {"id": "cla_00000000000000000000000000000002", "state": "active", "provider": "google", "is_self": false,
      "created_at": "2026-11-28T17:30:00Z", "first_name": "فهد", "sex": "male", "age_years": 27,
      "nationality": "SA", "has_profile": true, "has_consent": true, "captures": 2, "complete_captures": 1,
-     "adopt_target": 5, "adopted": false,
+     "adopt_target": 5, "chosen_captures": 1, "counted_captures": 1, "adopted": false,
      "last_capture_at": "2026-11-29T08:10:00Z", "last_status": "needs_more",
      "label": {"name": "الثاني", "color": "#EA580C", "updated_at": "2026-11-29T08:30:00Z", "personality": null},
      "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
@@ -132,7 +132,12 @@ enum SuperAdminDemo {
        "device_model": "iPhone16,2", "os_version": "18.1", "app_version": null,
        "created_at": "2026-11-28T17:40:00Z", "finalized_at": "2026-11-28T17:41:00Z",
        "measured_at": "2026-11-28T17:42:00Z", "place": {"x": 1.18, "y": -0.35, "captures": 1, "frames": 10},
-       "frames": []}],
+       "frames": [], "chosen": true, "counted": true,
+       "reference_matches": [
+        {"id": "cla_00000000000000000000000000000001", "name": "الأول", "color": "#2563EB", "personality": "INTJ",
+         "share": 0.62, "distance": 0.8412},
+        {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "personality": "ISTP",
+         "share": 0.48, "distance": 1.1236}]}],
      "attempts": [
       {"outcome": "timed_out", "duration_ms": 180000, "attempts": 1,
        "reason_counts": {"light": 212, "facing": 96, "distance_or_size": 40},
@@ -167,7 +172,22 @@ enum SuperAdminDemo {
       "k4": {"type": 2, "references": 2, "same": [
        {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "personality": "ISTP",
         "adopted": false}]},
-      "k8": {"type": 5, "references": 1, "same": []}}}
+      "k8": {"type": 5, "references": 1, "same": []}},
+     "match_basis": {"ready": true, "people": 3, "pairs": 12, "numbers": 452, "scale_r": 19.464},
+     "consistency": null}
+    """
+
+  static let references = """
+    {"basis": {"ready": true, "people": 3, "pairs": 12, "numbers": 452, "scale_r": 19.464},
+     "references": [
+      {"id": "cla_00000000000000000000000000000001", "name": "الأول", "color": "#2563EB", "personality": "INTJ",
+       "complete_captures": 2,
+       "consistency": {"captures": 2, "pairs": 1, "median_share": 0.81, "median_distance": 0.3512}},
+      {"id": "cla_00000000000000000000000000000003", "name": "الثالث", "color": "#16A34A", "personality": "ISTP",
+       "complete_captures": 1, "consistency": null}],
+     "pairs": [
+      {"a": "cla_00000000000000000000000000000001", "b": "cla_00000000000000000000000000000003",
+       "share": 0.44, "distance": 1.3021}]}
     """
 
   static func parse<T: Decodable>(_ type: T.Type, _ json: String) -> T? {
@@ -183,6 +203,7 @@ extension SuperAdminModel {
       people: SuperAdminDemo.parse([SuperPerson].self, SuperAdminDemo.people) ?? [],
       events: SuperAdminDemo.parse([SuperEvent].self, SuperAdminDemo.events) ?? [],
       map: SuperAdminDemo.parse(SuperMap.self, SuperAdminDemo.map),
-      detail: SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail))
+      detail: SuperAdminDemo.parse(SuperPersonDetail.self, SuperAdminDemo.detail),
+      references: SuperAdminDemo.parse(SuperReferenceTable.self, SuperAdminDemo.references))
   }
 }

@@ -15,6 +15,8 @@ final class SuperAdminModel: ObservableObject {
   @Published private(set) var events: [SuperEvent] = []
   @Published private(set) var map: SuperMap?
   @Published private(set) var details: [String: SuperPersonDetail] = [:]
+  /// ADR-024: the references against each other; nil until loaded (and on an older server).
+  @Published private(set) var referenceTable: SuperReferenceTable?
   @Published private(set) var loading = false
   /// The last refresh did not reach the server (or the role was taken back).
   @Published private(set) var failed = false
@@ -48,6 +50,7 @@ final class SuperAdminModel: ObservableObject {
     events = []
     map = nil
     details = [:]
+    referenceTable = nil
     failed = false
     lastLoaded = nil
     thumbs = [:]
@@ -61,9 +64,10 @@ final class SuperAdminModel: ObservableObject {
   /// CI screenshots only (`SuperAdminDemo`): adopts synthetic content and stops every request.
   func adoptDemo(
     overview: SuperOverview?, people: [SuperPerson], events: [SuperEvent], map: SuperMap?,
-    detail: SuperPersonDetail?
+    detail: SuperPersonDetail?, references: SuperReferenceTable? = nil
   ) {
     demo = true
+    referenceTable = references
     self.overview = overview
     self.people = people
     self.events = events
@@ -103,6 +107,14 @@ final class SuperAdminModel: ObservableObject {
     }
   }
 
+  /// ADR-024: loads the references against each other. A failure keeps what was shown.
+  func loadReferences() async {
+    if demo { return }
+    if let table = try? await api.superReferences() {
+      referenceTable = table
+    }
+  }
+
   func person(_ id: String) -> SuperPerson? {
     details[id]?.person ?? people.first { $0.id == id }
   }
@@ -127,6 +139,25 @@ final class SuperAdminModel: ObservableObject {
       await refresh()
     } catch {
       labelSaved = false
+    }
+  }
+
+  /// ADR-024: the capture whose adoption is being saved, and whether the last save failed.
+  @Published private(set) var savingAdoption: String?
+  @Published var adoptionFailed = false
+
+  /// Chooses or un-chooses a complete capture for the person's means, then reloads what shows them.
+  func setAdopted(personId: String, captureId: String, adopted: Bool) async {
+    guard savingAdoption == nil, !demo else { return }
+    savingAdoption = captureId
+    adoptionFailed = false
+    defer { savingAdoption = nil }
+    do {
+      _ = try await api.superSetCaptureAdopted(captureId: captureId, adopted: adopted)
+      await loadPerson(personId)
+      await refresh()
+    } catch {
+      adoptionFailed = true
     }
   }
 
@@ -326,6 +357,28 @@ enum SuperAdminText {
     guard let target = person.adopt_target, let adopted = person.adopted else { return "" }
     if adopted { return s("admin.refs_adopted") }
     return s("admin.refs_provisional", ["done": person.complete_captures ?? 0, "target": target])
+  }
+}
+
+// MARK: matching numbers and distances (ADR-024)
+
+extension SuperAdminText {
+  /// "تطابق 64% · البعد 0.42 R"; a dash for what cannot be measured.
+  static func matchLine(share: Double?, distance: Double?) -> String {
+    s(
+      "admin.match_line",
+      ["share": share.map(percent) ?? "–", "distance": number(distance, digits: 2)])
+  }
+
+  /// The matches worth a capture's one-line summary: the nearest reference, or nil without any.
+  static func nearestMatch(_ matches: [SuperReferenceMatch]?) -> SuperReferenceMatch? {
+    matches?.first { $0.distance != nil } ?? matches?.first
+  }
+
+  /// "الأول (INTJ)" for a reference id of the table, else the id itself.
+  static func referenceName(_ id: String, in table: SuperReferenceTable) -> String {
+    guard let row = table.references.first(where: { $0.id == id }) else { return id }
+    return "\(row.name) (\(row.personality))"
   }
 }
 
