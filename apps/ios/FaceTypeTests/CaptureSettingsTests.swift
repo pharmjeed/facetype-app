@@ -30,8 +30,9 @@ final class CaptureSettingsTests: XCTestCase {
     XCTAssertEqual(draft.values["light.ev100"], [4.5, 10])
     XCTAssertEqual(draft.values["light.cheekImbalance"], [3, 9], "side light is shown in whole percents")
     XCTAssertEqual(draft.values["distance.enterCm"], [49, 51])
-    XCTAssertEqual(draft.values["burst.maxDurationMs"], [180])
-    XCTAssertEqual(draft.values["motion.maxBlurFrac"], [0.3])
+    XCTAssertEqual(Set(draft.values.keys), [
+      "light.ev100", "light.cheekImbalance", "distance.enterCm", "pose.enterDeg", "pose.rollMessageDeg",
+    ], "only the five values shown during the capture are edited")
     let back = draft.config(over: config, default: config, specs: specs)
     XCTAssertEqual(canonical(back), fixture["canonical_json"] as? String)
   }
@@ -44,7 +45,6 @@ final class CaptureSettingsTests: XCTestCase {
     draft.values["light.cheekImbalance"] = [2, 12]
     draft.values["distance.enterCm"] = [45, 55]
     draft.values["pose.enterDeg"] = [3.5]
-    draft.values["size.minFaceWidthPx"] = [400]
     let out = draft.config(over: config, default: config, specs: specs)
     XCTAssertEqual(out.at("light.ev100")?.numbers, [6, 11.5])
     XCTAssertEqual(out.at("light.cheekImbalance")?.numbers, [0.015, 0.125])
@@ -54,7 +54,7 @@ final class CaptureSettingsTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(ratio[1], 1.125)
     XCTAssertEqual(out.at("distance.exitCm")?.numbers, [44, 56])
     XCTAssertEqual(out.at("pose.exitDeg")?.numbers, [4.5])
-    XCTAssertEqual(out.at("size.preferredFaceWidthPx")?.numbers, [400])
+    XCTAssertEqual(out.at("size.minFaceWidthPx")?.numbers, config.at("size.minFaceWidthPx")?.numbers)
     // What is saved is still a gate the camera accepts.
     let json = try XCTUnwrap(canonical(out))
     guard case .success = FaceTypeClientGate.parse(json) else { return XCTFail("the edited gate does not parse") }

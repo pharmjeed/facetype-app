@@ -66,38 +66,18 @@ enum CaptureSettingsLayout {
     {
       CaptureSettingSpec(path: path, label: s("admin.settings_f.\(key)"), kind: kind, step: step, decimals: decimals)
     }
+    // Only the five values each person sees beside his reading during the capture (owner 2026-12-16):
+    // light level, side light, distance, turn/tilt (shown as two readings) and head roll. The rest keep their
+    // saved or default values.
     return [
       CaptureSettingGroup(id: "light", specs: [
         spec("light.ev100", "ev100", .scaled(1), 0.1, 1),
         spec("light.cheekImbalance", "side", .sidePercent, 1, 0),
-        spec("light.maxClipFrac", "clip", .scaled(100), 0.5, 1),
-        spec("light.maxCrushFrac", "crush", .scaled(100), 0.5, 1),
       ]),
       CaptureSettingGroup(id: "distance", specs: [spec("distance.enterCm", "distance", .scaled(1), 1, 0)]),
       CaptureSettingGroup(id: "angles", specs: [
         spec("pose.enterDeg", "pose", .scaled(1), 0.5, 1),
         spec("pose.rollMessageDeg", "roll", .scaled(1), 0.5, 1),
-      ]),
-      CaptureSettingGroup(id: "place", specs: [
-        spec("size.minFaceWidthPx", "min_width", .scaled(1), 10, 0),
-        spec("size.maxFaceWidthFrac", "max_width", .scaled(100), 5, 0),
-        spec("centre.eyeMidX", "eye_x", .scaled(100), 1, 0),
-        spec("centre.faceCentreY", "face_y", .scaled(100), 1, 0),
-        spec("centre.edgeMarginFrac", "edge", .scaled(100), 1, 0),
-      ]),
-      CaptureSettingGroup(id: "sharp", specs: [
-        spec("sharpness.minRelativeToBurstMax", "sharp", .scaled(100), 5, 0),
-        spec("motion.maxBlurFrac", "blur", .scaled(100), 0.05, 2),
-      ]),
-      CaptureSettingGroup(id: "face", specs: [
-        spec("expression.maxSmile", "smile", .scaled(100), 5, 0),
-        spec("expression.maxJawOpen", "jaw", .scaled(100), 1, 0),
-        spec("eyes.maxBlink", "blink", .scaled(100), 5, 0),
-        spec("eyes.minRelativeOpening", "eyes_open", .scaled(100), 5, 0),
-      ]),
-      CaptureSettingGroup(id: "burst", specs: [
-        spec("burst.targetFrames", "frames", .scaled(1), 1, 0),
-        spec("burst.maxDurationMs", "duration", .scaled(0.001), 10, 0),
       ]),
     ]
   }
