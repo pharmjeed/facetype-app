@@ -319,6 +319,9 @@ actor ClientAPI {
 
   func signInMock(subject: String) async throws { try await exchange("/auth/mock", ["subject": subject]) }
 
+  /// ADR-026: the capture gate in force for everybody, as the raw body (the camera checks and hashes it itself).
+  func captureSettings() async throws -> Data { try await request("GET", "/capture-settings") }
+
   func me() async throws -> ClientMe { try decode(ClientMe.self, try await request("GET", "/me")) }
 
   /// ADR-022: the written profile of the person's own shown code, one self-contained HTML page.

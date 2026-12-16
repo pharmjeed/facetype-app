@@ -461,8 +461,32 @@ final class AppModel: ObservableObject {
         "has_intrinsic_calibration": JSONValue(any: front["hasIntrinsicCalibration"]),
         "distortion_correction": JSONValue(any: front["distortionCorrection"]),
         "mediapipe_model_sha256": JSONValue(any: c["mediapipeModelSha256"]),
+        // ADR-026: where the gate of this capture came from (its hash is the capture's gate_config_hash).
+        "gate_source": .string(camera.gateSource),
       ]
     )
+  }
+
+  /// ADR-026: at the start of a capture, ask the server which capture settings are in force for everybody. A short
+  /// wait only: offline, slow or refused, the bundled default applies and the capture records why.
+  func refreshCaptureSettings(timeoutSeconds: Double = 4) async {
+    if DemoScreen.requested != nil { return }
+    let api = self.api
+    let body: Data? = await withTaskGroup(of: Data?.self) { group in
+      group.addTask { try? await api.captureSettings() }
+      group.addTask {
+        try? await Task.sleep(nanoseconds: UInt64(timeoutSeconds * 1_000_000_000))
+        return nil
+      }
+      let first = await group.next() ?? nil
+      group.cancelAll()
+      return first
+    }
+    if let body {
+      camera.adoptServerSettings(body)
+    } else {
+      camera.useBundled(reason: "unreachable")
+    }
   }
 
   func enqueue(frames: [BurstFrameRecord], attempts: Int, telemetry: PendingAttempt) async throws {

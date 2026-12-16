@@ -66,6 +66,12 @@ struct SuperAdminHome: View {
             Label(s("admin.map"), systemImage: "circle.grid.cross")
           }
           .accessibilityIdentifier("admin.map")
+          NavigationLink {
+            SuperCaptureSettingsView(admin: admin)
+          } label: {
+            Label(s("admin.settings"), systemImage: "slider.horizontal.3")
+          }
+          .accessibilityIdentifier("admin.settings")
         }
         Section {
           if admin.events.isEmpty {

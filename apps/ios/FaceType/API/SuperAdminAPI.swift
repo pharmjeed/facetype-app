@@ -341,8 +341,92 @@ struct SuperMap: Decodable, Equatable {
   let points: [SuperMapPoint]
 }
 
+/// ADR-026: one value the owner may change, its hard bounds (server units) and its default.
+struct SuperCaptureSettingsField: Decodable, Equatable, Identifiable {
+  let path: String
+  let low: Double
+  let high: Double
+  let step: Double
+  let pair: Bool
+  let integer: Bool
+  /// A number, or a [low, high] pair.
+  let value: JSONValue
+  let `default`: JSONValue
+
+  var id: String { path }
+}
+
+/// ADR-026: the capture settings in force for everybody, and the bundled default.
+struct SuperCaptureSettings: Decodable, Equatable {
+  let config: JSONValue
+  let hash: String
+  let default_config: JSONValue
+  let default_hash: String
+  let overridden: Bool
+  let changed_at: String?
+  let changed_action: String?
+  let changed_by: String?
+  let changed_by_me: Bool?
+  let fields: [SuperCaptureSettingsField]
+}
+
+extension JSONValue {
+  /// A number or an array of numbers as [Double]; nil for anything else.
+  var numbers: [Double]? {
+    switch self {
+    case .number(let v): return [v]
+    case .array(let items):
+      var out: [Double] = []
+      for item in items {
+        guard case .number(let v) = item else { return nil }
+        out.append(v)
+      }
+      return out
+    default: return nil
+    }
+  }
+
+  /// The value at a dotted path ("light.ev100"), or nil.
+  func at(_ path: String) -> JSONValue? {
+    var node: JSONValue? = self
+    for part in path.split(separator: ".") { node = node?.objectValue?[String(part)] }
+    return node
+  }
+
+  /// A copy with the value at a dotted path replaced (the path must exist).
+  func setting(_ path: String, _ value: JSONValue) -> JSONValue {
+    let parts = path.split(separator: ".").map(String.init)
+    func set(_ node: JSONValue, _ rest: ArraySlice<String>) -> JSONValue {
+      guard let key = rest.first, var object = node.objectValue else { return node }
+      if rest.count == 1 {
+        object[key] = value
+      } else if let child = object[key] {
+        object[key] = set(child, rest.dropFirst())
+      }
+      return .object(object)
+    }
+    return set(self, parts[...])
+  }
+}
+
 extension ClientAPI {
   private static var superRoot: String { ClientAPIMapping.superPrefix }
+
+  /// ADR-026: the capture settings in force, the default and the bounds of every value.
+  func superCaptureSettings() async throws -> SuperCaptureSettings {
+    try decode(SuperCaptureSettings.self, try await request("GET", Self.superRoot + "/capture-settings"))
+  }
+
+  /// ADR-026: saves a full gate config for everybody. The server refuses (422) anything outside the bounds.
+  func superSaveCaptureSettings(_ config: JSONValue) async throws -> SuperCaptureSettings {
+    let data = try await request("PUT", Self.superRoot + "/capture-settings", body: ["config": config.any])
+    return try decode(SuperCaptureSettings.self, data)
+  }
+
+  /// ADR-026: puts the bundled default back for everybody.
+  func superResetCaptureSettings() async throws -> SuperCaptureSettings {
+    try decode(SuperCaptureSettings.self, try await request("POST", Self.superRoot + "/capture-settings/reset"))
+  }
 
   func superOverview() async throws -> SuperOverview {
     try decode(SuperOverview.self, try await request("GET", Self.superRoot + "/overview"))

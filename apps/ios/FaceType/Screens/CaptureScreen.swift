@@ -26,6 +26,8 @@ final class CaptureModel: ObservableObject {
   /// The five captures (ADR-020): the server's complete count when this screen opened, and how many completed here.
   private let completeBaseline: Int
   @Published private(set) var completedHere = 0
+  /// ADR-026: the fetch of the capture settings in force, started when this screen opens; the camera starts after it.
+  private var settingsTask: Task<Void, Never>?
 
   var five: FiveCaptures.Progress? {
     FiveCaptures.progress(app?.state.me?.captures, baseline: completeBaseline, completedHere: completedHere)
@@ -39,6 +41,12 @@ final class CaptureModel: ObservableObject {
     flow = CaptureFlowState(nowMs: now)
     guidance = GuidanceState(nowMs: now)
     if let target = app.camera.gate?.config.burst.targetFrames { CaptureFlow.targetFrames = target }
+    settingsTask = Task { [weak self, weak app] in
+      await app?.refreshCaptureSettings()
+      guard let self, let app else { return }
+      if let target = app.camera.gate?.config.burst.targetFrames { CaptureFlow.targetFrames = target }
+      self.objectWillChange.send()
+    }
     if DemoScreen.requested == .captureNext {
       // Screenshot mode only: the card after the second of the five captures.
       flow.phase = .complete
@@ -55,6 +63,15 @@ final class CaptureModel: ObservableObject {
   // MARK: camera events
 
   func start() {
+    guard let pending = settingsTask else { return startNow() }
+    Task { [weak self] in
+      await pending.value
+      self?.settingsTask = nil
+      self?.startNow()
+    }
+  }
+
+  private func startNow() {
     send(.start(nowMs: Self.nowMs()))
     guidance = GuidanceState(nowMs: Self.nowMs())
     startTicker()

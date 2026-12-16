@@ -59,6 +59,9 @@ final class SuperAdminModel: ObservableObject {
     thumbOrder = []
     loadingPhotos = []
     labelSaved = nil
+    captureSettings = nil
+    settingsNote = nil
+    settingsProblems = []
   }
 
   /// CI screenshots only (`SuperAdminDemo`): adopts synthetic content and stops every request.
@@ -140,6 +143,71 @@ final class SuperAdminModel: ObservableObject {
     } catch {
       labelSaved = false
     }
+  }
+
+  // MARK: capture settings (ADR-026)
+
+  /// The capture settings in force for everybody; nil until loaded.
+  @Published private(set) var captureSettings: SuperCaptureSettings?
+  @Published private(set) var settingsBusy = false
+  /// nil = nothing to say; "saved" / "reset" / "failed" / "refused" / "load_failed".
+  @Published var settingsNote: String?
+  /// What the server said was wrong with a refused save (field path: message), shown under the buttons.
+  @Published private(set) var settingsProblems: [String] = []
+
+  func loadCaptureSettings() async {
+    if demo { return }
+    do {
+      captureSettings = try await api.superCaptureSettings()
+    } catch {
+      settingsNote = "load_failed"
+    }
+  }
+
+  /// Saves the settings for everybody. Returns true when the server took them.
+  @discardableResult
+  func saveCaptureSettings(_ config: JSONValue) async -> Bool {
+    guard !settingsBusy, !demo else { return false }
+    settingsBusy = true
+    settingsNote = nil
+    settingsProblems = []
+    defer { settingsBusy = false }
+    do {
+      captureSettings = try await api.superSaveCaptureSettings(config)
+      settingsNote = "saved"
+      return true
+    } catch let error as ClientAPIError {
+      if error.status == 422 {
+        settingsNote = "refused"
+        settingsProblems = error.fieldErrors.map { "\($0.key): \($0.value)" }.sorted()
+      } else {
+        settingsNote = "failed"
+      }
+      return false
+    } catch {
+      settingsNote = "failed"
+      return false
+    }
+  }
+
+  func resetCaptureSettings() async {
+    guard !settingsBusy, !demo else { return }
+    settingsBusy = true
+    settingsNote = nil
+    settingsProblems = []
+    defer { settingsBusy = false }
+    do {
+      captureSettings = try await api.superResetCaptureSettings()
+      settingsNote = "reset"
+    } catch {
+      settingsNote = "failed"
+    }
+  }
+
+  /// CI screenshots only.
+  func adoptDemoSettings(_ settings: SuperCaptureSettings) {
+    demo = true
+    captureSettings = settings
   }
 
   /// ADR-024: the capture whose adoption is being saved, and whether the last save failed.

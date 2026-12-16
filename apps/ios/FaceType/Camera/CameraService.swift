@@ -21,27 +21,72 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
   private let module = FaceTypeClientCamera()
   private var controller: FaceTypeClientCameraController { .shared }
 
-  /// The gate config every stored frame is measured against (canonical JSON from docs/fixtures/client/gate.json,
-  /// bundled as gate-config.json) and its hash.
-  private let standardJSON: String
-  private let standardGate: FaceTypeClientGate?
-  /// The owner's light test (super admin only, owner 2026-12-04): the same gate with the light-level window opened
-  /// to every level the camera can meter, so captures at several light levels can be compared. Every other check
-  /// (clipping, dark areas, cheek balance, motion, pose, distance, expression) is unchanged, the level is still
+  /// The gate config the app ships (canonical JSON from docs/fixtures/client/gate.json, bundled as
+  /// gate-config.json) and its hash: the default, and the fallback when the server cannot be reached.
+  private let bundledJSON: String
+  private let bundledGate: FaceTypeClientGate?
+  /// ADR-026: the capture settings the server says are in force for everybody (the owner's, or the default),
+  /// fetched at the start of each capture. nil until fetched, or after a failed fetch (the bundled gate applies).
+  private var serverJSON: String?
+  private var serverGate: FaceTypeClientGate?
+  /// Where the gate in force came from, recorded in every capture's camera descriptor (`gate_source`):
+  /// `bundled` (not fetched yet), `server_default`, `server_owner`, or `bundled_fallback:<reason>`.
+  private(set) var gateSource = "bundled"
+  /// The owner's light test (super admin only, owner 2026-12-04): the gate in force with the light-level window
+  /// opened to every level the camera can meter, so captures at several light levels can be compared. Every other
+  /// check (clipping, dark areas, cheek balance, motion, pose, distance, expression) is unchanged, the level is still
   /// recorded with every frame, and its own hash marks these captures apart from the standard ones.
-  private let lightTestJSON: String
-  private let lightTestGate: FaceTypeClientGate?
+  private var lightTestJSON: String
+  private var lightTestGate: FaceTypeClientGate?
   /// Set on the capture tips card; reset to false each time the capture screen opens.
   var lightTest = false
 
+  private var standardJSON: String { serverGate != nil ? (serverJSON ?? bundledJSON) : bundledJSON }
+  private var standardGate: FaceTypeClientGate? { serverGate ?? bundledGate }
   var gateJSON: String { lightTest && lightTestGate != nil ? lightTestJSON : standardJSON }
   var gate: FaceTypeClientGate? { lightTest && lightTestGate != nil ? lightTestGate : standardGate }
 
   private init() {
     let url = Bundle.main.url(forResource: "gate-config", withExtension: "json")
-    standardJSON = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
-    if case .success(let parsed) = FaceTypeClientGate.parse(standardJSON) { standardGate = parsed } else { standardGate = nil }
-    lightTestJSON = Self.lightTestVariant(of: standardJSON) ?? ""
+    bundledJSON = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    if case .success(let parsed) = FaceTypeClientGate.parse(bundledJSON) { bundledGate = parsed } else { bundledGate = nil }
+    lightTestJSON = Self.lightTestVariant(of: bundledJSON) ?? ""
+    if case .success(let parsed) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = parsed } else { lightTestGate = nil }
+  }
+
+  /// ADR-026: adopts the server's capture settings (the body of GET /client/capture-settings). The config must
+  /// decode and validate exactly like the bundled one; its hash is computed here over the canonical JSON, as for
+  /// the bundled gate, and is what every frame records. Anything else leaves the bundled gate in force and says why.
+  @discardableResult
+  func adoptServerSettings(_ body: Data) -> Bool {
+    guard
+      let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+      let config = object["config"] as? [String: Any],
+      let canonical = FaceTypeClientCanonicalJSON.serialize(config)
+    else {
+      useBundled(reason: "unreadable")
+      return false
+    }
+    guard case .success(let parsed) = FaceTypeClientGate.parse(canonical) else {
+      useBundled(reason: "invalid")
+      return false
+    }
+    serverJSON = canonical
+    serverGate = parsed
+    let source = (object["source"] as? String) == "owner" ? "server_owner" : "server_default"
+    let sent = object["hash"] as? String
+    gateSource = sent == nil || sent == parsed.hash ? source : source + ":hash_differs"
+    lightTestJSON = Self.lightTestVariant(of: canonical) ?? ""
+    if case .success(let lt) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = lt } else { lightTestGate = nil }
+    return true
+  }
+
+  /// The server could not be asked (offline, timeout, an error): the bundled default applies, and the capture says so.
+  func useBundled(reason: String) {
+    serverJSON = nil
+    serverGate = nil
+    gateSource = "bundled_fallback:" + reason
+    lightTestJSON = Self.lightTestVariant(of: bundledJSON) ?? ""
     if case .success(let parsed) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = parsed } else { lightTestGate = nil }
   }
 
