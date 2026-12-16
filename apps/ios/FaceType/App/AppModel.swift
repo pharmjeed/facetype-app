@@ -471,7 +471,7 @@ final class AppModel: ObservableObject {
   /// wait only: offline, slow or refused, the bundled default applies and the capture records why.
   func refreshCaptureSettings(timeoutSeconds: Double = 4) async {
     if DemoScreen.requested != nil { return }
-    let api = self.api
+    guard let api = self.api else { return camera.useBundled(reason: "no_api") }
     let body: Data? = await withTaskGroup(of: Data?.self) { group in
       group.addTask { try? await api.captureSettings() }
       group.addTask {
