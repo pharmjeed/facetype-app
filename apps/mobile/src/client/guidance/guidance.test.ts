@@ -139,21 +139,23 @@ test('fixed set-points: the distance passes only at 50 ± 1 cm, roll only at 0 �
   assert.equal(state.checks.facing.pass, false);
 });
 
-test('the light range (owner 2026-12-07, ADR-023): a reported EV100 outside 8 … 10 fails the light check', () => {
-  assert.deepEqual(C.light.ev100, [8, 10]);
+test('the light range (owner 2026-12-15, ADR-025): a reported EV100 outside 4.5 … 10 fails the light check', () => {
+  assert.deepEqual(C.light.ev100, [4.5, 10]);
   // A camera that reports no level is not checked for it.
   let state = feed(initialGuidance(0), series(0, 5, (t) => good(t)));
   assert.equal(state.checks.light.pass, true);
   state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 9 })));
   assert.equal(state.checks.light.pass, true, 'bright indoor light is inside the range');
+  state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 7.2 })));
+  assert.equal(state.checks.light.pass, true, 'ordinary room light is inside the range again (ADR-025)');
   state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 3.6 })));
   assert.equal(state.checks.light.pass, false, 'too dim: below the lower limit');
   assert.equal(guidanceView(state, C).message, 'light');
-  // Hysteresis at the lower limit: 7.8 stays inside the widened exit window (>= 7.75), 7.7 leaves it.
-  state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 8.3 })));
-  state = feed(state, series(400, 5, (t) => good(t, { ev100: 7.8 })));
+  // Hysteresis at the lower limit: 4.3 stays inside the widened exit window (>= 4.25), 4.2 leaves it.
+  state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 4.8 })));
+  state = feed(state, series(400, 5, (t) => good(t, { ev100: 4.3 })));
   assert.equal(state.checks.light.pass, true);
-  state = feed(state, series(800, 5, (t) => good(t, { ev100: 7.7 })));
+  state = feed(state, series(800, 5, (t) => good(t, { ev100: 4.2 })));
   assert.equal(state.checks.light.pass, false);
   state = feed(initialGuidance(0), series(0, 5, (t) => good(t, { ev100: 13 })));
   assert.equal(state.checks.light.pass, false, 'direct sun is above it');

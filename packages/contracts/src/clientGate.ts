@@ -66,7 +66,8 @@ export interface ClientGateConfig {
    * light condition for the person. Before that, 2026-11-28: 11 ± 0.5 only).
    * Owner 2026-12-07 (ADR-023, after the live tests A8.30 and A8.31): the window is 8 … 10, and
    * `cheekRatio` (mean luma of the subject's right cheek / left cheek) is an outer bound only; the
-   * side-light requirement itself is `cheekImbalance`. `ev100ExitWiden`
+   * side-light requirement itself is `cheekImbalance`. Owner 2026-12-15 (ADR-025):
+   * «اجعل الضوء من 4.5 ممكن الان», the window is 4.5 … 10; the side-light limit is unchanged. `ev100ExitWiden`
    * widens it for the live guidance hysteresis only. A camera that reports no
    * `ev100` is not checked for the level.
    */
@@ -131,7 +132,7 @@ export const CLIENT_GATE_CONFIG: ClientGateConfig = {
   distance: { enterCm: [49, 51], exitCm: [48, 52], irisMm: 11.7 },
   size: { minFaceWidthPx: 220, preferredFaceWidthPx: 350, maxFaceWidthFrac: 0.7 },
   centre: { eyeMidX: [0.4, 0.6], faceCentreY: [0.35, 0.65], edgeMarginFrac: 0.05 },
-  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.91, 1.1], cheekImbalance: [0.025, 0.095], ev100: [8, 10], ev100ExitWiden: 0.25 },
+  light: { maxClipFrac: 0.01, maxCrushFrac: 0.02, cheekRatio: [0.91, 1.1], cheekImbalance: [0.025, 0.095], ev100: [4.5, 10], ev100ExitWiden: 0.25 },
   motion: { maxBlurFrac: 0.003 },
   expression: { maxSmile: 0.3, maxJawOpen: 0.05 },
   eyes: { maxBlink: 0.5, minRelativeOpening: 0.7 },
