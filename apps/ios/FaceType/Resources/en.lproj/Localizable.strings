@@ -174,7 +174,7 @@
 "guide.light" = "Adjust the light: keep it in front of your face";
 "guide.hold_still" = "Hold still…";
 "hud.now" = "Now";
-"hud.target" = "Target";
+"hud.target" = "Allowed";
 "hud.distance" = "Distance (cm)";
 "hud.yaw" = "Turn";
 "hud.pitch" = "Up / down";

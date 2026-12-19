@@ -250,7 +250,7 @@ final class CaptureModel: ObservableObject {
     let matched: Bool
   }
 
-  /// The smoothed readings (median of the last five frames) beside the number each must match.
+  /// The smoothed readings (median of the last five frames) beside the range each must fall in.
   var readout: [ReadoutRow] {
     guard let gate, flow.phase.isCamera, !guidance.window.isEmpty else { return [] }
     let v = Guidance.smooth(guidance.window)
@@ -259,8 +259,18 @@ final class CaptureModel: ObservableObject {
       let rounded = (value * scale).rounded() / scale
       return String(format: "%.\(decimals)f", rounded == 0 ? 0 : rounded)
     }
+    // The whole allowed range, not its middle (owner 2026-12-19: «اكتب افضل الرينج»); "±2" when symmetric.
+    // Isolated left-to-right so "4.5–10" never flips to "10–4.5" inside the Arabic line.
+    func trimmed(_ value: Double, _ decimals: Int) -> String {
+      let t = text(value, decimals)
+      return t.hasSuffix(".0") ? String(t.dropLast(2)) : t
+    }
+    func range(_ lo: Double, _ hi: Double, _ decimals: Int) -> String {
+      let body = abs(lo + hi) < 1e-9 && hi > 0 ? "±" + trimmed(hi, decimals) : trimmed(lo, decimals) + "–" + trimmed(hi, decimals)
+      return "\u{2066}" + body + "\u{2069}"
+    }
     func row(_ key: String, _ value: Double?, _ lo: Double, _ hi: Double, _ decimals: Int) -> ReadoutRow {
-      let target = text((lo + hi) / 2, decimals)
+      let target = range(lo, hi, 1)
       guard let value, value.isFinite else { return ReadoutRow(id: key, now: "—", target: target, matched: false) }
       return ReadoutRow(id: key, now: text(value, decimals), target: target, matched: value >= lo && value <= hi)
     }

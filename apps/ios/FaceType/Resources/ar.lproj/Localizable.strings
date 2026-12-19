@@ -174,7 +174,7 @@
 "guide.light" = "اضبط الإضاءة: اجعل الضوء أمام وجهك";
 "guide.hold_still" = "اثبت…";
 "hud.now" = "الآن";
-"hud.target" = "المطلوب";
+"hud.target" = "المسموح";
 "hud.distance" = "المسافة (سم)";
 "hud.yaw" = "الالتفات";
 "hud.pitch" = "الرفع والخفض";
