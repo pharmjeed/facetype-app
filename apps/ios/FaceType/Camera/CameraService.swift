@@ -9,6 +9,22 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
+/// The owner's capture experiments (super admin only, ADR-027). Each is the gate in force with a label of its own,
+/// so its hash marks the captures taken under it apart from the standard ones; `none` is the standard capture.
+enum CaptureExperiment: String, CaseIterable, Identifiable {
+  case none
+  /// Owner 2026-12-04: no light-level window, everything else unchanged.
+  case lightTest = "light_test"
+  /// The screen turns white at full brightness around the face; every limit unchanged.
+  case screenLight = "screen_light"
+  /// The light message says which way to turn; every limit unchanged.
+  case turnGuide = "turn_guide"
+  /// The front depth camera records a depth map with every frame; no light-level and no side-light limit.
+  case depth
+
+  var id: String { rawValue }
+}
+
 struct BurstOutcome {
   let status: BurstResult.Status
   let frames: [BurstFrameRecord]
@@ -38,13 +54,66 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
   /// recorded with every frame, and its own hash marks these captures apart from the standard ones.
   private var lightTestJSON: String
   private var lightTestGate: FaceTypeClientGate?
-  /// Set on the capture tips card; reset to false each time the capture screen opens.
-  var lightTest = false
+  /// The other experiments' gates (ADR-027), rebuilt whenever the standard gate changes.
+  private var variants: [CaptureExperiment: (json: String, gate: FaceTypeClientGate)] = [:]
+  /// Set on the capture tips card; reset to `none` each time the capture screen opens.
+  var experiment: CaptureExperiment = .none
+  var lightTest: Bool {
+    get { experiment == .lightTest }
+    set { experiment = newValue ? .lightTest : .none }
+  }
 
   private var standardJSON: String { serverGate != nil ? (serverJSON ?? bundledJSON) : bundledJSON }
   private var standardGate: FaceTypeClientGate? { serverGate ?? bundledGate }
-  var gateJSON: String { lightTest && lightTestGate != nil ? lightTestJSON : standardJSON }
-  var gate: FaceTypeClientGate? { lightTest && lightTestGate != nil ? lightTestGate : standardGate }
+  var gateJSON: String {
+    if lightTest && lightTestGate != nil { return lightTestJSON }
+    return variants[experiment]?.json ?? standardJSON
+  }
+  var gate: FaceTypeClientGate? {
+    if lightTest && lightTestGate != nil { return lightTestGate }
+    return variants[experiment]?.gate ?? standardGate
+  }
+
+  /// The experiments this phone and this gate can run: a variant that decodes, and for depth a front depth camera.
+  var availableExperiments: [CaptureExperiment] {
+    CaptureExperiment.allCases.filter { experiment in
+      switch experiment {
+      case .none: return true
+      case .lightTest: return lightTestGate != nil
+      case .depth: return variants[.depth] != nil && FaceTypeClientCameraController.depthCamera() != nil
+      default: return variants[experiment] != nil
+      }
+    }
+  }
+
+  private func rebuildVariants(from json: String) {
+    variants = [:]
+    for experiment in [CaptureExperiment.screenLight, .turnGuide, .depth] {
+      guard let text = Self.variant(of: json, experiment),
+        case .success(let parsed) = FaceTypeClientGate.parse(text)
+      else { continue }
+      variants[experiment] = (text, parsed)
+    }
+  }
+
+  /// The standard gate labelled with the experiment. Only `depth` changes limits: the light-level window and the
+  /// side-light band are opened (the depth camera lights the face itself); every other limit is the standard one.
+  static func variant(of json: String, _ experiment: CaptureExperiment) -> String? {
+    if experiment == .lightTest { return lightTestVariant(of: json) }
+    guard experiment != .none, let data = json.data(using: .utf8),
+      var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+      var light = object["light"] as? [String: Any], var labels = object["labels"] as? [String: Any]
+    else { return nil }
+    labels[FaceTypeClientCameraController.experimentLabel] = experiment.rawValue
+    if experiment == .depth {
+      light["ev100"] = [-20, 30]
+      light["cheekImbalance"] = [0, 1000]
+      light["cheekRatio"] = [0.001, 1000]
+    }
+    object["light"] = light
+    object["labels"] = labels
+    return FaceTypeClientCanonicalJSON.serialize(object)
+  }
 
   private init() {
     let url = Bundle.main.url(forResource: "gate-config", withExtension: "json")
@@ -52,6 +121,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     if case .success(let parsed) = FaceTypeClientGate.parse(bundledJSON) { bundledGate = parsed } else { bundledGate = nil }
     lightTestJSON = Self.lightTestVariant(of: bundledJSON) ?? ""
     if case .success(let parsed) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = parsed } else { lightTestGate = nil }
+    rebuildVariants(from: bundledJSON)
   }
 
   /// ADR-026: adopts the server's capture settings (the body of GET /client/capture-settings). The config must
@@ -78,6 +148,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     gateSource = sent == nil || sent == parsed.hash ? source : source + ":hash_differs"
     lightTestJSON = Self.lightTestVariant(of: canonical) ?? ""
     if case .success(let lt) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = lt } else { lightTestGate = nil }
+    rebuildVariants(from: canonical)
     return true
   }
 
@@ -88,6 +159,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     gateSource = "bundled_fallback:" + reason
     lightTestJSON = Self.lightTestVariant(of: bundledJSON) ?? ""
     if case .success(let parsed) = FaceTypeClientGate.parse(lightTestJSON) { lightTestGate = parsed } else { lightTestGate = nil }
+    rebuildVariants(from: bundledJSON)
   }
 
   /// The standard gate with `light.ev100` opened to [-20, 30] and labelled "light_test"; canonical JSON.

@@ -19,10 +19,16 @@ final class CaptureModel: ObservableObject {
   /// The gate in force now: the standard one, or the owner's light test once he switches it on (tips card only).
   private var gate: FaceTypeClientGateConfig? { app?.camera.gate?.config }
   private var enqueued = false
-  /// The owner's light test (super admin only): no light-level window; everything else unchanged.
-  @Published var lightTest = false {
-    didSet { app?.camera.lightTest = lightTest }
+  /// The owner's capture experiments (super admin only, ADR-027); `none` is the standard capture.
+  @Published var experiment: CaptureExperiment = .none {
+    didSet { app?.camera.experiment = experiment }
   }
+  /// The experiments this phone can run, read once when the screen opens.
+  let experiments: [CaptureExperiment]
+  /// The light-level window is open in these two; the side-light band only in the depth experiment.
+  private var levelOpen: Bool { experiment == .lightTest || experiment == .depth }
+  /// The screen is the light source while the camera runs in the screen-light experiment.
+  var screenLight: Bool { experiment == .screenLight && flow.phase.isCamera }
   /// The five captures (ADR-020): the server's complete count when this screen opened, and how many completed here.
   private let completeBaseline: Int
   @Published private(set) var completedHere = 0
@@ -35,7 +41,8 @@ final class CaptureModel: ObservableObject {
 
   init(app: AppModel) {
     self.app = app
-    app.camera.lightTest = false
+    app.camera.experiment = .none
+    experiments = app.camera.availableExperiments
     completeBaseline = app.state.me?.captures?.complete_count ?? 0
     let now = Self.nowMs()
     flow = CaptureFlowState(nowMs: now)
@@ -202,8 +209,28 @@ final class CaptureModel: ObservableObject {
 
   // MARK: the one live message
 
+  /// The turn-guidance experiment: while the light check is the one failing, say which way to turn. The light
+  /// level first, then the side light: the cheek ratio is the picture's left cheek over its right one, and the
+  /// stored picture is not mirrored, so a ratio above 1 means the person's own right cheek is the brighter one.
+  private var turnHint: String? {
+    guard experiment == .turnGuide, let gate, (view?.message ?? .camera_starting) == .light,
+      !guidance.window.isEmpty
+    else { return nil }
+    let v = Guidance.smooth(guidance.window)
+    if let level = v.ev100 {
+      if level < gate.light.ev100[0] { return s("guide.turn_dim") }
+      if level > gate.light.ev100[1] { return s("guide.turn_bright") }
+    }
+    guard let ratio = v.cheekRatio, ratio > 0 else { return nil }
+    let imbalance = max(ratio, 1 / ratio) - 1
+    if imbalance > gate.light.cheekImbalance[1] { return s(ratio > 1 ? "guide.turn_right" : "guide.turn_left") }
+    if imbalance < gate.light.cheekImbalance[0] { return s("guide.turn_even") }
+    return nil
+  }
+
   var liveMessage: String {
     let current = view?.message ?? .camera_starting
+    if let hint = turnHint { return hint }
     switch flow.phase {
     case .bursting(let accepted, let target, let top):
       if let top, top == "effects_active" || top == "internal",
@@ -279,18 +306,26 @@ final class CaptureModel: ObservableObject {
     let roll = gate.pose.rollMessageDeg
     let level = gate.light.ev100
     var light = row("hud.light", v.ev100, level[0], level[1], 1)
-    if lightTest { light = ReadoutRow(id: light.id, now: light.now, target: "—", matched: true) }
-    return [
+    if levelOpen { light = ReadoutRow(id: light.id, now: light.now, target: "—", matched: true) }
+    // Side light as a whole-number percentage, the way the owner set it (3 … 9).
+    var cheek = row(
+      "hud.cheek", v.cheekRatio.flatMap { $0 > 0 ? (max($0, 1 / $0) - 1) * 100 : nil },
+      gate.light.cheekImbalance[0] * 100, gate.light.cheekImbalance[1] * 100, 0)
+    if experiment == .depth { cheek = ReadoutRow(id: cheek.id, now: cheek.now, target: "—", matched: true) }
+    var rows = [
       row("hud.distance", v.distanceCm, distance[0], distance[1], 0),
       row("hud.yaw", v.yaw, -pose, pose, 0),
       row("hud.pitch", v.pitch, -pose, pose, 0),
       row("hud.roll", v.roll, -roll, roll, 0),
       light,
-      // Side light as a whole-number percentage, the way the owner set it (3 … 9).
-      row(
-        "hud.cheek", v.cheekRatio.flatMap { $0 > 0 ? (max($0, 1 / $0) - 1) * 100 : nil },
-        gate.light.cheekImbalance[0] * 100, gate.light.cheekImbalance[1] * 100, 0),
+      cheek,
     ]
+    if experiment == .depth {
+      // The depth camera's own reading at the middle of its map: «—» means no depth is arriving.
+      let depth = Guidance.median(guidance.window.map(\.depthCm))
+      rows.append(ReadoutRow(id: "hud.depth", now: depth.map { text($0, 0) } ?? "—", target: "—", matched: depth != nil))
+    }
+    return rows
   }
 }
 
@@ -330,7 +365,10 @@ private struct CaptureContent: View {
     }
     .onChange(of: scenePhase) { phase in
       if phase != .active, case .bursting = model.flow.phase { Task { await app.camera.cancelBurst() } }
+      ScreenLight.set(model.screenLight && phase == .active)
     }
+    .onChange(of: model.screenLight) { on in ScreenLight.set(on && scenePhase == .active) }
+    .onDisappear { ScreenLight.set(false) }
     .task { _ = await app.loadCapabilities() }
   }
 
@@ -346,11 +384,22 @@ private struct CaptureContent: View {
           onProgress: { model.onProgress(accepted: $0, topRejectReason: $1) },
           onError: { model.onError($0) })
           .ignoresSafeArea()
+        if model.screenLight {
+          // The screen-light experiment: everything around the oval is white, so the screen lights the face.
+          ScreenLightSurround(
+            oval: CGRect(
+              x: geo.size.width * 0.14, y: geo.size.height * 0.27, width: geo.size.width * 0.72,
+              height: geo.size.width * 0.72 / 0.75)
+          )
+          .fill(Color.white, style: FillStyle(eoFill: true))
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+        }
         // The guidance sits at the top, right under the front camera (owner 2026-12-04): reading it keeps the eyes
         // and the head near the lens instead of looking down. The oval sits below it.
         let width = geo.size.width * 0.72
         Ellipse()
-          .stroke(model.view?.message == .hold_still ? Color.green : Color.white, lineWidth: 4)
+          .stroke(model.view?.message == .hold_still ? Color.green : ink, lineWidth: 4)
           .frame(width: width, height: width / 0.75)
           .padding(.top, geo.size.height * 0.27)
           .accessibilityHidden(true)
@@ -358,10 +407,10 @@ private struct CaptureContent: View {
           VStack(spacing: 6) {
             Text(model.liveMessage)
               .font(.title3.bold())
-              .foregroundStyle(.white)
+              .foregroundStyle(ink)
               .multilineTextAlignment(.center)
             if let sub = model.subMessage {
-              Text(sub).font(.footnote).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+              Text(sub).font(.footnote).foregroundStyle(ink.opacity(0.85)).multilineTextAlignment(.center)
             }
             ProgressView(value: model.progress).tint(.green)
           }
@@ -373,7 +422,7 @@ private struct CaptureContent: View {
           Spacer()
           Button(s("common.cancel")) { Task { await model.cancel() } }
             .buttonStyle(.bordered)
-            .tint(.white)
+            .tint(ink)
             .controlSize(.large)
         }
         .padding(.horizontal, 16)
@@ -382,6 +431,10 @@ private struct CaptureContent: View {
       }
     }
   }
+
+  /// Text and outlines over the camera: white on the picture, dark on the white screen-light surround.
+  private var ink: Color { model.screenLight ? Color.black : Color.white }
+  private var matchedInk: Color { model.screenLight ? Color(red: 0, green: 0.45, blue: 0.1) : Color.green }
 
   /// Each reading beside its fixed number, in one compact row under the message; a cell turns green when it matches.
   private var readoutPanel: some View {
@@ -402,7 +455,7 @@ private struct CaptureContent: View {
           Image(systemName: row.matched ? "checkmark.circle.fill" : "circle").font(.caption)
         }
         .frame(maxWidth: .infinity)
-        .foregroundStyle(row.matched ? Color.green : Color.white)
+        .foregroundStyle(row.matched ? matchedInk : ink)
         .accessibilityElement(children: .combine)
       }
     }
@@ -467,14 +520,18 @@ private struct CaptureContent: View {
         samePlaceNotice
       }
       Text(s("tips.auto")).foregroundStyle(.secondary)
-      if app.isSuperAdmin, app.camera.lightTestAvailable {
-        Toggle(isOn: $model.lightTest) {
-          VStack(alignment: .leading, spacing: 2) {
-            Text(s("tips.light_test"))
-            Text(s("tips.light_test_note")).font(.footnote).foregroundStyle(.secondary)
+      if app.isSuperAdmin, model.experiments.count > 1 {
+        VStack(alignment: .leading, spacing: 6) {
+          Picker(s("exp.title"), selection: $model.experiment) {
+            ForEach(model.experiments) { experiment in
+              Text(s("exp.\(experiment.rawValue)")).tag(experiment)
+            }
           }
+          .pickerStyle(.menu)
+          .accessibilityIdentifier("capture.experiment")
+          Text(s("exp.note.\(model.experiment.rawValue)")).font(.footnote).foregroundStyle(.secondary)
         }
-        .accessibilityIdentifier("capture.light_test")
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
       primary("tips.start") { model.start() }
       secondary("common.cancel") { await model.cancel() }
@@ -575,6 +632,35 @@ private struct CaptureContent: View {
     case .model_unavailable: return "camera.model_unavailable"
     case .effects_active: return "camera.effects_active"
     default: return "camera.internal"
+    }
+  }
+}
+
+/// The whole screen with the capture oval cut out of it (even-odd fill).
+private struct ScreenLightSurround: Shape {
+  let oval: CGRect
+
+  func path(in rect: CGRect) -> Path {
+    var path = Path()
+    path.addRect(rect.insetBy(dx: -400, dy: -400))
+    path.addEllipse(in: oval)
+    return path
+  }
+}
+
+/// The screen-light experiment (ADR-027): full screen brightness while the camera runs, and the brightness the
+/// person had before it, restored as soon as it ends.
+@MainActor
+enum ScreenLight {
+  private static var before: CGFloat?
+
+  static func set(_ on: Bool) {
+    if on {
+      if before == nil { before = UIScreen.main.brightness }
+      UIScreen.main.brightness = 1
+    } else if let previous = before {
+      UIScreen.main.brightness = previous
+      before = nil
     }
   }
 }

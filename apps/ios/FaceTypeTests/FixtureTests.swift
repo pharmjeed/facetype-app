@@ -161,6 +161,37 @@ final class FixtureTests: XCTestCase {
     XCTAssertEqual(test.config.motion.maxBlurFrac, standard.config.motion.maxBlurFrac)
   }
 
+  /// The owner's experiments (ADR-027): each gate carries its own label and hash; only the depth one changes
+  /// limits, and only the light-level window and the side-light band.
+  func testTheExperimentGatesAreLabelledAndOnlyDepthOpensTheLight() throws {
+    let json = try XCTUnwrap(try fixture("gate")["canonical_json"] as? String)
+    guard case .success(let standard) = FaceTypeClientGate.parse(json) else { return XCTFail("gate config refused") }
+    XCTAssertNil(CameraService.variant(of: json, .none))
+    var hashes: Set<String> = [standard.hash]
+    for experiment in [CaptureExperiment.lightTest, .screenLight, .turnGuide, .depth] {
+      let text = try XCTUnwrap(CameraService.variant(of: json, experiment))
+      guard case .success(let gate) = FaceTypeClientGate.parse(text) else { return XCTFail("\(experiment) refused") }
+      XCTAssertTrue(hashes.insert(gate.hash).inserted, "\(experiment) shares a hash")
+      XCTAssertEqual(gate.config.distance.enterCm, standard.config.distance.enterCm)
+      XCTAssertEqual(gate.config.pose.enterDeg, standard.config.pose.enterDeg)
+      XCTAssertEqual(gate.config.light.maxClipFrac, standard.config.light.maxClipFrac)
+      XCTAssertEqual(gate.config.motion.maxBlurFrac, standard.config.motion.maxBlurFrac)
+      XCTAssertEqual(gate.config.burst.targetFrames, standard.config.burst.targetFrames)
+      switch experiment {
+      case .screenLight, .turnGuide:
+        XCTAssertEqual(gate.config.labels["experiment"], experiment.rawValue)
+        XCTAssertEqual(gate.config.light.ev100, standard.config.light.ev100)
+        XCTAssertEqual(gate.config.light.cheekImbalance, standard.config.light.cheekImbalance)
+      case .depth:
+        XCTAssertEqual(gate.config.labels["experiment"], "depth")
+        XCTAssertEqual(gate.config.light.ev100, [-20, 30])
+        XCTAssertEqual(gate.config.light.cheekImbalance, [0, 1000])
+      default:
+        XCTAssertNil(gate.config.labels["experiment"])
+      }
+    }
+  }
+
   // MARK: guidance
 
   func testGuidanceMatchesStepByStep() throws {

@@ -23,6 +23,14 @@
 //  WHAT THIS FILE MUST NEVER DO
 //  Use ARKit, Face ID, LocalAuthentication or the Secure Enclave (FT-00 §3).
 //
+//  THE OWNER'S DEPTH EXPERIMENT (ADR-027). Only when the gate in force is
+//  labelled `experiment = depth` (a switch on the owner's own tips card) the
+//  session opens `.builtInTrueDepthCamera` with a format that carries depth,
+//  adds the public `AVCaptureDepthDataOutput`, and receives each video frame
+//  together with its depth map through a data-output synchroniser. The depth
+//  map of every stored frame is recorded in that frame's metadata. Nobody
+//  else's capture takes this path, and none of it is Face ID.
+//
 //  THREADS. Session lifecycle runs on `sessionQueue`; every frame, the
 //  analyser, the gate and the burst live on `videoQueue`; UI and RN events on
 //  main. `lock` guards only `generation`, `sink`, the observed-capability
@@ -96,7 +104,14 @@ final class FaceTypeClientCameraController: NSObject {
     let device: AVCaptureDevice
     let output: AVCaptureVideoDataOutput
     let camera: FaceTypeClientCameraSnapshot
+    /// The depth experiment only (ADR-027); nil for every ordinary capture.
+    var depthOutput: AVCaptureDepthDataOutput?
+    var synchronizer: AVCaptureDataOutputSynchronizer?
   }
+
+  /// The label a gate carries for the owner's experiments (ADR-027).
+  static let experimentLabel = "experiment"
+  static let depthExperiment = "depth"
 
   private var running: Running?
   private var analyzer: FaceTypeClientFrameAnalyzer?
@@ -202,11 +217,12 @@ final class FaceTypeClientCameraController: NSObject {
       emitError(.internalError, "No gate config is set.")
       return
     }
-    guard let device = Self.frontCamera() else {
-      emitError(.cameraUnavailable, "This device has no front camera.")
+    let wantsDepth = gate.config.labels[Self.experimentLabel] == Self.depthExperiment
+    guard let device = wantsDepth ? Self.depthCamera() : Self.frontCamera() else {
+      emitError(.cameraUnavailable, wantsDepth ? "This device has no front depth camera." : "This device has no front camera.")
       return
     }
-    guard let format = Self.selectFormat(device, gate.config) else {
+    guard let format = Self.selectFormat(device, gate.config, requireDepth: wantsDepth) else {
       emitError(.cameraUnavailable, "The front camera offers no format at or above the configured floor.")
       return
     }
@@ -253,6 +269,29 @@ final class FaceTypeClientCameraController: NSObject {
       return
     }
     let (rotation, defaultRotation) = Self.configure(connection)
+    var depthOutput: AVCaptureDepthDataOutput?
+    var synchronizer: AVCaptureDataOutputSynchronizer?
+    if wantsDepth {
+      let depth = AVCaptureDepthDataOutput()
+      // As measured: no temporal smoothing and no hole filling.
+      depth.isFilteringEnabled = false
+      depth.alwaysDiscardsLateDepthData = true
+      guard captureSession.canAddOutput(depth) else {
+        captureSession.commitConfiguration()
+        emitError(.cameraUnavailable, "The depth output cannot be added to the capture session.")
+        return
+      }
+      captureSession.addOutput(depth)
+      guard let depthConnection = depth.connection(with: .depthData), Self.selectDepthFormat(device, format: format) else {
+        captureSession.commitConfiguration()
+        emitError(.cameraUnavailable, "The front camera delivers no depth with this format.")
+        return
+      }
+      depthConnection.isEnabled = true
+      Self.align(depthConnection, toDeg: rotation)
+      depthOutput = depth
+      synchronizer = AVCaptureDataOutputSynchronizer(dataOutputs: [output, depth])
+    }
     captureSession.commitConfiguration()
     lock.lock()
     outputDefaultRotationDeg = defaultRotation
@@ -280,10 +319,16 @@ final class FaceTypeClientCameraController: NSObject {
       nominalFocalPx: Self.nominalFocalPx(device, format: format)
     )
 
-    output.setSampleBufferDelegate(self, queue: videoQueue)
+    if let synchronizer {
+      synchronizer.setDelegate(self, queue: videoQueue)
+    } else {
+      output.setSampleBufferDelegate(self, queue: videoQueue)
+    }
     videoQueue.sync {
       self.analyzer = analyzer
-      self.running = Running(session: captureSession, device: device, output: output, camera: camera)
+      self.running = Running(
+        session: captureSession, device: device, output: output, camera: camera,
+        depthOutput: depthOutput, synchronizer: synchronizer)
       self.lastPtsNs = nil
       self.fps = nil
       self.effectsBlocking = false
@@ -316,6 +361,7 @@ final class FaceTypeClientCameraController: NSObject {
     }
     // Drains any frame still in flight and settles a burst that was running.
     videoQueue.sync {
+      self.running?.synchronizer?.setDelegate(nil, queue: nil)
       self.running = nil
       self.finishBurstOnVideoQueue(burstStatus)
     }
@@ -387,6 +433,55 @@ final class FaceTypeClientCameraController: NSObject {
     return discovery.devices.first { $0.deviceType == .builtInWideAngleCamera } ?? discovery.devices.first
   }
 
+  /// The front TrueDepth camera, for the owner's depth experiment only (ADR-027).
+  static func depthCamera() -> AVCaptureDevice? {
+    AVCaptureDevice.default(.builtInTrueDepthCamera, for: .video, position: .front)
+  }
+
+  /// Sets the largest depth format this video format carries (32-bit float depth first). False if it carries none.
+  private static func selectDepthFormat(_ device: AVCaptureDevice, format: AVCaptureDevice.Format) -> Bool {
+    let all = format.supportedDepthDataFormats
+    let float32 = all.filter {
+      CMFormatDescriptionGetMediaSubType($0.formatDescription) == kCVPixelFormatType_DepthFloat32
+    }
+    guard let best = (float32.isEmpty ? all : float32).max(by: { dimensions($0).0 < dimensions($1).0 }) else {
+      return false
+    }
+    do {
+      try device.lockForConfiguration()
+      device.activeDepthDataFormat = best
+      device.unlockForConfiguration()
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /// Turns the depth maps the way the stored frames are turned, where the connection allows it; what was
+  /// actually applied is read back and recorded with every depth map.
+  private static func align(_ connection: AVCaptureConnection, toDeg angle: Double) {
+    if connection.isVideoMirroringSupported {
+      connection.automaticallyAdjustsVideoMirroring = false
+      connection.isVideoMirrored = false
+    }
+    if #available(iOS 17.0, *) {
+      if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+    } else if connection.isVideoOrientationSupported {
+      connection.videoOrientation = .portrait
+    }
+  }
+
+  private static func depthOrientation(_ connection: AVCaptureConnection?) -> (rotationDeg: Double?, mirrored: Bool?) {
+    guard let connection else { return (nil, nil) }
+    var rotation: Double?
+    if #available(iOS 17.0, *) {
+      rotation = Double(connection.videoRotationAngle)
+    } else if connection.isVideoOrientationSupported {
+      rotation = connection.videoOrientation == .portrait ? legacyPortraitRotationDeg : nil
+    }
+    return (rotation, connection.isVideoMirroringSupported ? connection.isVideoMirrored : nil)
+  }
+
   static func dimensions(_ format: AVCaptureDevice.Format) -> (Int, Int) {
     let d = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
     return (Int(d.width), Int(d.height))
@@ -397,9 +492,12 @@ final class FaceTypeClientCameraController: NSObject {
   /// `stream.minSize`; otherwise none. Among formats of one size: reaching
   /// `preferredMinFps`, then not supporting Portrait/Studio Light/reactions,
   /// then full-range 4:2:0, then the higher frame rate (up to 30).
-  static func selectFormat(_ device: AVCaptureDevice, _ config: FaceTypeClientGateConfig) -> AVCaptureDevice.Format? {
+  static func selectFormat(
+    _ device: AVCaptureDevice, _ config: FaceTypeClientGateConfig, requireDepth: Bool = false
+  ) -> AVCaptureDevice.Format? {
     let video = device.formats.filter {
       CMFormatDescriptionGetMediaType($0.formatDescription) == kCMMediaType_Video
+        && (!requireDepth || !$0.supportedDepthDataFormats.isEmpty)
     }
     func maxFps(_ f: AVCaptureDevice.Format) -> Double {
       f.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 0
@@ -553,11 +651,16 @@ final class FaceTypeClientCameraController: NSObject {
       guard #available(iOS 17.0, *), connection.isVideoRotationAngleSupported(target) else { return }
       connection.videoRotationAngle = target
       let applied = Double(connection.videoRotationAngle)
+      if let depthConnection = run.depthOutput?.connection(with: .depthData) {
+        Self.align(depthConnection, toDeg: applied)
+      }
       self.running = Running(
         session: run.session,
         device: run.device,
         output: run.output,
-        camera: run.camera.with(rotationAppliedDeg: applied)
+        camera: run.camera.with(rotationAppliedDeg: applied),
+        depthOutput: run.depthOutput,
+        synchronizer: run.synchronizer
       )
       self.lock.lock()
       self.outputPortraitRotationDeg = applied
@@ -728,7 +831,7 @@ final class FaceTypeClientCameraController: NSObject {
 
   // MARK: - per frame (videoQueue)
 
-  private func process(_ sampleBuffer: CMSampleBuffer, run: Running) {
+  private func process(_ sampleBuffer: CMSampleBuffer, run: Running, depth: AVDepthData? = nil) {
     guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer),
       let analyzer, let gate
     else { return }
@@ -792,6 +895,8 @@ final class FaceTypeClientCameraController: NSObject {
           burst.countReject("effects_active")
         } else if let failure = measurement.checks.firstFailure {
           burst.countReject(failure)
+        } else if run.depthOutput != nil, depth == nil {
+          // The depth experiment stores a frame only together with its own depth map.
         } else if burst.isSpaced(ptsMs) {
           let context = frameContext(
             sampleBuffer: sampleBuffer, device: run.device, exif: exif,
@@ -799,8 +904,12 @@ final class FaceTypeClientCameraController: NSObject {
             frameDurationNs: frameDurationNs, intrinsics: intrinsics, focalLengthMm: focalLengthMm,
             exposureNs: exposureNs, effects: effects, gyro: gyro
           )
+          let orientation = Self.depthOrientation(run.depthOutput?.connection(with: .depthData))
+          let depthMeta = depth.map {
+            FaceTypeClientDepth.payload($0, rotationDeg: orientation.rotationDeg, mirrored: orientation.mirrored)
+          }
           if storeCandidate(pixelBuffer, burst: burst, context: context, camera: run.camera,
-                            gate: gate, analyzer: analyzer, measurement: measurement)
+                            gate: gate, analyzer: analyzer, measurement: measurement, depthMeta: depthMeta)
           {
             if burst.isComplete {
               finishBurstOnVideoQueue(.complete)
@@ -815,9 +924,13 @@ final class FaceTypeClientCameraController: NSObject {
 
     if receivedNs &- lastMeasureNs >= Self.eventIntervalNs {
       lastMeasureNs = receivedNs
-      let payload = Self.measurePayload(
+      var payload = Self.measurePayload(
         measurement, frameId: String(frameSequence), tsMs: ptsMs, gyro: gyro, exposureNs: exposureNs
       )
+      if run.depthOutput != nil {
+        // The depth experiment's live reading: the depth at the middle of the map, or none.
+        payload["depthCm"] = depth.flatMap { FaceTypeClientDepth.centreCm($0) }.map { $0 as Any } ?? NSNull()
+      }
       emitSink { $0.clientCameraMeasured(payload) }
     }
   }
@@ -831,7 +944,8 @@ final class FaceTypeClientCameraController: NSObject {
     camera: FaceTypeClientCameraSnapshot,
     gate: FaceTypeClientGate,
     analyzer: FaceTypeClientFrameAnalyzer,
-    measurement: FaceTypeClientMeasurement
+    measurement: FaceTypeClientMeasurement,
+    depthMeta: [String: Any]? = nil
   ) -> Bool {
     guard let sharpness = measurement.sharpness,
       let openingL = measurement.openingL,
@@ -850,10 +964,13 @@ final class FaceTypeClientCameraController: NSObject {
       return false
     }
     let sha256 = SHA256.hash(data: jpeg).map { String(format: "%02x", $0) }.joined()
-    let meta = FaceTypeClientFrameMeta.build(
+    var meta = FaceTypeClientFrameMeta.build(
       frameId: id, context: context, camera: camera, gate: gate,
       analyzer: analyzer, measurement: measurement
     )
+    // The owner's experiments (ADR-027): which one this frame was taken under, and its depth map if any.
+    if let experiment = gate.config.labels[Self.experimentLabel] { meta["experiment"] = experiment }
+    if let depthMeta { meta["depth"] = depthMeta }
     burst.add(
       FaceTypeClientBurstCandidate(
         id: id,
@@ -1050,5 +1167,25 @@ extension FaceTypeClientCameraController: AVCaptureVideoDataOutputSampleBufferDe
     // Only frames of the session this controller is currently running.
     guard let run = running, output === run.output else { return }
     process(sampleBuffer, run: run)
+  }
+}
+
+/// The depth experiment only (ADR-027): each video frame arrives with the depth map taken at the same instant.
+extension FaceTypeClientCameraController: AVCaptureDataOutputSynchronizerDelegate {
+  func dataOutputSynchronizer(
+    _ synchronizer: AVCaptureDataOutputSynchronizer,
+    didOutput collection: AVCaptureSynchronizedDataCollection
+  ) {
+    guard let run = running, let depthOutput = run.depthOutput, synchronizer === run.synchronizer,
+      let video = collection.synchronizedData(for: run.output) as? AVCaptureSynchronizedSampleBufferData,
+      !video.sampleBufferWasDropped
+    else { return }
+    var depth: AVDepthData?
+    if let synced = collection.synchronizedData(for: depthOutput) as? AVCaptureSynchronizedDepthData,
+      !synced.depthDataWasDropped
+    {
+      depth = synced.depthData
+    }
+    process(video.sampleBuffer, run: run, depth: depth)
   }
 }

@@ -25,6 +25,8 @@ struct FrameMeasure: Decodable, Equatable {
   var exposureTimeNs: Double?
   /// The metered light level (exposure value at ISO 100); nil when the camera cannot compute it.
   var ev100: Double?
+  /// The depth experiment only (ADR-027): depth at the middle of the depth map, in cm; nil otherwise.
+  var depthCm: Double?
 
   init(
     tsMs: Double? = nil, faces: Double? = nil, yaw: Double? = nil, pitch: Double? = nil, roll: Double? = nil,
@@ -67,6 +69,7 @@ struct FrameMeasure: Decodable, Equatable {
     cheekRatio = number("cheekRatio")
     exposureTimeNs = number("exposureTimeNs")
     ev100 = number("ev100")
+    depthCm = number("depthCm")
   }
 }
 
