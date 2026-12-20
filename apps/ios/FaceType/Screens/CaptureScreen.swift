@@ -198,6 +198,18 @@ final class CaptureModel: ObservableObject {
     guidance = GuidanceState(nowMs: Self.nowMs())
   }
 
+  /// The server has every frame and is still checking: leave that capture with it and take the next one now
+  /// (owner 2026-12-20). If its verdict arrived meanwhile the screen shows it instead.
+  var canCaptureWithoutWaiting: Bool { app?.spool.manifest?.stage == .checking }
+
+  func captureWithoutWaiting() async {
+    guard let app, await app.park() else { return }
+    enqueued = false
+    enqueueFailed = false
+    flow = CaptureFlowState(nowMs: Self.nowMs())
+    start()
+  }
+
   /// The next of the five captures: a fresh capture, straight to the camera (the tips were read once).
   func nextCapture() async {
     await app?.acknowledge()
@@ -570,6 +582,10 @@ private struct CaptureContent: View {
       ProgressView()
       if measuring { Text(s("check.measuring")) }
       if slow { Text(s("check.slow")).foregroundStyle(.secondary) }
+      if model.canCaptureWithoutWaiting {
+        Text(s("check.next_note")).foregroundStyle(.secondary)
+        primary("check.next_now") { await model.captureWithoutWaiting() }
+      }
       secondary("capture.back_profile") { app.closeCapture() }
     case .received:
       Text(s("received.body")).font(.title3)

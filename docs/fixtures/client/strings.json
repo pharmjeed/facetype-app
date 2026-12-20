@@ -480,7 +480,9 @@
   "guide.turn_even",
   "hud.depth",
   "exp.screen_turn",
-  "exp.note.screen_turn"
+  "exp.note.screen_turn",
+  "check.next_now",
+  "check.next_note"
  ],
  "ar": {
   "boot.loading": "جارٍ التحميل…",
@@ -954,7 +956,9 @@
   "guide.turn_even": "الضوء متساوٍ على الجهتين أكثر من المطلوب: استدر قليلًا",
   "hud.depth": "العمق سم",
   "exp.screen_turn": "ضوء الشاشة + توجيه الدوران",
-  "exp.note.screen_turn": "الاثنان معًا: الشاشة بيضاء بأقصى سطوع، ورسالة الضوء تقول إلى أي جهة تستدير؛ كل الشروط كما هي."
+  "exp.note.screen_turn": "الاثنان معًا: الشاشة بيضاء بأقصى سطوع، ورسالة الضوء تقول إلى أي جهة تستدير؛ كل الشروط كما هي.",
+  "check.next_now": "صوّر التصويرة التالية الآن",
+  "check.next_note": "لا حاجة للانتظار: صورك وصلت، والتحقق يكتمل على الخادم."
  },
  "en": {
   "boot.loading": "Loading…",
@@ -1428,6 +1432,8 @@
   "guide.turn_even": "The light is more even on both sides than required: turn a little",
   "hud.depth": "Depth cm",
   "exp.screen_turn": "Screen light + turn guidance",
-  "exp.note.screen_turn": "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays."
+  "exp.note.screen_turn": "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays.",
+  "check.next_now": "Take the next capture now",
+  "check.next_note": "No need to wait: your photos have arrived and the check finishes on the server."
  }
 }

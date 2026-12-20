@@ -74,6 +74,7 @@ final class AppModel: ObservableObject {
     superAdmin = SuperAdminModel(api: api)
     runner = SpoolRunner(
       api: api, camera: camera, manifestFile: ProtectedFile(name: "spool-manifest.json"),
+      parkedFile: ProtectedFile(name: "spool-parked.json"),
       queue: AttemptQueue(file: ProtectedFile(name: "attempt-queue.json")), gateHash: camera.gateHash,
       protocolVersion: "capture-spec-v2")
     watchProtectedData()
@@ -412,6 +413,8 @@ final class AppModel: ObservableObject {
     if outcome.kind == .terminal, let m = outcome.manifest, lastTerminal != "\(m.clientCaptureId):\(m.stage)" {
       lastTerminal = "\(m.clientCaptureId):\(m.stage)"
       await refreshMe()
+    } else if outcome.parkedSettled {
+      await refreshMe()
     }
     if let delay = outcome.nextRunInMs {
       try? await Task.sleep(nanoseconds: UInt64(max(delay, 250) * 1_000_000))
@@ -500,6 +503,14 @@ final class AppModel: ObservableObject {
     await runner.acknowledge()
     spool = .idle
     pump()
+  }
+
+  /// Leave the capture being checked with the server so the next one can start now (owner 2026-12-20).
+  func park() async -> Bool {
+    guard await runner.park() else { return false }
+    spool = .idle
+    pump()
+    return true
   }
 
   func recordAttempt(_ telemetry: AttemptTelemetry) async {

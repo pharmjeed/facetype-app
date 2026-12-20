@@ -471,3 +471,5 @@
 "hud.depth" = "Depth cm";
 "exp.screen_turn" = "Screen light + turn guidance";
 "exp.note.screen_turn" = "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays.";
+"check.next_now" = "Take the next capture now";
+"check.next_note" = "No need to wait: your photos have arrived and the check finishes on the server.";

@@ -26,11 +26,11 @@ enum ProfileStatus {
     return CaptureStatus(rawValue: latest).map { "status.\($0.rawValue)" } ?? "status.unknown"
   }
 
-  /// The camera is offered unless a burst is still on its way (uploading, waiting offline, or with the server).
-  /// Build 11 also withheld it after complete photos; build 12 offers it again for testing (owner 2026-11-26).
+  /// The camera is offered unless a burst is still leaving the phone (uploading or waiting offline). Once the
+  /// server has every frame the person may take the next capture without waiting for the verdict (owner
+  /// 2026-12-20 «يصور كل تصويراته بدل الانتظار»).
   static func offersCamera(_ statusKey: String) -> Bool {
-    !["status.received", "status.uploading", "status.checking", "status.measuring",
-      "status.queued_offline"].contains(statusKey)
+    !["status.uploading", "status.queued_offline"].contains(statusKey)
   }
 
   /// The photos are done: the camera button then reads «تصوير جديد».

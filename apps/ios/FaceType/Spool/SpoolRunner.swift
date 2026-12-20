@@ -88,6 +88,10 @@ struct SpoolOutcome: Equatable {
   var retryInMs: Double?
   var reason: Reason?
   var telemetryRetryInMs: Double?
+  /// Captures the person left with the server to take the next one (owner 2026-12-20): when to ask about them
+  /// again, and whether one of them got its verdict in this run.
+  var parkedRetryInMs: Double?
+  var parkedSettled = false
 
   static let idle = SpoolOutcome(kind: .idle)
   static func terminal(_ m: SpoolManifest) -> SpoolOutcome { SpoolOutcome(kind: .terminal, manifest: m) }
@@ -100,7 +104,7 @@ struct SpoolOutcome: Equatable {
   /// something changes.
   var nextRunInMs: Double? {
     if kind == .blocked { return nil }
-    let delays = [kind == .waiting ? retryInMs : nil, telemetryRetryInMs].compactMap { $0 }
+    let delays = [kind == .waiting ? retryInMs : nil, telemetryRetryInMs, parkedRetryInMs].compactMap { $0 }
     return delays.isEmpty ? nil : max(0, delays.min()!)
   }
 }
@@ -115,6 +119,16 @@ struct BurstFrameRecord: Equatable {
 }
 
 struct SpoolNativeError: Error { let code: String }
+
+/// A capture whose frames are all with the server and whose verdict is still awaited, set aside so the person can
+/// take the next capture without waiting (owner 2026-12-20). Only what the verdict and the attempt telemetry need.
+struct ParkedCapture: Codable, Equatable {
+  let accountId: String
+  let clientCaptureId: String
+  let captureId: String
+  let parkedAtMs: Double
+  let attemptTelemetry: PendingAttempt?
+}
 
 /// What the spool needs from the camera's native spool.
 protocol SpoolCamera: Sendable {
@@ -166,6 +180,7 @@ actor SpoolRunner {
   private let api: SpoolAPI
   private let camera: SpoolCamera
   private let manifestFile: ProtectedFile
+  private let parkedFile: ProtectedFile?
   private let queue: AttemptQueue
   private let now: () -> Double
   private let gateHash: String
@@ -181,13 +196,15 @@ actor SpoolRunner {
   private var telemetryFailures = 0
   private var telemetryNextAtMs: Double = 0
 
-  init(api: SpoolAPI, camera: SpoolCamera, manifestFile: ProtectedFile, queue: AttemptQueue, gateHash: String,
+  init(api: SpoolAPI, camera: SpoolCamera, manifestFile: ProtectedFile, parkedFile: ProtectedFile? = nil,
+       queue: AttemptQueue, gateHash: String,
        protocolVersion: String, now: @escaping () -> Double = { Date().timeIntervalSince1970 * 1000 },
        protectedData: @escaping @Sendable () -> Bool = { ProtectedData.shared.available }) {
     self.api = api
     self.protectedData = protectedData
     self.camera = camera
     self.manifestFile = manifestFile
+    self.parkedFile = parkedFile
     self.queue = queue
     self.gateHash = gateHash
     self.protocolVersion = protocolVersion
@@ -243,6 +260,7 @@ actor SpoolRunner {
       manifestFile.remove()
       camera.deleteFrames(m.frames.map(\.nativeId))
     }
+    parkedFile?.remove()
     if !keepTelemetry { queue.clear() }
   }
 
@@ -301,6 +319,79 @@ actor SpoolRunner {
     if loadManifest()?.clientCaptureId == m.clientCaptureId { manifestFile.remove() }
   }
 
+  /// Set the current capture aside once the server has every frame and only its verdict is awaited, so the next
+  /// capture can start now. False when there is nothing to set aside (still sending, or the verdict has arrived).
+  static let maxParked = 20
+
+  func park() async -> Bool {
+    guard let parkedFile else { return false }
+    if let running { _ = await running.task.value }
+    guard let m = loadOwn(), m.stage == .checking, let captureId = m.captureId else { return false }
+    var list = loadParked().filter { $0.clientCaptureId != m.clientCaptureId }
+    list.append(ParkedCapture(accountId: m.accountId, clientCaptureId: m.clientCaptureId, captureId: captureId,
+                              parkedAtMs: now(), attemptTelemetry: m.attemptTelemetry))
+    if list.count > Self.maxParked { list.removeFirst(list.count - Self.maxParked) }
+    guard let data = try? JSONEncoder().encode(list), (try? parkedFile.write(data)) != nil else { return false }
+    if loadManifest()?.clientCaptureId == m.clientCaptureId { manifestFile.remove() }
+    targets.removeAll()
+    return true
+  }
+
+  /// How many captures are set aside for the bound account.
+  func parkedCount() -> Int { loadParked().count }
+
+  private func loadParked() -> [ParkedCapture] {
+    guard let parkedFile, let account = accountId, let data = parkedFile.read(),
+      let list = try? JSONDecoder().decode([ParkedCapture].self, from: data)
+    else { return [] }
+    return list.filter { $0.accountId == account }
+  }
+
+  /// Ask the server about every capture set aside; one with a verdict owes its attempt telemetry and is forgotten.
+  private func pollParked(_ g: Int) async throws -> (retryInMs: Double?, settled: Bool) {
+    guard let parkedFile else { return (nil, false) }
+    let list = loadParked()
+    guard !list.isEmpty else { return (nil, false) }
+    var left: [ParkedCapture] = []
+    var settled = false
+    for (position, p) in list.enumerated() {
+      try live(g)
+      if now() - p.parkedAtMs > SpoolTiming.maxAgeMs { continue }
+      do {
+        let view = try await api.getCapture(captureId: p.captureId)
+        try live(g)
+        guard let stage = SpoolStage(rawValue: view.status),
+          [.received, .stored, .needs_retake, .needs_more, .complete].contains(stage)
+        else {
+          left.append(p)
+          continue
+        }
+        if let pending = p.attemptTelemetry, let outcome = Telemetry.outcome(for: stage) {
+          try queue.queue(accountId: p.accountId, QueuedAttempt(
+            key: p.clientCaptureId, telemetry: AttemptTelemetry(outcome: outcome, pending: pending),
+            queuedAtMs: now(), aggregate: nil))
+        }
+        settled = true
+      } catch is Superseded {
+        throw Superseded()
+      } catch let error as ClientAPIError where error.kind == .not_found {
+        try live(g)  // deleted on the server: nothing more to learn
+        settled = true
+      } catch {
+        try live(g)
+        left.append(contentsOf: list[position...])  // offline or refused for now: ask again later
+        break
+      }
+    }
+    try live(g)
+    if left.isEmpty {
+      parkedFile.remove()
+    } else if left != list {
+      try parkedFile.write(JSONEncoder().encode(left))
+    }
+    return (left.isEmpty ? nil : SpoolTiming.pollFastMs, settled)
+  }
+
   /// Owe the telemetry of an attempt that ended before reaching the spool.
   func recordAttempt(_ telemetry: AttemptTelemetry) -> Bool {
     guard let account = accountId else { return false }
@@ -346,6 +437,9 @@ actor SpoolRunner {
   private func cycle(_ g: Int) async throws -> SpoolOutcome {
     var outcome = try await advance(g)
     if outcome.kind == .blocked { return outcome }
+    let parked = try await pollParked(g)
+    outcome.parkedRetryInMs = parked.retryInMs
+    outcome.parkedSettled = parked.settled
     if let retry = try await sendOwedAttempts(g) { outcome.telemetryRetryInMs = retry }
     return outcome
   }
