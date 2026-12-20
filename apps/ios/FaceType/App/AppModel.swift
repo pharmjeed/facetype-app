@@ -463,6 +463,7 @@ final class AppModel: ObservableObject {
         "sensor_size_mm": JSONValue(any: front["sensorSizeMm"]),
         "has_intrinsic_calibration": JSONValue(any: front["hasIntrinsicCalibration"]),
         "distortion_correction": JSONValue(any: front["distortionCorrection"]),
+        "depth_formats": JSONValue(any: front["depthFormats"]),
         "mediapipe_model_sha256": JSONValue(any: c["mediapipeModelSha256"]),
         // ADR-026: where the gate of this capture came from (its hash is the capture's gate_config_hash).
         "gate_source": .string(camera.gateSource),

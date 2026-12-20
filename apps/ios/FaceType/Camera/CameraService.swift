@@ -76,17 +76,21 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     return variants[experiment]?.gate ?? standardGate
   }
 
-  /// The experiments this phone and this gate can run: a variant that decodes, and for depth a front depth camera.
+  /// ADR-028 (owner 2026-12-20): the depth capture is the capture wherever the phone has a front depth camera and
+  /// the gate's depth variant decodes; the plain photo capture everywhere else. The other experiments of ADR-027
+  /// are no longer offered.
   var availableExperiments: [CaptureExperiment] {
     CaptureExperiment.allCases.filter { experiment in
       switch experiment {
       case .none: return true
-      case .lightTest: return lightTestGate != nil
       case .depth: return variants[.depth] != nil && FaceTypeClientCameraController.depthCamera() != nil
-      default: return variants[experiment] != nil
+      default: return false
       }
     }
   }
+
+  /// What a capture starts in: depth where this phone can, else the plain capture.
+  var defaultExperiment: CaptureExperiment { availableExperiments.contains(.depth) ? .depth : .none }
 
   private func rebuildVariants(from json: String) {
     variants = [:]

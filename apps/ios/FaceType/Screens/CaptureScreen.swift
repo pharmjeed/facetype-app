@@ -41,7 +41,10 @@ final class CaptureModel: ObservableObject {
 
   init(app: AppModel) {
     self.app = app
-    app.camera.experiment = .none
+    // ADR-028: depth is the capture on a phone with a front depth camera; nothing to choose.
+    let chosen = app.camera.defaultExperiment
+    app.camera.experiment = chosen
+    experiment = chosen
     experiments = app.camera.availableExperiments
     completeBaseline = app.state.me?.captures?.complete_count ?? 0
     let now = Self.nowMs()
@@ -99,7 +102,29 @@ final class CaptureModel: ObservableObject {
     }
   }
 
+  /// ADR-028: when the depth camera cannot run on this phone (no usable format, or no depth arriving), this
+  /// capture goes on as a plain photo capture: the error card's «إعادة المحاولة» restarts the camera without depth.
+  private var depthWaitStartedMs: Double?
+  /// How long frames may arrive without any depth reading before the plain capture takes over (my choice of 8 s:
+  /// a safeguard so nobody is left unable to capture, not a measured value).
+  static let depthPatienceMs: Double = 8_000
+
+  private func leaveDepth(_ code: CameraErrorCode) {
+    experiment = .none
+    depthWaitStartedMs = nil
+    send(.cameraError(code))
+  }
+
   func onMeasure(_ m: FrameMeasure) {
+    if experiment == .depth, flow.phase.isCamera {
+      if m.depthCm != nil {
+        depthWaitStartedMs = nil
+      } else if let since = depthWaitStartedMs {
+        if Self.nowMs() - since >= Self.depthPatienceMs { return leaveDepth(.camera_unavailable) }
+      } else {
+        depthWaitStartedMs = Self.nowMs()
+      }
+    }
     guard let gate, flow.phase.isCamera else { return }
     guidance = Guidance.step(guidance, m, gate)
     if case .guiding = flow.phase, burstTask == nil, Guidance.view(guidance, gate).ready { beginBurst() }
@@ -110,7 +135,9 @@ final class CaptureModel: ObservableObject {
   }
 
   func onError(_ code: String) {
-    send(.cameraError(CameraErrorCode(rawValue: code) ?? .internal))
+    let parsed = CameraErrorCode(rawValue: code) ?? .internal
+    if experiment == .depth, parsed == .camera_unavailable || parsed == .internal { return leaveDepth(parsed) }
+    send(.cameraError(parsed))
   }
 
   private func beginBurst() {
@@ -532,19 +559,6 @@ private struct CaptureContent: View {
         samePlaceNotice
       }
       Text(s("tips.auto")).foregroundStyle(.secondary)
-      if app.isSuperAdmin, model.experiments.count > 1 {
-        VStack(alignment: .leading, spacing: 6) {
-          Picker(s("exp.title"), selection: $model.experiment) {
-            ForEach(model.experiments) { experiment in
-              Text(s("exp.\(experiment.rawValue)")).tag(experiment)
-            }
-          }
-          .pickerStyle(.menu)
-          .accessibilityIdentifier("capture.experiment")
-          Text(s("exp.note.\(model.experiment.rawValue)")).font(.footnote).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
       primary("tips.start") { model.start() }
       secondary("common.cancel") { await model.cancel() }
     case .help:

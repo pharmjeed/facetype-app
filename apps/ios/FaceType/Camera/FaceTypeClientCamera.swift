@@ -59,6 +59,22 @@ final class FaceTypeClientCamera: NSObject, RCTInvalidating {
     let distortion: String = device.isGeometricDistortionCorrectionSupported
       ? (device.isGeometricDistortionCorrectionEnabled ? "on" : "off")
       : "unsupported"
+    // ADR-028: which depth maps the front depth camera can deliver beside which picture size, as this phone
+    // reports it: [picture width, picture height, depth width, depth height]. Recorded, not acted on.
+    var depthFormats: [[Int]] = []
+    if let depthDevice = FaceTypeClientCameraController.depthCamera() {
+      var seenDepth = Set<String>()
+      for format in depthDevice.formats {
+        let v = FaceTypeClientCameraController.dimensions(format)
+        for depth in format.supportedDepthDataFormats {
+          let d = CMVideoFormatDescriptionGetDimensions(depth.formatDescription)
+          let entry = [v.0, v.1, Int(d.width), Int(d.height)]
+          if seenDepth.insert(entry.map(String.init).joined(separator: "x")).inserted, depthFormats.count < 60 {
+            depthFormats.append(entry)
+          }
+        }
+      }
+    }
     resolve([
       "platform": "ios",
       "deviceModel": FaceTypeClientDeviceInfo.model,
@@ -76,6 +92,7 @@ final class FaceTypeClientCamera: NSObject, RCTInvalidating {
         // actually carried AVFoundation's per-frame intrinsic matrix.
         "hasIntrinsicCalibration": observed.intrinsicMatrix,
         "distortionCorrection": distortion,
+        "depthFormats": depthFormats,
       ] as [String: Any],
       // Hash of the model file actually bundled; empty when none is.
       "mediapipeModelSha256": FaceTypeClientFrameAnalyzer.bundledModelSha256() ?? "",
