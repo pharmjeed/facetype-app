@@ -478,7 +478,9 @@
   "guide.turn_dim",
   "guide.turn_bright",
   "guide.turn_even",
-  "hud.depth"
+  "hud.depth",
+  "exp.screen_turn",
+  "exp.note.screen_turn"
  ],
  "ar": {
   "boot.loading": "جارٍ التحميل…",
@@ -950,7 +952,9 @@
   "guide.turn_dim": "الضوء ضعيف: استدر ببطء في مكانك حتى يقوى",
   "guide.turn_bright": "الضوء قوي: استدر ببطء مبتعدًا عن مصدره",
   "guide.turn_even": "الضوء متساوٍ على الجهتين أكثر من المطلوب: استدر قليلًا",
-  "hud.depth": "العمق سم"
+  "hud.depth": "العمق سم",
+  "exp.screen_turn": "ضوء الشاشة + توجيه الدوران",
+  "exp.note.screen_turn": "الاثنان معًا: الشاشة بيضاء بأقصى سطوع، ورسالة الضوء تقول إلى أي جهة تستدير؛ كل الشروط كما هي."
  },
  "en": {
   "boot.loading": "Loading…",
@@ -1422,6 +1426,8 @@
   "guide.turn_dim": "The light is weak: turn slowly on the spot until it gets stronger",
   "guide.turn_bright": "The light is strong: turn slowly away from its source",
   "guide.turn_even": "The light is more even on both sides than required: turn a little",
-  "hud.depth": "Depth cm"
+  "hud.depth": "Depth cm",
+  "exp.screen_turn": "Screen light + turn guidance",
+  "exp.note.screen_turn": "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays."
  }
 }

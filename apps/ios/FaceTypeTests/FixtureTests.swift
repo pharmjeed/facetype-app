@@ -168,7 +168,7 @@ final class FixtureTests: XCTestCase {
     guard case .success(let standard) = FaceTypeClientGate.parse(json) else { return XCTFail("gate config refused") }
     XCTAssertNil(CameraService.variant(of: json, .none))
     var hashes: Set<String> = [standard.hash]
-    for experiment in [CaptureExperiment.lightTest, .screenLight, .turnGuide, .depth] {
+    for experiment in [CaptureExperiment.lightTest, .screenLight, .turnGuide, .screenTurn, .depth] {
       let text = try XCTUnwrap(CameraService.variant(of: json, experiment))
       guard case .success(let gate) = FaceTypeClientGate.parse(text) else { return XCTFail("\(experiment) refused") }
       XCTAssertTrue(hashes.insert(gate.hash).inserted, "\(experiment) shares a hash")
@@ -178,7 +178,7 @@ final class FixtureTests: XCTestCase {
       XCTAssertEqual(gate.config.motion.maxBlurFrac, standard.config.motion.maxBlurFrac)
       XCTAssertEqual(gate.config.burst.targetFrames, standard.config.burst.targetFrames)
       switch experiment {
-      case .screenLight, .turnGuide:
+      case .screenLight, .turnGuide, .screenTurn:
         XCTAssertEqual(gate.config.labels["experiment"], experiment.rawValue)
         XCTAssertEqual(gate.config.light.ev100, standard.config.light.ev100)
         XCTAssertEqual(gate.config.light.cheekImbalance, standard.config.light.cheekImbalance)

@@ -19,6 +19,8 @@ enum CaptureExperiment: String, CaseIterable, Identifiable {
   case screenLight = "screen_light"
   /// The light message says which way to turn; every limit unchanged.
   case turnGuide = "turn_guide"
+  /// Both of the above together (owner 2026-12-20: «نختار بينها او ندمج بينهم»); every limit unchanged.
+  case screenTurn = "screen_turn"
   /// The front depth camera records a depth map with every frame; no light-level and no side-light limit.
   case depth
 
@@ -88,7 +90,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
 
   private func rebuildVariants(from json: String) {
     variants = [:]
-    for experiment in [CaptureExperiment.screenLight, .turnGuide, .depth] {
+    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth] {
       guard let text = Self.variant(of: json, experiment),
         case .success(let parsed) = FaceTypeClientGate.parse(text)
       else { continue }

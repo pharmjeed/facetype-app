@@ -28,7 +28,7 @@ final class CaptureModel: ObservableObject {
   /// The light-level window is open in these two; the side-light band only in the depth experiment.
   private var levelOpen: Bool { experiment == .lightTest || experiment == .depth }
   /// The screen is the light source while the camera runs in the screen-light experiment.
-  var screenLight: Bool { experiment == .screenLight && flow.phase.isCamera }
+  var screenLight: Bool { (experiment == .screenLight || experiment == .screenTurn) && flow.phase.isCamera }
   /// The five captures (ADR-020): the server's complete count when this screen opened, and how many completed here.
   private let completeBaseline: Int
   @Published private(set) var completedHere = 0
@@ -213,7 +213,7 @@ final class CaptureModel: ObservableObject {
   /// level first, then the side light: the cheek ratio is the picture's left cheek over its right one, and the
   /// stored picture is not mirrored, so a ratio above 1 means the person's own right cheek is the brighter one.
   private var turnHint: String? {
-    guard experiment == .turnGuide, let gate, (view?.message ?? .camera_starting) == .light,
+    guard experiment == .turnGuide || experiment == .screenTurn, let gate, (view?.message ?? .camera_starting) == .light,
       !guidance.window.isEmpty
     else { return nil }
     let v = Guidance.smooth(guidance.window)

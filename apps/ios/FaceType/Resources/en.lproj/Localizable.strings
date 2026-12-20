@@ -469,3 +469,5 @@
 "guide.turn_bright" = "The light is strong: turn slowly away from its source";
 "guide.turn_even" = "The light is more even on both sides than required: turn a little";
 "hud.depth" = "Depth cm";
+"exp.screen_turn" = "Screen light + turn guidance";
+"exp.note.screen_turn" = "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays.";
