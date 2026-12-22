@@ -471,6 +471,18 @@ final class FaceTypeClientCameraController: NSObject {
     }
   }
 
+  /// A synchronised output's capture time in nanoseconds; nil when it carries none.
+  static func nanoseconds(_ time: CMTime) -> Int64? {
+    time.isNumeric ? CMTimeConvertScale(time, timescale: 1_000_000_000, method: .default).value : nil
+  }
+
+  /// The clock a capture session stamps its synchronised outputs on, by name: `host_time` when it is the host
+  /// time clock, `other` for any other clock, nil when the session states none.
+  static func clockName(_ clock: CMClock?) -> String? {
+    guard let clock else { return nil }
+    return CFEqual(clock, CMClockGetHostTimeClock()) ? "host_time" : "other"
+  }
+
   private static func depthOrientation(_ connection: AVCaptureConnection?) -> (rotationDeg: Double?, mirrored: Bool?) {
     guard let connection else { return (nil, nil) }
     var rotation: Double?
@@ -831,7 +843,10 @@ final class FaceTypeClientCameraController: NSObject {
 
   // MARK: - per frame (videoQueue)
 
-  private func process(_ sampleBuffer: CMSampleBuffer, run: Running, depth: AVDepthData? = nil) {
+  private func process(
+    _ sampleBuffer: CMSampleBuffer, run: Running, depth: AVDepthData? = nil,
+    depthTimestampNs: Int64? = nil, videoTimestampNs: Int64? = nil
+  ) {
     guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer),
       let analyzer, let gate
     else { return }
@@ -906,10 +921,15 @@ final class FaceTypeClientCameraController: NSObject {
           )
           let orientation = Self.depthOrientation(run.depthOutput?.connection(with: .depthData))
           let depthMeta = depth.map {
-            FaceTypeClientDepth.payload($0, rotationDeg: orientation.rotationDeg, mirrored: orientation.mirrored)
+            FaceTypeClientDepth.payload(
+              $0, rotationDeg: orientation.rotationDeg, mirrored: orientation.mirrored,
+              timestampNs: depthTimestampNs, videoTimestampNs: videoTimestampNs,
+              clock: Self.clockName(run.session.synchronizationClock))
           }
-          if storeCandidate(pixelBuffer, burst: burst, context: context, camera: run.camera,
-                            gate: gate, analyzer: analyzer, measurement: measurement, depthMeta: depthMeta)
+          if run.depthOutput != nil, !(depthMeta?["data"] is String) {
+            // The depth map arrived but could not be read: not stored, as when none arrived.
+          } else if storeCandidate(pixelBuffer, burst: burst, context: context, camera: run.camera,
+                                   gate: gate, analyzer: analyzer, measurement: measurement, depthMeta: depthMeta)
           {
             if burst.isComplete {
               finishBurstOnVideoQueue(.complete)
@@ -1181,11 +1201,15 @@ extension FaceTypeClientCameraController: AVCaptureDataOutputSynchronizerDelegat
       !video.sampleBufferWasDropped
     else { return }
     var depth: AVDepthData?
+    var depthTimestampNs: Int64?
     if let synced = collection.synchronizedData(for: depthOutput) as? AVCaptureSynchronizedDepthData,
       !synced.depthDataWasDropped
     {
       depth = synced.depthData
+      depthTimestampNs = Self.nanoseconds(synced.timestamp)
     }
-    process(video.sampleBuffer, run: run, depth: depth)
+    process(
+      video.sampleBuffer, run: run, depth: depth,
+      depthTimestampNs: depthTimestampNs, videoTimestampNs: Self.nanoseconds(video.timestamp))
   }
 }

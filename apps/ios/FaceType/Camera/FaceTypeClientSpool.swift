@@ -64,20 +64,29 @@ final class FaceTypeClientSpool {
   /// Seals one frame's FrameMeta (JSON) beside its JPEG.
   func storeMeta(id: String, meta: [String: Any]) throws {
     let spoolId = try Self.requireId(id)
-    // JSONSerialization raises (it does not throw) on NaN or infinity.
-    guard JSONSerialization.isValidJSONObject(meta),
-      let json = try? JSONSerialization.data(withJSONObject: meta, options: [.sortedKeys])
-    else {
+    guard let json = Self.encodeMeta(meta) else {
       throw FaceTypeClientSpoolError(code: "spool_error", message: "the frame metadata is not valid JSON")
     }
     try seal(json, to: metaURL(spoolId))
+  }
+
+  /// The JSON that is sealed for a frame's FrameMeta; nil when it is not valid JSON.
+  static func encodeMeta(_ meta: [String: Any]) -> Data? {
+    // JSONSerialization raises (it does not throw) on NaN or infinity.
+    guard JSONSerialization.isValidJSONObject(meta) else { return nil }
+    return try? JSONSerialization.data(withJSONObject: meta, options: [.sortedKeys])
+  }
+
+  /// The FrameMeta read back from its sealed JSON; nil when it is not a JSON object.
+  static func decodeMeta(_ json: Data) -> [String: Any]? {
+    (try? JSONSerialization.jsonObject(with: json, options: [])) as? [String: Any]
   }
 
   /// The FrameMeta stored with a frame. `not_found` for a frame whose burst
   /// never returned it (e.g. the app was killed mid-burst).
   func openMeta(id: String) throws -> [String: Any] {
     let json = try unseal(metaURL(try Self.requireId(id)), missing: "no stored metadata for that frame")
-    guard let meta = (try? JSONSerialization.jsonObject(with: json, options: [])) as? [String: Any] else {
+    guard let meta = Self.decodeMeta(json) else {
       throw FaceTypeClientSpoolError(code: "spool_unreadable", message: "the stored metadata is not a JSON object")
     }
     return meta

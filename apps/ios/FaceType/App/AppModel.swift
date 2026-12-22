@@ -493,11 +493,18 @@ final class AppModel: ObservableObject {
     }
   }
 
-  func enqueue(frames: [BurstFrameRecord], attempts: Int, telemetry: PendingAttempt) async throws {
-    let (device, camera) = cameraDescriptor()
-    _ = try await runner.enqueue(frames: frames, attempt: attempts, device: device, camera: camera,
-                                 telemetry: telemetry, gateHash: self.camera.gateHash)
+  /// Returns the client capture id of the burst now in the spool. `screenLightTrial` is the owner's trial step
+  /// (ScreenLightTrial.swift), recorded inside the camera descriptor; nil for every ordinary capture.
+  @discardableResult
+  func enqueue(frames: [BurstFrameRecord], attempts: Int, telemetry: PendingAttempt,
+               screenLightTrial: [String: JSONValue]? = nil) async throws -> String {
+    let descriptor = cameraDescriptor()
+    var info = descriptor.camera
+    if let screenLightTrial { info[ScreenLightTrial.metadataKey] = .object(screenLightTrial) }
+    let manifest = try await runner.enqueue(frames: frames, attempt: attempts, device: descriptor.device, camera: info,
+                                            telemetry: telemetry, gateHash: camera.gateHash)
     pump()
+    return manifest.clientCaptureId
   }
 
   func acknowledge() async {

@@ -21,8 +21,14 @@ enum FaceTypeClientDepth {
   static let maxFullResolutionBase64 = 300_000
 
   /// The depth map as millimetres (unsigned 16-bit, little-endian, row by row, 0 = no reading), raw DEFLATE,
-  /// base64; with its size, how it was delivered and the camera calibration that came with it.
-  static func payload(_ depth: AVDepthData, rotationDeg: Double?, mirrored: Bool?) -> [String: Any] {
+  /// base64; with its size, how it was delivered and the camera calibration that came with it. The two times
+  /// are the synchroniser's own, on one clock: when this depth map and when the photo it is stored with were
+  /// taken, so the distance between them can be read from what is stored instead of being assumed. `clock`
+  /// names that clock (`FaceTypeClientCameraController.clockName`).
+  static func payload(
+    _ depth: AVDepthData, rotationDeg: Double?, mirrored: Bool?,
+    timestampNs: Int64? = nil, videoTimestampNs: Int64? = nil, clock: String? = nil
+  ) -> [String: Any] {
     let original = depth.depthDataType
     let metres = original == kCVPixelFormatType_DepthFloat32
       ? depth : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
@@ -39,6 +45,7 @@ enum FaceTypeClientDepth {
       "mirrored": mirrored.map { $0 as Any } ?? NSNull(),
       "unit": "mm_u16_le",
     ]
+    out.merge(times(timestampNs: timestampNs, videoTimestampNs: videoTimestampNs, clock: clock)) { _, new in new }
     if let calibration = metres.cameraCalibrationData {
       let k = calibration.intrinsicMatrix
       out["calibration"] = [
@@ -65,6 +72,16 @@ enum FaceTypeClientDepth {
     out["data"] = NSNull()
     out["data_missing_reason"] = "depth_map_not_readable"
     return out
+  }
+
+  /// The two times as whole nanoseconds (64-bit integers, never a floating-point number) and the name of the
+  /// clock they were read on; `null` for whatever was not delivered.
+  static func times(timestampNs: Int64?, videoTimestampNs: Int64?, clock: String?) -> [String: Any] {
+    [
+      "timestamp_ns": timestampNs.map { NSNumber(value: $0) as Any } ?? NSNull(),
+      "video_timestamp_ns": videoTimestampNs.map { NSNumber(value: $0) as Any } ?? NSNull(),
+      "timestamp_clock": clock.map { $0 as Any } ?? NSNull(),
+    ]
   }
 
   /// Median of the finite readings in the middle tenth of the map, in centimetres: the live «العمق» reading.

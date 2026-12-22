@@ -28,7 +28,23 @@ final class CaptureModel: ObservableObject {
   /// The light-level window is open in these two; the side-light band only in the depth experiment.
   private var levelOpen: Bool { experiment == .lightTest || experiment == .depth }
   /// The screen is the light source while the camera runs in the screen-light experiment.
-  var screenLight: Bool { (experiment == .screenLight || experiment == .screenTurn) && flow.phase.isCamera }
+  /// In the owner's screen-light trial the light follows the step in hand, through its upload too, so it changes
+  /// between steps only and never flashes.
+  var screenLight: Bool {
+    if let trial {
+      return trial.lightOn && (flow.phase.isCamera || flow.phase.name == "uploading" || flow.phase.name == "checking")
+    }
+    return (experiment == .screenLight || experiment == .screenTurn) && flow.phase.isCamera
+  }
+  /// The owner's screen-light trial with the depth camera (ScreenLightTrial.swift); nil for every ordinary capture.
+  @Published private(set) var trial: ScreenLightTrial.State?
+  /// What the screen light really is now, as the view last applied it.
+  private var lightIsOn = false
+  private var sceneActive = true
+  /// The wait before a burst is on: the frames seen during it are dropped.
+  private var settling = false
+  private var trialAdvancing = false
+  private var leaving = false
   /// The five captures (ADR-020): the server's complete count when this screen opened, and how many completed here.
   private let completeBaseline: Int
   @Published private(set) var completedHere = 0
@@ -82,14 +98,121 @@ final class CaptureModel: ObservableObject {
   }
 
   private func startNow() {
+    if trial?.isRunning == true, !gateIsDepth { return stopTrial(.depth_unavailable) }
     send(.start(nowMs: Self.nowMs()))
     guidance = GuidanceState(nowMs: Self.nowMs())
     startTicker()
+    guard trial?.isRunning == true else { return }
+    resettle()
+    // The step came while the app was away: nothing is taken until the person says so.
+    if !sceneActive { send(.cameraError(.camera_interrupted)) }
   }
 
   func resume() {
     send(.resume(nowMs: Self.nowMs()))
     guidance = Guidance.rearm(guidance)
+    if trial?.isRunning == true { resettle() }
+  }
+
+  // MARK: the owner's screen-light trial
+
+  private var gateIsDepth: Bool {
+    ScreenLightTrial.isDepth(app?.camera.gate?.config.labels[FaceTypeClientCameraController.experimentLabel])
+  }
+
+  /// Offered on the tips card to the super admin only, and only where the capture is the depth capture.
+  var canOfferTrial: Bool {
+    guard let app, trial == nil, DemoScreen.requested == nil else { return false }
+    return app.isSuperAdmin && experiment == .depth && gateIsDepth
+  }
+
+  /// The owner's own press on the tips card; nothing else starts a run.
+  func startTrial() {
+    guard let app, trial == nil, flow.phase == .tips, DemoScreen.requested == nil,
+      let begun = ScreenLightTrial.begin(
+        isSuperAdmin: app.isSuperAdmin, depthCapture: experiment == .depth && gateIsDepth, nowMs: Self.nowMs())
+    else { return }
+    trial = begun
+    start()
+  }
+
+  /// The wait before a burst starts again, and every frame seen so far is dropped.
+  private func resettle() {
+    trial?.resettle(nowMs: Self.nowMs())
+    settling = true
+    guidance = GuidanceState(nowMs: Self.nowMs())
+  }
+
+  private func stopTrial(_ reason: ScreenLightTrial.Stop) {
+    guard trial?.isRunning == true else { return }
+    trial?.stop(reason)
+    ticker?.cancel()
+    if burstTask != nil, let app { Task { await app.camera.cancelBurst() } }
+  }
+
+  /// The view applied the screen light: a change of it starts the wait again.
+  func screenLightChanged(_ on: Bool) {
+    guard on != lightIsOn else { return }
+    lightIsOn = on
+    if trial?.isRunning == true, flow.phase.isCamera { resettle() }
+  }
+
+  /// Leaving the app (or any interruption of the scene) pauses the trial on the «توقّفت الكاميرا» card; only the
+  /// person's own press goes on with the same step.
+  func sceneChanged(active: Bool) {
+    sceneActive = active
+    if !active, trial?.isRunning == true, flow.phase.isCamera { send(.cameraError(.camera_interrupted)) }
+  }
+
+  private func trialUpload(_ outcome: SpoolOutcome) {
+    guard let running = trial, running.isRunning, !trialAdvancing, let id = running.uploadId,
+      let m = outcome.manifest, m.clientCaptureId == id
+    else { return }
+    guard let meta = running.metadata, m.camera[ScreenLightTrial.metadataKey] == JSONValue.object(meta) else {
+      return stopTrial(.metadata_invalid)
+    }
+    switch ScreenLightTrial.upload(m.stage) {
+    case .waiting:
+      return
+    case .failed:
+      stopTrial(m.stage == .needs_retake ? .retake : .upload_failed)
+    case .completed:
+      trialAdvancing = true
+      Task { [weak self] in
+        guard let self, let app = self.app else { return }
+        // Still being checked: the capture stays with the server. A verdict already here is acknowledged.
+        var left = true
+        if m.stage == .checking { left = await app.park() } else { await app.acknowledge() }
+        self.trialAdvancing = false
+        // Not set aside (its verdict came meanwhile): the next spool status decides.
+        if left { self.advanceTrial(id) }
+      }
+    }
+  }
+
+  private func advanceTrial(_ id: String) {
+    guard trial?.uploadCompleted(clientCaptureId: id, nowMs: Self.nowMs()) == true else { return }
+    enqueued = false
+    enqueueFailed = false
+    flow = CaptureFlowState(nowMs: Self.nowMs())
+    guard trial?.isRunning == true else {
+      ticker?.cancel()  // all eight are with the server
+      return
+    }
+    startNow()
+  }
+
+  /// The one button of the trial's last card.
+  func leaveTrial() async {
+    guard !leaving else { return }
+    leaving = true
+    if flow.phase.isAfterCamera { await finish() } else { await cancel() }
+  }
+
+  var trialLine: String? {
+    guard let trial else { return nil }
+    return s("trial.progress", ["step": trial.step, "total": trial.total]) + " · "
+      + s(trial.enabled ? "trial.light_on" : "trial.light_off")
   }
 
   private func startTicker() {
@@ -110,12 +233,18 @@ final class CaptureModel: ObservableObject {
   static let depthPatienceMs: Double = 8_000
 
   private func leaveDepth(_ code: CameraErrorCode) {
+    if trial != nil {
+      // The trial is depth captures only: it ends here, and no plain photo capture takes its place.
+      depthWaitStartedMs = nil
+      return stopTrial(.depth_unavailable)
+    }
     experiment = .none
     depthWaitStartedMs = nil
     send(.cameraError(code))
   }
 
   func onMeasure(_ m: FrameMeasure) {
+    if let trial, !trial.isRunning { return }
     if experiment == .depth, flow.phase.isCamera {
       if m.depthCm != nil {
         depthWaitStartedMs = nil
@@ -126,6 +255,17 @@ final class CaptureModel: ObservableObject {
       }
     }
     guard let gate, flow.phase.isCamera else { return }
+    if let running = trial, case .guiding = flow.phase, burstTask == nil {
+      if !gateIsDepth { return stopTrial(.depth_unavailable) }
+      // The light is not yet what this step says: the wait starts when it is.
+      if lightIsOn != running.enabled { return resettle() }
+      if !running.settled(nowMs: Self.nowMs()) { return }
+      if settling {
+        // The wait is over: guidance starts from this frame, with nothing kept from before.
+        settling = false
+        guidance = GuidanceState(nowMs: Self.nowMs())
+      }
+    }
     guidance = Guidance.step(guidance, m, gate)
     if case .guiding = flow.phase, burstTask == nil, Guidance.view(guidance, gate).ready { beginBurst() }
   }
@@ -135,6 +275,7 @@ final class CaptureModel: ObservableObject {
   }
 
   func onError(_ code: String) {
+    if let trial, !trial.isRunning { return }
     let parsed = CameraErrorCode(rawValue: code) ?? .internal
     if experiment == .depth, parsed == .camera_unavailable || parsed == .internal { return leaveDepth(parsed) }
     send(.cameraError(parsed))
@@ -142,6 +283,13 @@ final class CaptureModel: ObservableObject {
 
   private func beginBurst() {
     guard let app else { return }
+    if let trial,
+      !trial.canBurst(
+        nowMs: Self.nowMs(), lightIsOn: lightIsOn,
+        gateExperiment: app.camera.gate?.config.labels[FaceTypeClientCameraController.experimentLabel])
+    {
+      return
+    }
     send(.burstStarted)
     burstTask = Task { [weak self] in
       do {
@@ -149,6 +297,7 @@ final class CaptureModel: ObservableObject {
         await self?.handle(out)
       } catch {
         self?.send(.burstFailed(nowMs: Self.nowMs()))
+        if self?.trial?.isRunning == true { self?.resettle() }
       }
       self?.burstTask = nil
     }
@@ -156,23 +305,53 @@ final class CaptureModel: ObservableObject {
 
   private func handle(_ out: BurstOutcome) async {
     guard let app else { return }
+    if let trial, !(trial.isRunning && flow.phase.name == "bursting") {
+      // The trial stopped or was interrupted while this burst ran: its frames are not sent.
+      app.deleteFrames(out.frames.map(\.id))
+      return
+    }
     let result = BurstResult(status: out.status, frames: out.frames, topRejectReason: out.topRejectReason)
     let disposition = CaptureFlow.burstDisposition(result)
     if !disposition.discard.isEmpty { app.deleteFrames(disposition.discard) }
     send(.burstResult(result, nowMs: Self.nowMs()))
     guard !disposition.keep.isEmpty else {
       guidance = Guidance.rearm(guidance)
+      if trial?.isRunning == true { resettle() }
       return
+    }
+    var trialMeta: [String: JSONValue]?
+    if trial != nil {
+      // Every frame must be a depth frame taken with the light this step says; otherwise nothing is sent.
+      let ids = disposition.keep.map(\.id)
+      let camera = app.camera
+      let depthFrames = await Task.detached { ScreenLightTrial.framesAreDepth(ids.map { camera.frameMeta(id: $0) }) }
+        .value
+      guard let running = trial, running.isRunning, let meta = running.metadata, depthFrames,
+        lightIsOn == running.enabled
+      else {
+        app.deleteFrames(ids)
+        return stopTrial(.metadata_invalid)
+      }
+      trialMeta = meta
     }
     let pending = PendingAttempt.make(
       startedAtMs: flow.sessionStartedAtMs, nowMs: Self.nowMs(), attempts: flow.attempts,
       reasonCounts: flow.reasonCounts, device: app.device())
     do {
-      try await app.enqueue(frames: disposition.keep, attempts: flow.attempts, telemetry: pending)
+      let id = try await app.enqueue(
+        frames: disposition.keep, attempts: flow.attempts, telemetry: pending, screenLightTrial: trialMeta)
       enqueued = true
       send(.enqueued)
+      if trial != nil {
+        trial?.burstEnqueued(clientCaptureId: id)
+        trialUpload(app.spool)
+      }
     } catch {
       enqueueFailed = true
+      if trial != nil {
+        app.deleteFrames(disposition.keep.map(\.id))
+        stopTrial(.enqueue_failed)
+      }
     }
   }
 
@@ -183,12 +362,17 @@ final class CaptureModel: ObservableObject {
       completedHere += 1
       Task { [weak self] in await self?.app?.refreshMe() }
     }
+    trialUpload(outcome)
   }
 
   // MARK: actions
 
   func cancel() async {
     guard let app else { return }
+    if trial != nil {
+      leaving = true
+      trial?.stop(.cancelled)
+    }
     ticker?.cancel()
     if burstTask != nil { await app.camera.cancelBurst() }
     if !enqueued, !flow.kept.isEmpty { app.deleteFrames(flow.kept.map(\.id)) }
@@ -212,6 +396,7 @@ final class CaptureModel: ObservableObject {
   }
 
   func retake() async {
+    guard trial == nil else { return }
     await app?.acknowledge()
     enqueued = false
     enqueueFailed = false
@@ -219,6 +404,7 @@ final class CaptureModel: ObservableObject {
   }
 
   func continueCapture() async {
+    guard trial == nil else { return }
     await app?.acknowledge()
     enqueued = false
     send(.continueCapture(nowMs: Self.nowMs()))
@@ -230,7 +416,7 @@ final class CaptureModel: ObservableObject {
   var canCaptureWithoutWaiting: Bool { app?.spool.manifest?.stage == .checking }
 
   func captureWithoutWaiting() async {
-    guard let app, await app.park() else { return }
+    guard trial == nil, let app, await app.park() else { return }
     enqueued = false
     enqueueFailed = false
     flow = CaptureFlowState(nowMs: Self.nowMs())
@@ -239,6 +425,7 @@ final class CaptureModel: ObservableObject {
 
   /// The next of the five captures: a fresh capture, straight to the camera (the tips were read once).
   func nextCapture() async {
+    guard trial == nil else { return }
     await app?.acknowledge()
     enqueued = false
     enqueueFailed = false
@@ -269,6 +456,7 @@ final class CaptureModel: ObservableObject {
 
   var liveMessage: String {
     let current = view?.message ?? .camera_starting
+    if trial?.isRunning == true, settling, case .guiding = flow.phase { return s("trial.settling") }
     if let hint = turnHint { return hint }
     switch flow.phase {
     case .bursting(let accepted, let target, let top):
@@ -389,7 +577,7 @@ private struct CaptureContent: View {
   var body: some View {
     ZStack {
       Color.black.ignoresSafeArea()
-      if model.flow.phase.isCamera {
+      if model.flow.phase.isCamera, model.trial?.isRunning != false {
         camera
       } else {
         card
@@ -404,11 +592,18 @@ private struct CaptureContent: View {
     }
     .onChange(of: scenePhase) { phase in
       if phase != .active, case .bursting = model.flow.phase { Task { await app.camera.cancelBurst() } }
-      ScreenLight.set(model.screenLight && phase == .active)
+      model.sceneChanged(active: phase == .active)
+      applyLight(model.screenLight && phase == .active)
     }
-    .onChange(of: model.screenLight) { on in ScreenLight.set(on && scenePhase == .active) }
-    .onDisappear { ScreenLight.set(false) }
+    .onChange(of: model.screenLight) { on in applyLight(on && scenePhase == .active) }
+    .onDisappear { applyLight(false) }
     .task { _ = await app.loadCapabilities() }
+  }
+
+  /// Sets the screen light and tells the model what it really is now.
+  private func applyLight(_ on: Bool) {
+    ScreenLight.set(on)
+    model.screenLightChanged(ScreenLight.isOn)
   }
 
   // MARK: camera
@@ -452,6 +647,10 @@ private struct CaptureContent: View {
               Text(sub).font(.footnote).foregroundStyle(ink.opacity(0.85)).multilineTextAlignment(.center)
             }
             ProgressView(value: model.progress).tint(.green)
+            if let line = model.trialLine {
+              Text(line).font(.footnote.bold()).foregroundStyle(ink).multilineTextAlignment(.center)
+                .accessibilityIdentifier("capture.trial_progress")
+            }
           }
           .padding(.horizontal, 14)
           .padding(.vertical, 10)
@@ -459,7 +658,7 @@ private struct CaptureContent: View {
           .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
           if !model.readout.isEmpty { readoutPanel }
           Spacer()
-          Button(s("common.cancel")) { Task { await model.cancel() } }
+          Button(s(model.trial == nil ? "common.cancel" : "trial.stop")) { Task { await model.cancel() } }
             .buttonStyle(.bordered)
             .tint(ink)
             .controlSize(.large)
@@ -510,7 +709,15 @@ private struct CaptureContent: View {
   @ViewBuilder private var card: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        cardContent
+        if let trial = model.trial, !trial.isRunning {
+          trialEnd(trial)
+        } else {
+          if let line = model.trialLine {
+            Label(line, systemImage: "light.max").font(.body.weight(.semibold))
+              .accessibilityIdentifier("capture.trial_progress")
+          }
+          cardContent
+        }
       }
       .padding(24)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -546,6 +753,22 @@ private struct CaptureContent: View {
       .controlSize(.large)
   }
 
+  /// The last card of the owner's screen-light trial: all eight taken, or where and why it stopped. It never
+  /// starts again by itself; a new run is his own press on the tips card.
+  @ViewBuilder private func trialEnd(_ trial: ScreenLightTrial.State) -> some View {
+    if case .stopped(let reason) = trial.status {
+      title("trial.stopped_title")
+      Label(s("trial.stop.\(reason.rawValue)"), systemImage: "exclamationmark.circle")
+      Text(s("trial.stopped_at", ["step": trial.step, "total": trial.total]))
+      Text(s("trial.no_restart")).foregroundStyle(.secondary)
+    } else {
+      Image(systemName: "checkmark.seal.fill").font(.system(size: 56)).foregroundStyle(.green)
+      title("trial.finished_title")
+      Text(s("trial.finished_body", ["total": trial.total]))
+    }
+    primary("capture.back_profile") { await model.leaveTrial() }
+  }
+
   @ViewBuilder private var cardContent: some View {
     switch model.flow.phase {
     case .tips:
@@ -560,6 +783,12 @@ private struct CaptureContent: View {
       }
       Text(s("tips.auto")).foregroundStyle(.secondary)
       primary("tips.start") { model.start() }
+      if model.canOfferTrial {
+        // The owner's screen-light trial: his own press only, never offered to anybody else.
+        Text(s("trial.note", ["total": ScreenLightTrial.order.count])).font(.footnote).foregroundStyle(.secondary)
+        secondary("trial.start") { model.startTrial() }
+          .accessibilityIdentifier("capture.trial_start")
+      }
       secondary("common.cancel") { await model.cancel() }
     case .help:
       title("help.title")
@@ -683,6 +912,8 @@ private struct ScreenLightSurround: Shape {
 @MainActor
 enum ScreenLight {
   private static var before: CGFloat?
+  /// The screen is at full brightness for the capture now.
+  static var isOn: Bool { before != nil }
 
   static func set(_ on: Bool) {
     if on {
