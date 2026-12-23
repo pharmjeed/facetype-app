@@ -26,7 +26,18 @@ final class CaptureModel: ObservableObject {
   /// The experiments this phone can run, read once when the screen opens.
   let experiments: [CaptureExperiment]
   /// The light-level window is open in these two; the side-light band only in the depth experiment.
-  private var levelOpen: Bool { experiment == .lightTest || experiment == .depth }
+  private var levelOpen: Bool { experiment == .lightTest || experiment.usesDepth }
+  /// ADR-029: in the flash capture the whole screen is white while the frames are taken, and only then. When the
+  /// guidance stops passing during the burst the picture comes back so the person can put the face right again.
+  var flash: Bool {
+    guard experiment == .depthFlash, case .bursting = flow.phase else { return false }
+    return (view?.message ?? .camera_starting) == .hold_still
+  }
+  /// Full screen brightness for the whole camera phase in the flash capture, so only the white surface switches.
+  var screenBright: Bool { screenLight || (experiment == .depthFlash && flow.phase.isCamera) }
+  /// How long the white screen is up before the first frame is asked for, so the camera's exposure can follow the
+  /// new light (my choice of 0.7 s: not measured).
+  static let flashSettleNs: UInt64 = 700_000_000
   /// The screen is the light source while the camera runs in the screen-light experiment.
   var screenLight: Bool { (experiment == .screenLight || experiment == .screenTurn) && flow.phase.isCamera }
   /// The five captures (ADR-020): the server's complete count when this screen opened, and how many completed here.
@@ -42,7 +53,10 @@ final class CaptureModel: ObservableObject {
   init(app: AppModel) {
     self.app = app
     // ADR-028: depth is the capture on a phone with a front depth camera; nothing to choose.
-    let chosen = app.camera.defaultExperiment
+    // ADR-029: the owner's own captures start in the flash capture where this phone can run it; he can switch
+    // back on the tips card. Everybody else is unchanged.
+    let chosen: CaptureExperiment =
+      app.isSuperAdmin && app.camera.availableExperiments.contains(.depthFlash) ? .depthFlash : app.camera.defaultExperiment
     app.camera.experiment = chosen
     experiment = chosen
     experiments = app.camera.availableExperiments
@@ -116,7 +130,7 @@ final class CaptureModel: ObservableObject {
   }
 
   func onMeasure(_ m: FrameMeasure) {
-    if experiment == .depth, flow.phase.isCamera {
+    if experiment.usesDepth, flow.phase.isCamera {
       if m.depthCm != nil {
         depthWaitStartedMs = nil
       } else if let since = depthWaitStartedMs {
@@ -136,15 +150,17 @@ final class CaptureModel: ObservableObject {
 
   func onError(_ code: String) {
     let parsed = CameraErrorCode(rawValue: code) ?? .internal
-    if experiment == .depth, parsed == .camera_unavailable || parsed == .internal { return leaveDepth(parsed) }
+    if experiment.usesDepth, parsed == .camera_unavailable || parsed == .internal { return leaveDepth(parsed) }
     send(.cameraError(parsed))
   }
 
   private func beginBurst() {
     guard let app else { return }
     send(.burstStarted)
+    let settle = experiment == .depthFlash
     burstTask = Task { [weak self] in
       do {
+        if settle { try await Task.sleep(nanoseconds: Self.flashSettleNs) }
         let out = try await app.camera.startBurst()
         await self?.handle(out)
       } catch {
@@ -350,7 +366,7 @@ final class CaptureModel: ObservableObject {
     var cheek = row(
       "hud.cheek", v.cheekRatio.flatMap { $0 > 0 ? (max($0, 1 / $0) - 1) * 100 : nil },
       gate.light.cheekImbalance[0] * 100, gate.light.cheekImbalance[1] * 100, 0)
-    if experiment == .depth { cheek = ReadoutRow(id: cheek.id, now: cheek.now, target: "—", matched: true) }
+    if experiment.usesDepth { cheek = ReadoutRow(id: cheek.id, now: cheek.now, target: "—", matched: true) }
     var rows = [
       row("hud.distance", v.distanceCm, distance[0], distance[1], 0),
       row("hud.yaw", v.yaw, -pose, pose, 0),
@@ -359,7 +375,7 @@ final class CaptureModel: ObservableObject {
       light,
       cheek,
     ]
-    if experiment == .depth {
+    if experiment.usesDepth {
       // The depth camera's own reading at the middle of its map: «—» means no depth is arriving.
       let depth = Guidance.median(guidance.window.map(\.depthCm))
       rows.append(ReadoutRow(id: "hud.depth", now: depth.map { text($0, 0) } ?? "—", target: "—", matched: depth != nil))
@@ -404,9 +420,9 @@ private struct CaptureContent: View {
     }
     .onChange(of: scenePhase) { phase in
       if phase != .active, case .bursting = model.flow.phase { Task { await app.camera.cancelBurst() } }
-      ScreenLight.set(model.screenLight && phase == .active)
+      ScreenLight.set(model.screenBright && phase == .active)
     }
-    .onChange(of: model.screenLight) { on in ScreenLight.set(on && scenePhase == .active) }
+    .onChange(of: model.screenBright) { on in ScreenLight.set(on && scenePhase == .active) }
     .onDisappear { ScreenLight.set(false) }
     .task { _ = await app.loadCapabilities() }
   }
@@ -433,6 +449,10 @@ private struct CaptureContent: View {
           .fill(Color.white, style: FillStyle(eoFill: true))
           .allowsHitTesting(false)
           .accessibilityHidden(true)
+        }
+        if model.flash {
+          // The flash capture: the whole screen is the light while the frames are taken.
+          Color.white.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
         // The guidance sits at the top, right under the front camera (owner 2026-12-04): reading it keeps the eyes
         // and the head near the lens instead of looking down. The oval sits below it.
@@ -472,8 +492,8 @@ private struct CaptureContent: View {
   }
 
   /// Text and outlines over the camera: white on the picture, dark on the white screen-light surround.
-  private var ink: Color { model.screenLight ? Color.black : Color.white }
-  private var matchedInk: Color { model.screenLight ? Color(red: 0, green: 0.45, blue: 0.1) : Color.green }
+  private var ink: Color { model.screenLight || model.flash ? Color.black : Color.white }
+  private var matchedInk: Color { model.screenLight || model.flash ? Color(red: 0, green: 0.45, blue: 0.1) : Color.green }
 
   /// Each reading beside its fixed number, in one compact row under the message; a cell turns green when it matches.
   private var readoutPanel: some View {
@@ -559,6 +579,20 @@ private struct CaptureContent: View {
         samePlaceNotice
       }
       Text(s("tips.auto")).foregroundStyle(.secondary)
+      if app.isSuperAdmin, model.experiments.contains(.depthFlash) {
+        // ADR-029: the owner chooses between the depth capture and the close flash capture.
+        VStack(alignment: .leading, spacing: 6) {
+          Picker(s("exp.title"), selection: $model.experiment) {
+            ForEach(model.experiments.filter(\.usesDepth)) { experiment in
+              Text(s("exp.\(experiment.rawValue)")).tag(experiment)
+            }
+          }
+          .pickerStyle(.segmented)
+          .accessibilityIdentifier("capture.experiment")
+          Text(s("exp.note.\(model.experiment.rawValue)")).font(.footnote).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
       primary("tips.start") { model.start() }
       secondary("common.cancel") { await model.cancel() }
     case .help:

@@ -23,8 +23,13 @@ enum CaptureExperiment: String, CaseIterable, Identifiable {
   case screenTurn = "screen_turn"
   /// The front depth camera records a depth map with every frame; no light-level and no side-light limit.
   case depth
+  /// Owner 2026-12-23: the depth capture taken much closer, with the whole screen white at full brightness while
+  /// the frames are taken, so the screen is the main light on the face. Offered to the owner first (ADR-029).
+  case depthFlash = "depth_flash"
 
   var id: String { rawValue }
+  /// The front depth camera records with every frame in these.
+  var usesDepth: Bool { self == .depth || self == .depthFlash }
 }
 
 struct BurstOutcome {
@@ -83,7 +88,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     CaptureExperiment.allCases.filter { experiment in
       switch experiment {
       case .none: return true
-      case .depth: return variants[.depth] != nil && FaceTypeClientCameraController.depthCamera() != nil
+      case .depth, .depthFlash: return variants[experiment] != nil && FaceTypeClientCameraController.depthCamera() != nil
       default: return false
       }
     }
@@ -94,7 +99,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
 
   private func rebuildVariants(from json: String) {
     variants = [:]
-    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth] {
+    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth, .depthFlash] {
       guard let text = Self.variant(of: json, experiment),
         case .success(let parsed) = FaceTypeClientGate.parse(text)
       else { continue }
@@ -111,15 +116,31 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
       var light = object["light"] as? [String: Any], var labels = object["labels"] as? [String: Any]
     else { return nil }
     labels[FaceTypeClientCameraController.experimentLabel] = experiment.rawValue
-    if experiment == .depth {
+    if experiment.usesDepth {
       light["ev100"] = [-20, 30]
       light["cheekImbalance"] = [0, 1000]
       light["cheekRatio"] = [0.001, 1000]
+    }
+    if experiment == .depthFlash {
+      // The close distance and the face-width ceiling that goes with it are first values to try (ADR-029), not
+      // measured ones: about half the standard distance, so the screen gives about four times the light.
+      guard var distance = object["distance"] as? [String: Any], var size = object["size"] as? [String: Any] else { return nil }
+      distance["enterCm"] = Self.flashEnterCm
+      distance["exitCm"] = Self.flashExitCm
+      size["maxFaceWidthFrac"] = Self.flashMaxFaceWidthFrac
+      object["distance"] = distance
+      object["size"] = size
     }
     object["light"] = light
     object["labels"] = labels
     return FaceTypeClientCanonicalJSON.serialize(object)
   }
+
+  /// ADR-029, first values to try (my choice, not measured): the flash capture's distance window and how much of the
+  /// picture's width the face may fill at that distance.
+  static let flashEnterCm: [Int] = [24, 26]
+  static let flashExitCm: [Int] = [23, 27]
+  static let flashMaxFaceWidthFrac: Double = 0.9
 
   private init() {
     let url = Bundle.main.url(forResource: "gate-config", withExtension: "json")

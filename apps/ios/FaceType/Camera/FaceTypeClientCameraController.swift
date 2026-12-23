@@ -112,6 +112,8 @@ final class FaceTypeClientCameraController: NSObject {
   /// The label a gate carries for the owner's experiments (ADR-027).
   static let experimentLabel = "experiment"
   static let depthExperiment = "depth"
+  /// Every experiment label under which the front depth camera records (ADR-028, ADR-029).
+  static let depthExperiments: Set<String> = ["depth", "depth_flash"]
 
   private var running: Running?
   private var analyzer: FaceTypeClientFrameAnalyzer?
@@ -217,7 +219,7 @@ final class FaceTypeClientCameraController: NSObject {
       emitError(.internalError, "No gate config is set.")
       return
     }
-    let wantsDepth = gate.config.labels[Self.experimentLabel] == Self.depthExperiment
+    let wantsDepth = Self.depthExperiments.contains(gate.config.labels[Self.experimentLabel] ?? "")
     guard let device = wantsDepth ? Self.depthCamera() : Self.frontCamera() else {
       emitError(.cameraUnavailable, wantsDepth ? "This device has no front depth camera." : "This device has no front camera.")
       return

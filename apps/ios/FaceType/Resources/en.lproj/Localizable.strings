@@ -473,3 +473,5 @@
 "exp.note.screen_turn" = "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays.";
 "check.next_now" = "Take the next capture now";
 "check.next_note" = "No need to wait: your photos have arrived and the check finishes on the server.";
+"exp.depth_flash" = "Screen flash, close up";
+"exp.note.depth_flash" = "Bring the phone to about 25 cm. While the frames are taken the whole screen turns white at full brightness to light the face, and the depth camera records with every photo.";
