@@ -590,7 +590,7 @@ private struct CaptureContent: View {
               Text(s("exp.\(experiment.rawValue)")).tag(experiment)
             }
           }
-          .pickerStyle(.segmented)
+          .pickerStyle(.menu)
           .accessibilityIdentifier("capture.experiment")
           Text(s("exp.note.\(model.experiment.rawValue)")).font(.footnote).foregroundStyle(.secondary)
         }

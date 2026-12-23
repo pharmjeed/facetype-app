@@ -113,7 +113,7 @@ final class FaceTypeClientCameraController: NSObject {
   static let experimentLabel = "experiment"
   static let depthExperiment = "depth"
   /// Every experiment label under which the front depth camera records (ADR-028, ADR-029).
-  static let depthExperiments: Set<String> = ["depth", "depth_flash"]
+  static let depthExperiments: Set<String> = ["depth", "depth_flash", "depth_wide"]
 
   private var running: Running?
   private var analyzer: FaceTypeClientFrameAnalyzer?

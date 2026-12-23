@@ -26,10 +26,13 @@ enum CaptureExperiment: String, CaseIterable, Identifiable {
   /// Owner 2026-12-23: the depth capture taken much closer, with the whole screen white at full brightness while
   /// the frames are taken, so the screen is the main light on the face. Offered to the owner first (ADR-029).
   case depthFlash = "depth_flash"
+  /// Owner 2026-12-23: the depth capture with the head-turn, distance and centring limits opened wide, to see
+  /// whether the depth shape stays the same without them (ADR-030). The owner's own captures only.
+  case depthWide = "depth_wide"
 
   var id: String { rawValue }
   /// The front depth camera records with every frame in these.
-  var usesDepth: Bool { self == .depth || self == .depthFlash }
+  var usesDepth: Bool { self == .depth || self == .depthFlash || self == .depthWide }
 }
 
 struct BurstOutcome {
@@ -88,7 +91,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     CaptureExperiment.allCases.filter { experiment in
       switch experiment {
       case .none: return true
-      case .depth, .depthFlash: return variants[experiment] != nil && FaceTypeClientCameraController.depthCamera() != nil
+      case .depth, .depthFlash, .depthWide: return variants[experiment] != nil && FaceTypeClientCameraController.depthCamera() != nil
       default: return false
       }
     }
@@ -99,7 +102,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
 
   private func rebuildVariants(from json: String) {
     variants = [:]
-    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth, .depthFlash] {
+    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth, .depthFlash, .depthWide] {
       guard let text = Self.variant(of: json, experiment),
         case .success(let parsed) = FaceTypeClientGate.parse(text)
       else { continue }
@@ -130,6 +133,25 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
       size["maxFaceWidthFrac"] = Self.flashMaxFaceWidthFrac
       object["distance"] = distance
       object["size"] = size
+    }
+    if experiment == .depthWide {
+      // ADR-030: wide limits to try, none measured. The turn limits go from 2 to 10 degrees, the distance from
+      // 49–51 to 30–60 cm, and the face may sit anywhere in the middle 40 % of the picture.
+      guard var distance = object["distance"] as? [String: Any], var size = object["size"] as? [String: Any],
+        var pose = object["pose"] as? [String: Any], var centre = object["centre"] as? [String: Any]
+      else { return nil }
+      pose["enterDeg"] = 10
+      pose["exitDeg"] = 12
+      pose["rollMessageDeg"] = 10
+      distance["enterCm"] = [30, 60]
+      distance["exitCm"] = [28, 62]
+      size["maxFaceWidthFrac"] = 0.9
+      centre["eyeMidX"] = [0.3, 0.7]
+      centre["faceCentreY"] = [0.3, 0.7]
+      object["pose"] = pose
+      object["distance"] = distance
+      object["size"] = size
+      object["centre"] = centre
     }
     object["light"] = light
     object["labels"] = labels
