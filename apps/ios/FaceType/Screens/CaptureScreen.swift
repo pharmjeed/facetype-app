@@ -456,11 +456,14 @@ private struct CaptureContent: View {
         }
         // The guidance sits at the top, right under the front camera (owner 2026-12-04): reading it keeps the eyes
         // and the head near the lens instead of looking down. The oval sits below it.
-        let width = geo.size.width * 0.72
+        // ADR-029: at the flash capture's distance the face fills most of the screen, so its oval is larger
+        // (0.92 of the width, starting higher: first values to try, not measured).
+        let close = model.experiment == .depthFlash
+        let width = geo.size.width * (close ? 0.92 : 0.72)
         Ellipse()
           .stroke(model.view?.message == .hold_still ? Color.green : ink, lineWidth: 4)
           .frame(width: width, height: width / 0.75)
-          .padding(.top, geo.size.height * 0.27)
+          .padding(.top, geo.size.height * (close ? 0.20 : 0.27))
           .accessibilityHidden(true)
         VStack(spacing: 8) {
           VStack(spacing: 6) {
