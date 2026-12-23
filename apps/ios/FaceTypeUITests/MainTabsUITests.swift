@@ -111,8 +111,8 @@ final class MainTabsUITests: XCTestCase {
     }
   }
 
-  /// While a burst is with the server the camera is not offered.
-  func testNoCameraWhileTheServerChecks() {
+  /// After all frames arrive, keep the status visible and offer the next capture while measuring.
+  func testCanTakeNextCaptureWhileTheServerMeasures() {
     let app = XCUIApplication()
     app.launchArguments = ["-FTDemo", "profile", "-FTLang", "ar", "-FTDemoStatus", "measuring",
                            "-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
@@ -121,7 +121,9 @@ final class MainTabsUITests: XCTestCase {
     XCTAssertTrue(bar.waitForExistence(timeout: 30), "no tab bar")
     bar.buttons["التصوير"].tap()
     XCTAssertTrue(app.descendants(matching: .any)["capture.status"].waitForExistence(timeout: 5), "status line")
-    XCTAssertFalse(app.buttons["capture.open"].exists, "camera offered while the server checks")
+    let next = app.buttons["capture.open"]
+    XCTAssertTrue(next.waitForExistence(timeout: 5), "missing next capture while measuring")
+    XCTAssertTrue(next.isHittable, "next capture not tappable while measuring")
     app.terminate()
   }
 
