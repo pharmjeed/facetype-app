@@ -124,17 +124,8 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
       light["cheekImbalance"] = [0, 1000]
       light["cheekRatio"] = [0.001, 1000]
     }
-    if experiment == .depthFlash {
-      // The close distance and the face-width ceiling that goes with it are first values to try (ADR-029), not
-      // measured ones: about half the standard distance, so the screen gives about four times the light.
-      guard var distance = object["distance"] as? [String: Any], var size = object["size"] as? [String: Any] else { return nil }
-      distance["enterCm"] = Self.flashEnterCm
-      distance["exitCm"] = Self.flashExitCm
-      size["maxFaceWidthFrac"] = Self.flashMaxFaceWidthFrac
-      object["distance"] = distance
-      object["size"] = size
-    }
-    if experiment == .depthWide {
+    if experiment == .depthWide || experiment == .depthFlash {
+      // ADR-031: the flash capture has no distance of its own; it takes the wide limits (owner 2026-12-24).
       // ADR-030: wide limits to try, none measured. The turn limits go from 2 to 10 degrees, the distance from
       // 49–51 to 30–60 cm, and the face may sit anywhere in the middle 40 % of the picture.
       guard var distance = object["distance"] as? [String: Any], var size = object["size"] as? [String: Any],
@@ -157,12 +148,6 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
     object["labels"] = labels
     return FaceTypeClientCanonicalJSON.serialize(object)
   }
-
-  /// ADR-029, first values to try (my choice, not measured): the flash capture's distance window and how much of the
-  /// picture's width the face may fill at that distance.
-  static let flashEnterCm: [Int] = [24, 26]
-  static let flashExitCm: [Int] = [23, 27]
-  static let flashMaxFaceWidthFrac: Double = 0.9
 
   private init() {
     let url = Bundle.main.url(forResource: "gate-config", withExtension: "json")

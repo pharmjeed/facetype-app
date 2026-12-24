@@ -963,8 +963,8 @@
   "exp.note.screen_turn": "الاثنان معًا: الشاشة بيضاء بأقصى سطوع، ورسالة الضوء تقول إلى أي جهة تستدير؛ كل الشروط كما هي.",
   "check.next_now": "صوّر التصويرة التالية الآن",
   "check.next_note": "لا حاجة للانتظار: صورك وصلت، والتحقق يكتمل على الخادم.",
-  "exp.depth_flash": "فلاش الشاشة عن قرب",
-  "exp.note.depth_flash": "قرّب الجوال إلى نحو 25 سم. عند الالتقاط تصير الشاشة كلها بيضاء بأعلى سطوع لتضيء الوجه، وتُسجَّل كاميرا العمق مع كل صورة.",
+  "exp.depth_flash": "فلاش الشاشة",
+  "exp.note.depth_flash": "عند الالتقاط تصير الشاشة كلها بيضاء بأقصى سطوع تتيحه الشاشة لتضيء الوجه. المسافة وبقية الشروط كالموسّعة: من 30 إلى 60 سم.",
   "exp.depth_wide": "كاميرا العمق بشروط موسّعة",
   "exp.note.depth_wide": "للتجربة: دوران الرأس حتى 10 درجات، والمسافة من 30 إلى 60 سم، والتوسيط أوسع. بقية الشروط كما هي."
  },
@@ -1443,8 +1443,8 @@
   "exp.note.screen_turn": "Both together: the screen is white at full brightness and the light message says which way to turn; every condition stays.",
   "check.next_now": "Take the next capture now",
   "check.next_note": "No need to wait: your photos have arrived and the check finishes on the server.",
-  "exp.depth_flash": "Screen flash, close up",
-  "exp.note.depth_flash": "Bring the phone to about 25 cm. While the frames are taken the whole screen turns white at full brightness to light the face, and the depth camera records with every photo.",
+  "exp.depth_flash": "Screen flash",
+  "exp.note.depth_flash": "While the frames are taken the whole screen turns white at the brightest the display offers to light the face. Distance and the other limits are the wide ones: 30 to 60 cm.",
   "exp.depth_wide": "Depth camera, wide limits",
   "exp.note.depth_wide": "For the trial: head turn up to 10 degrees, distance from 30 to 60 cm, wider centring. Every other condition stays."
  }

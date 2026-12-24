@@ -5,6 +5,8 @@
 //  the server's check and measurement → its verdict. The only instruction about the face itself is «بدون ابتسامة».
 //
 
+import Metal
+import QuartzCore
 import SwiftUI
 import UIKit
 
@@ -452,18 +454,16 @@ private struct CaptureContent: View {
         }
         if model.flash {
           // The flash capture: the whole screen is the light while the frames are taken.
-          Color.white.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+          // ADR-031: where the display can go brighter than its ordinary white, the surface asks for that.
+          FlashSurface().ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
         // The guidance sits at the top, right under the front camera (owner 2026-12-04): reading it keeps the eyes
         // and the head near the lens instead of looking down. The oval sits below it.
-        // ADR-029: at the flash capture's distance the face fills most of the screen, so its oval is larger
-        // (0.92 of the width, starting higher: first values to try, not measured).
-        let close = model.experiment == .depthFlash
-        let width = geo.size.width * (close ? 0.92 : 0.72)
+        let width = geo.size.width * 0.72
         Ellipse()
           .stroke(model.view?.message == .hold_still ? Color.green : ink, lineWidth: 4)
           .frame(width: width, height: width / 0.75)
-          .padding(.top, geo.size.height * (close ? 0.20 : 0.27))
+          .padding(.top, geo.size.height * 0.27)
           .accessibilityHidden(true)
         VStack(spacing: 8) {
           VStack(spacing: 6) {
@@ -718,6 +718,65 @@ private struct ScreenLightSurround: Shape {
 /// The screen-light experiment (ADR-027): full screen brightness while the camera runs, and the brightness the
 /// person had before it, restored as soon as it ends.
 @MainActor
+/// ADR-031: the flash surface. Plain white everywhere; on a display with extended dynamic range the layer is
+/// cleared to the brightest white the display offers (public Core Animation and Metal only). How much brighter that
+/// is on a given phone is not measured here: the frames' own exposure readings show it.
+struct FlashSurface: UIViewRepresentable {
+  func makeUIView(context: Context) -> FlashSurfaceView { FlashSurfaceView() }
+  func updateUIView(_ view: FlashSurfaceView, context: Context) { view.setNeedsLayout() }
+}
+
+final class FlashSurfaceView: UIView {
+  #if !targetEnvironment(simulator)
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+    private let device = MTLCreateSystemDefaultDevice()
+    private lazy var queue = device?.makeCommandQueue()
+  #endif
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    backgroundColor = .white
+    isUserInteractionEnabled = false
+  }
+
+  required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    paint()
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    paint()
+  }
+
+  private func paint() {
+    #if !targetEnvironment(simulator)
+      guard let screen = window?.screen, bounds.width > 0, let device, let queue,
+        let metal = layer as? CAMetalLayer, let space = CGColorSpace(name: CGColorSpace.extendedLinearDisplayP3)
+      else { return }
+      let headroom = Double(max(1, screen.potentialEDRHeadroom))
+      metal.device = device
+      metal.pixelFormat = .rgba16Float
+      metal.colorspace = space
+      metal.wantsExtendedDynamicRangeContent = headroom > 1
+      metal.isOpaque = true
+      metal.drawableSize = CGSize(width: 16, height: 16)
+      guard let drawable = metal.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
+      let pass = MTLRenderPassDescriptor()
+      pass.colorAttachments[0].texture = drawable.texture
+      pass.colorAttachments[0].loadAction = .clear
+      pass.colorAttachments[0].storeAction = .store
+      pass.colorAttachments[0].clearColor = MTLClearColor(red: headroom, green: headroom, blue: headroom, alpha: 1)
+      guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+      encoder.endEncoding()
+      buffer.present(drawable)
+      buffer.commit()
+    #endif
+  }
+}
+
 enum ScreenLight {
   private static var before: CGFloat?
 
