@@ -52,13 +52,33 @@ final class CaptureModel: ObservableObject {
     FiveCaptures.progress(app?.state.me?.captures, baseline: completeBaseline, completedHere: completedHere)
   }
 
+  static func startExperiment(_ app: AppModel) -> CaptureExperiment {
+    guard app.depthConsented else { return .none }
+    return app.isSuperAdmin && app.camera.availableExperiments.contains(.depthFlash)
+      ? .depthFlash : app.camera.defaultExperiment
+  }
+
+  /// This phone can capture depth, and the account has not agreed to the terms that cover it yet.
+  var depthAwaitsTerms: Bool {
+    guard let app else { return false }
+    return !app.depthConsented && experiments.contains(.depth)
+  }
+  @Published var acceptingTerms = false
+
+  func acceptTerms() async {
+    guard let app, !acceptingTerms else { return }
+    acceptingTerms = true
+    defer { acceptingTerms = false }
+    if await app.acceptCurrentTerms() { experiment = Self.startExperiment(app) }
+  }
+
   init(app: AppModel) {
     self.app = app
     // ADR-028: depth is the capture on a phone with a front depth camera; nothing to choose.
     // ADR-029: the owner's own captures start in the flash capture where this phone can run it; he can switch
     // back on the tips card. Everybody else is unchanged.
-    let chosen: CaptureExperiment =
-      app.isSuperAdmin && app.camera.availableExperiments.contains(.depthFlash) ? .depthFlash : app.camera.defaultExperiment
+    // Depth is kept only from somebody who agreed to the terms that say so (client-terms-v2).
+    let chosen: CaptureExperiment = Self.startExperiment(app)
     app.camera.experiment = chosen
     experiment = chosen
     experiments = app.camera.availableExperiments
@@ -582,7 +602,17 @@ private struct CaptureContent: View {
         samePlaceNotice
       }
       Text(s("tips.auto")).foregroundStyle(.secondary)
-      if app.isSuperAdmin, model.experiments.contains(.depthFlash) {
+      if model.depthAwaitsTerms {
+        VStack(alignment: .leading, spacing: 8) {
+          Text(s("terms.depth_update")).font(.footnote).foregroundStyle(.secondary)
+          Button(s("terms.accept")) { Task { await model.acceptTerms() } }
+            .buttonStyle(.bordered)
+            .disabled(model.acceptingTerms)
+            .accessibilityIdentifier("capture.depth_terms")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      if app.isSuperAdmin, app.depthConsented, model.experiments.contains(.depthFlash) {
         // ADR-029: the owner chooses between the depth capture and the close flash capture.
         VStack(alignment: .leading, spacing: 6) {
           Picker(s("exp.title"), selection: $model.experiment) {

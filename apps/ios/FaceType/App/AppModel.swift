@@ -20,7 +20,7 @@ enum SetupError: Equatable {
 final class AppModel: ObservableObject {
   /// The terms and conditions version recorded with the agreement (docs/client-terms-v1-ar.md; owner decision
   /// 2026-11-26: a ticked box under the terms replaces the one notice line). Checked against the fixtures.
-  static let consentVersions: [Lang: String] = [.ar: "client-terms-v1", .en: "client-terms-v1-en"]
+  static let consentVersions: [Lang: String] = [.ar: "client-terms-v2", .en: "client-terms-v2-en"]
   private static let languageKey = "ai.facetype.client.language"
   private static let mockSubjectKey = "ai.facetype.client.mock-subject"
 
@@ -306,6 +306,26 @@ final class AppModel: ObservableObject {
 
   var needsConsent: Bool { state.me?.consent?.store_accepted != true }
 
+  /// The terms since `client-terms-v2` say that the front depth camera's measurement is kept (owner 2026-12-24).
+  /// Somebody who agreed to the earlier text captures without depth until he agrees to this one.
+  var depthConsented: Bool {
+    guard let consent = state.me?.consent, consent.store_accepted, let version = consent.version else { return false }
+    return Self.consentVersions.values.contains(version)
+  }
+
+  /// Records the agreement to the current terms for an account that agreed to an earlier text. True once recorded.
+  func acceptCurrentTerms() async -> Bool {
+    do {
+      try await api.postConsent(
+        version: Self.consentVersions[language] ?? "client-terms-v2", storeAccepted: true, researchUse: true)
+      let me = try await api.me()
+      state = ClientFlow.reduce(state, .meRefreshed(me))
+      return depthConsented
+    } catch {
+      return false
+    }
+  }
+
   /// Validate, check the terms box, save, then record the terms consent. Returns the first field in error (for
   /// scrolling), if any. Nothing reaches the server while a field is wrong or the box is empty.
   @discardableResult
@@ -341,7 +361,7 @@ final class AppModel: ObservableObject {
         if needsConsent {
           do {
             try await api.postConsent(
-              version: Self.consentVersions[language] ?? "client-terms-v1", storeAccepted: true, researchUse: true)
+              version: Self.consentVersions[language] ?? "client-terms-v2", storeAccepted: true, researchUse: true)
           } catch let error as ClientAPIError {
             setupError = error.kind == .network ? .network : .consentFailed
             return nil

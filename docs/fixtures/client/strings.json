@@ -5,8 +5,8 @@
   "en": "client-notice-v1-en"
  },
  "terms_versions": {
-  "ar": "client-terms-v1",
-  "en": "client-terms-v1-en"
+  "ar": "client-terms-v2",
+  "en": "client-terms-v2-en"
  },
  "keys": [
   "boot.loading",
@@ -486,7 +486,8 @@
   "exp.depth_flash",
   "exp.note.depth_flash",
   "exp.depth_wide",
-  "exp.note.depth_wide"
+  "exp.note.depth_wide",
+  "terms.depth_update"
  ],
  "ar": {
   "boot.loading": "جارٍ التحميل…",
@@ -561,7 +562,7 @@
   "terms.close": "إغلاق",
   "terms.intro": "FaceType مشروع بحث علمي أكاديمي غير تجاري يدرس شكل الوجه. اقرأ هذه الشروط قبل أن توافق عليها.",
   "terms.1.title": "ما نجمعه",
-  "terms.1.body": "معرّف حسابك في Apple أو Google، وبياناتك التي تكتبها: الاسم، ودولة إصدار الوثيقة ونوعها ورقمها، ورقم الجوال، والجنس، وتاريخ الميلاد، والجنسية. وصور وجهك الأمامية التي تلتقطها في التطبيق، ومعلومات تصويرها: نوع الجوال ونظامه، وإعدادات الكاميرا، والوقت، وقياسات آلية للوجه والإضاءة وحركة الجوال.",
+  "terms.1.body": "معرّف حسابك في Apple أو Google، وبياناتك التي تكتبها: الاسم، ودولة إصدار الوثيقة ونوعها ورقمها، ورقم الجوال، والجنس، وتاريخ الميلاد، والجنسية. وصور وجهك الأمامية التي تلتقطها في التطبيق، ومعلومات تصويرها: نوع الجوال ونظامه، وإعدادات الكاميرا، والوقت، وقياسات آلية للوجه والإضاءة وحركة الجوال. نحفظ أيضًا قياس عمق وجهك الذي تلتقطه كاميرا العمق الأمامية في جوالك، ونستخدمه للغرض نفسه. لا نصل إلى Face ID ولا إلى بصمة جهازك.",
   "terms.2.title": "لماذا نجمعها",
   "terms.2.body": "لقياس شكل وجهك، ولبناء معايير علمية لشكل الوجه من صورك مع صور مشاركين آخرين، ولأبحاث أكاديمية غير تجارية. لا توجد الآن نتيجة للشخصية؛ يظهر في ملفك «النتيجة غير متاحة بعد» حتى يوجد نموذج مثبت علميًا.",
   "terms.3.title": "ما لا نفعله",
@@ -966,6 +967,7 @@
   "exp.depth_flash": "فلاش الشاشة",
   "exp.note.depth_flash": "عند الالتقاط تصير الشاشة كلها بيضاء بأقصى سطوع تتيحه الشاشة لتضيء الوجه. المسافة وبقية الشروط كالموسّعة: من 30 إلى 60 سم.",
   "exp.depth_wide": "كاميرا العمق بشروط موسّعة",
+  "terms.depth_update": "حُدّثت الشروط والأحكام: نحفظ أيضًا قياس عمق وجهك الذي تلتقطه كاميرا العمق الأمامية في جوالك، ونستخدمه للغرض نفسه. لا نصل إلى Face ID ولا إلى بصمة جهازك. بموافقتك يصير تصويرك بكاميرا العمق، وبدونها يبقى التصوير العادي.",
   "exp.note.depth_wide": "للتجربة: دوران الرأس حتى 10 درجات، والمسافة من 30 إلى 60 سم، والتوسيط أوسع. بقية الشروط كما هي."
  },
  "en": {
@@ -1041,7 +1043,7 @@
   "terms.close": "Close",
   "terms.intro": "FaceType is a non-commercial academic research project that studies the shape of the face. Please read these terms before you agree to them.",
   "terms.1.title": "What we collect",
-  "terms.1.body": "Your Apple or Google account identifier, and the details you type: name, the document's issuing country, type and number, mobile number, sex, date of birth and nationality. The frontal photos of your face that you take in the app, and how they were taken: phone model and system, camera settings, time, and automatic measurements of the face, the light and the phone's movement.",
+  "terms.1.body": "Your Apple or Google account identifier, and the details you type: name, the document's issuing country, type and number, mobile number, sex, date of birth and nationality. The frontal photos of your face that you take in the app, and how they were taken: phone model and system, camera settings, time, and automatic measurements of the face, the light and the phone's movement. We also keep the depth measurement of your face taken by your phone's front depth camera, and use it for the same purpose. We do not access Face ID or your device's biometric data.",
   "terms.2.title": "Why we collect it",
   "terms.2.body": "To measure the shape of your face, to build scientific standards of face shape from your photos together with other participants' photos, and for non-commercial academic research. There is no personality result yet; your profile shows “The result is not available yet” until a scientifically validated model exists.",
   "terms.3.title": "What we do not do",
@@ -1446,6 +1448,7 @@
   "exp.depth_flash": "Screen flash",
   "exp.note.depth_flash": "While the frames are taken the whole screen turns white at the brightest the display offers to light the face. Distance and the other limits are the wide ones: 30 to 60 cm.",
   "exp.depth_wide": "Depth camera, wide limits",
+  "terms.depth_update": "The terms and conditions were updated: We also keep the depth measurement of your face taken by your phone's front depth camera, and use it for the same purpose. We do not access Face ID or your device's biometric data. With your agreement your captures use the depth camera; without it they stay ordinary captures.",
   "exp.note.depth_wide": "For the trial: head turn up to 10 degrees, distance from 30 to 60 cm, wider centring. Every other condition stays."
  }
 }

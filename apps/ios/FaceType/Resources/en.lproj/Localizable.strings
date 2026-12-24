@@ -71,7 +71,7 @@
 "terms.close" = "Close";
 "terms.intro" = "FaceType is a non-commercial academic research project that studies the shape of the face. Please read these terms before you agree to them.";
 "terms.1.title" = "What we collect";
-"terms.1.body" = "Your Apple or Google account identifier, and the details you type: name, the document's issuing country, type and number, mobile number, sex, date of birth and nationality. The frontal photos of your face that you take in the app, and how they were taken: phone model and system, camera settings, time, and automatic measurements of the face, the light and the phone's movement.";
+"terms.1.body" = "Your Apple or Google account identifier, and the details you type: name, the document's issuing country, type and number, mobile number, sex, date of birth and nationality. The frontal photos of your face that you take in the app, and how they were taken: phone model and system, camera settings, time, and automatic measurements of the face, the light and the phone's movement. We also keep the depth measurement of your face taken by your phone's front depth camera, and use it for the same purpose. We do not access Face ID or your device's biometric data.";
 "terms.2.title" = "Why we collect it";
 "terms.2.body" = "To measure the shape of your face, to build scientific standards of face shape from your photos together with other participants' photos, and for non-commercial academic research. There is no personality result yet; your profile shows “The result is not available yet” until a scientifically validated model exists.";
 "terms.3.title" = "What we do not do";
@@ -477,3 +477,4 @@
 "exp.note.depth_flash" = "While the frames are taken the whole screen turns white at the brightest the display offers to light the face. Distance and the other limits are the wide ones: 30 to 60 cm.";
 "exp.depth_wide" = "Depth camera, wide limits";
 "exp.note.depth_wide" = "For the trial: head turn up to 10 degrees, distance from 30 to 60 cm, wider centring. Every other condition stays.";
+"terms.depth_update" = "The terms and conditions were updated: We also keep the depth measurement of your face taken by your phone's front depth camera, and use it for the same purpose. We do not access Face ID or your device's biometric data. With your agreement your captures use the depth camera; without it they stay ordinary captures.";
