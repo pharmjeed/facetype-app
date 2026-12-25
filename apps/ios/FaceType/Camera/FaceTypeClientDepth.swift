@@ -41,13 +41,22 @@ enum FaceTypeClientDepth {
     ]
     if let calibration = metres.cameraCalibrationData {
       let k = calibration.intrinsicMatrix
-      out["calibration"] = [
+      var record: [String: Any] = [
         "fx": Double(k.columns.0.x), "fy": Double(k.columns.1.y),
         "cx": Double(k.columns.2.x), "cy": Double(k.columns.2.y),
         "reference_width": Double(calibration.intrinsicMatrixReferenceDimensions.width),
         "reference_height": Double(calibration.intrinsicMatrixReferenceDimensions.height),
         "pixel_size_mm": Double(calibration.pixelSize),
-      ] as [String: Any]
+      ]
+      // The map is delivered with the lens's radial distortion still in it (Apple: "nonrectilinear").
+      // The tables that undo it are recorded exactly as delivered; the analysis applies them, not the phone.
+      let centre = calibration.lensDistortionCenter
+      record["lens_distortion_center_x"] = Double(centre.x)
+      record["lens_distortion_center_y"] = Double(centre.y)
+      record["lens_distortion_lookup"] = floats(calibration.lensDistortionLookupTable).map { $0 as Any } ?? NSNull()
+      record["inverse_lens_distortion_lookup"] =
+        floats(calibration.inverseLensDistortionLookupTable).map { $0 as Any } ?? NSNull()
+      out["calibration"] = record
     } else {
       out["calibration"] = NSNull()
     }
@@ -150,6 +159,16 @@ enum FaceTypeClientDepth {
         text: deflated.base64EncodedString(), width: outWidth, height: outHeight, deflated: true, validFrac: validFrac)
     }
     return Packed(text: raw.base64EncodedString(), width: outWidth, height: outHeight, deflated: false, validFrac: validFrac)
+  }
+
+  /// A calibration table (32-bit floats, as AVFoundation hands it over) as plain numbers; nil when absent,
+  /// malformed, not finite or implausibly long.
+  static func floats(_ table: Data?) -> [Double]? {
+    guard let table, !table.isEmpty, table.count % 4 == 0, table.count <= 4 * 1024 else { return nil }
+    var values = [Float32](repeating: 0, count: table.count / 4)
+    _ = values.withUnsafeMutableBytes { table.copyBytes(to: $0) }
+    guard values.allSatisfy({ $0.isFinite }) else { return nil }
+    return values.map(Double.init)
   }
 
   private static func fourCC(_ code: OSType) -> String {
