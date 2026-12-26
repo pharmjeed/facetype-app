@@ -54,8 +54,9 @@ final class CaptureModel: ObservableObject {
 
   static func startExperiment(_ app: AppModel) -> CaptureExperiment {
     guard app.depthConsented else { return .none }
-    return app.isSuperAdmin && app.camera.availableExperiments.contains(.depthFlash)
-      ? .depthFlash : app.camera.defaultExperiment
+    // ADR-034 (owner 2026-12-26: «اعتمد كاميرا العمق مع فلاش»): the depth capture with the screen flash is the
+    // capture for everybody whose phone can take it; the plain depth capture and then the photo capture otherwise.
+    return app.camera.availableExperiments.contains(.depthFlash) ? .depthFlash : app.camera.defaultExperiment
   }
 
   /// This phone can capture depth, and the account has not agreed to the terms that cover it yet.
