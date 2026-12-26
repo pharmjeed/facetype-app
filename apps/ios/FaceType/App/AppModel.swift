@@ -45,6 +45,16 @@ final class AppModel: ObservableObject {
   @Published private(set) var accountBusy = false
   /// Why the last account deletion failed (a string key), if it did.
   @Published private(set) var accountError: String?
+  /// ADR-033: the store carries a newer version than the one installed; the root view offers its page. Asked once
+  /// per launch, so «لاحقًا» holds until the app is opened again.
+  @Published var updateOffer: AppUpdate.Offer?
+  private var updateChecked = false
+
+  func checkForUpdate() async {
+    guard !updateChecked else { return }
+    updateChecked = true
+    updateOffer = await AppUpdate.check()
+  }
 
   let camera = CameraService.shared
   /// Keeps a burst going for a short while when the person leaves the app (owner's 4th capture, 2026-11-26:

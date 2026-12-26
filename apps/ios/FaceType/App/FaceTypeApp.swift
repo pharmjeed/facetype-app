@@ -26,6 +26,7 @@ struct FaceTypeApp: App {
 struct RootView: View {
   @EnvironmentObject private var model: AppModel
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.openURL) private var openURL
 
   var body: some View {
     Group {
@@ -45,6 +46,19 @@ struct RootView: View {
     .id(model.language)
     .background(AppWindowHook().frame(width: 0, height: 0))
     .task { if DemoScreen.requested == nil { await model.boot() } }
+    .task { if DemoScreen.requested == nil { await model.checkForUpdate() } }
+    // ADR-033: a newer version is in the store. «حدّث الآن» opens its page; «لاحقًا» closes the notice until the
+    // app is opened again.
+    .alert(
+      s("update.title"),
+      isPresented: Binding(get: { model.updateOffer != nil }, set: { if !$0 { model.updateOffer = nil } }),
+      presenting: model.updateOffer
+    ) { offer in
+      Button(s("update.now")) { openURL(offer.url) }
+      Button(s("update.later"), role: .cancel) {}
+    } message: { offer in
+      Text(s("update.body", ["version": offer.version]))
+    }
     .onChange(of: scenePhase) { phase in
       if phase == .active { model.pump() }
     }

@@ -487,7 +487,11 @@
   "exp.note.depth_flash",
   "exp.depth_wide",
   "exp.note.depth_wide",
-  "terms.depth_update"
+  "terms.depth_update",
+  "update.title",
+  "update.body",
+  "update.now",
+  "update.later"
  ],
  "ar": {
   "boot.loading": "جارٍ التحميل…",
@@ -968,7 +972,11 @@
   "exp.note.depth_flash": "عند الالتقاط تصير الشاشة كلها بيضاء بأقصى سطوع تتيحه الشاشة لتضيء الوجه. المسافة وبقية الشروط كالموسّعة: من 30 إلى 60 سم.",
   "exp.depth_wide": "كاميرا العمق بشروط موسّعة",
   "terms.depth_update": "حُدّثت الشروط والأحكام: نحفظ أيضًا قياس عمق وجهك الذي تلتقطه كاميرا العمق الأمامية في جوالك، ونستخدمه للغرض نفسه. لا نصل إلى Face ID ولا إلى بصمة جهازك. بموافقتك يصير تصويرك بكاميرا العمق، وبدونها يبقى التصوير العادي.",
-  "exp.note.depth_wide": "للتجربة: دوران الرأس حتى 10 درجات، والمسافة من 30 إلى 60 سم، والتوسيط أوسع. بقية الشروط كما هي."
+  "exp.note.depth_wide": "للتجربة: دوران الرأس حتى 10 درجات، والمسافة من 30 إلى 60 سم، والتوسيط أوسع. بقية الشروط كما هي.",
+  "update.title": "يوجد تحديث جديد",
+  "update.body": "صدرت نسخة أحدث من التطبيق ({version}). حدّث التطبيق من متجر التطبيقات لتحصل على آخر طريقة تصوير.",
+  "update.now": "حدّث الآن",
+  "update.later": "لاحقًا"
  },
  "en": {
   "boot.loading": "Loading…",
@@ -1449,6 +1457,10 @@
   "exp.note.depth_flash": "While the frames are taken the whole screen turns white at the brightest the display offers to light the face. Distance and the other limits are the wide ones: 30 to 60 cm.",
   "exp.depth_wide": "Depth camera, wide limits",
   "terms.depth_update": "The terms and conditions were updated: We also keep the depth measurement of your face taken by your phone's front depth camera, and use it for the same purpose. We do not access Face ID or your device's biometric data. With your agreement your captures use the depth camera; without it they stay ordinary captures.",
-  "exp.note.depth_wide": "For the trial: head turn up to 10 degrees, distance from 30 to 60 cm, wider centring. Every other condition stays."
+  "exp.note.depth_wide": "For the trial: head turn up to 10 degrees, distance from 30 to 60 cm, wider centring. Every other condition stays.",
+  "update.title": "An update is available",
+  "update.body": "A newer version of the app ({version}) is out. Update it from the App Store to get the latest capture.",
+  "update.now": "Update now",
+  "update.later": "Later"
  }
 }
