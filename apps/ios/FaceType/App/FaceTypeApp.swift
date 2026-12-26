@@ -26,12 +26,14 @@ struct FaceTypeApp: App {
 struct RootView: View {
   @EnvironmentObject private var model: AppModel
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(\.openURL) private var openURL
 
   var body: some View {
     Group {
       if let demo = DemoScreen.requested {
         DemoRoot(screen: demo)
+      } else if let offer = model.updateOffer {
+        // ADR-033: a newer version is in the store; nothing else is offered until the person updates.
+        UpdateRequiredView(offer: offer)
       } else {
         switch model.state.screen {
         case .boot: BootView()
@@ -47,21 +49,31 @@ struct RootView: View {
     .background(AppWindowHook().frame(width: 0, height: 0))
     .task { if DemoScreen.requested == nil { await model.boot() } }
     .task { if DemoScreen.requested == nil { await model.checkForUpdate() } }
-    // ADR-033: a newer version is in the store. «حدّث الآن» opens its page; «لاحقًا» closes the notice until the
-    // app is opened again.
-    .alert(
-      s("update.title"),
-      isPresented: Binding(get: { model.updateOffer != nil }, set: { if !$0 { model.updateOffer = nil } }),
-      presenting: model.updateOffer
-    ) { offer in
-      Button(s("update.now")) { openURL(offer.url) }
-      Button(s("update.later"), role: .cancel) {}
-    } message: { offer in
-      Text(s("update.body", ["version": offer.version]))
-    }
     .onChange(of: scenePhase) { phase in
-      if phase == .active { model.pump() }
+      if phase == .active {
+        model.pump()
+        if DemoScreen.requested == nil { Task { await model.checkForUpdate() } }
+      }
     }
+  }
+}
+
+/// ADR-033: the only page while the store carries a newer version. The button shows the App Store page of this
+/// app over the app, where the person taps the store's own update button.
+struct UpdateRequiredView: View {
+  let offer: AppUpdate.Offer
+
+  var body: some View {
+    VStack(spacing: 20) {
+      Image(systemName: "arrow.down.circle.fill").font(.system(size: 56)).foregroundStyle(.tint)
+      Text(s("update.title")).font(.title2.bold()).multilineTextAlignment(.center)
+      Text(s("update.body", ["version": offer.version])).multilineTextAlignment(.center).foregroundStyle(.secondary)
+      Button(s("update.now")) { StorePage.shared.show(offer) }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+    }
+    .padding(32)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 }
 

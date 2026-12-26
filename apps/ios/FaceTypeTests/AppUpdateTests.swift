@@ -24,10 +24,13 @@ final class AppUpdateTests: XCTestCase {
   }
 
   func testTheLookupAnswerGivesTheVersionAndTheStorePage() {
-    let good = #"{"resultCount":1,"results":[{"version":"2.1.19","trackViewUrl":"https://apps.apple.com/us/app/id1?uo=4"}]}"#
+    let good = #"{"resultCount":1,"results":[{"version":"2.1.19","trackId":6838602917,"trackViewUrl":"https://apps.apple.com/us/app/id1?uo=4"}]}"#
     let offer = AppUpdate.parse(lookup: Data(good.utf8))
     XCTAssertEqual(offer?.version, "2.1.19")
     XCTAssertEqual(offer?.url.host, "apps.apple.com")
+    XCTAssertEqual(offer?.storeId, 6838602917)
+    let bare = #"{"results":[{"version":"2.1.19","trackViewUrl":"https://apps.apple.com/us/app/id1"}]}"#
+    XCTAssertNil(AppUpdate.parse(lookup: Data(bare.utf8))?.storeId)
   }
 
   func testOnlyAnAppStorePageIsAccepted() {

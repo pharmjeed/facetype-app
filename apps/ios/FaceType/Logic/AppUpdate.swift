@@ -3,17 +3,23 @@
 //  FaceType AI — the update notice (ADR-033, owner 2026-12-26: «تمام ابنيها»).
 //
 //  When the app opens it asks Apple's public lookup which version of this app the App Store carries. If that
-//  version is newer than the one installed, the root view offers the store page. The request carries the app's
+//  version is newer than the one installed, the root view shows the update page instead of the app (owner
+//  2026-12-26: «اجعلها اجبارية وايضا من نفس التطبيق مباشرة»): one button that opens the App Store page of this app
+//  inside the app. iOS lets no app install its own update; the store page is the nearest thing. The request carries the app's
 //  bundle identifier and the device's region code only: nothing about the person or the account. Any failure
 //  (no network, the app not in that store, an answer in another shape) means no notice.
 //
 
 import Foundation
+import StoreKit
+import UIKit
 
 enum AppUpdate {
   struct Offer: Equatable, Identifiable {
     let version: String
     let url: URL
+    /// The app's numeric store identifier, for the store page inside the app; nil when the lookup gave none.
+    var storeId: Int? = nil
     var id: String { version }
   }
 
@@ -49,7 +55,8 @@ enum AppUpdate {
       let raw = first["trackViewUrl"] as? String, let url = URL(string: raw),
       url.scheme?.lowercased() == "https", url.host?.lowercased() == "apps.apple.com"
     else { return nil }
-    return Offer(version: version, url: url)
+    let storeId = (first["trackId"] as? NSNumber)?.intValue
+    return Offer(version: version, url: url, storeId: storeId.flatMap { $0 > 0 ? $0 : nil })
   }
 
   static func lookupURL(bundleId: String, region: String?) -> URL? {
@@ -80,5 +87,40 @@ enum AppUpdate {
       return isNewer(offer.version, than: installed) ? offer : nil
     }
     return nil
+  }
+}
+
+/// The App Store page of this app, shown over the app. If the page cannot be shown or loaded, the App Store app
+/// opens on the same page instead.
+@MainActor
+final class StorePage: NSObject, SKStoreProductViewControllerDelegate {
+  static let shared = StorePage()
+
+  func show(_ offer: AppUpdate.Offer) {
+    guard let storeId = offer.storeId, let top = Self.topController() else {
+      UIApplication.shared.open(offer.url)
+      return
+    }
+    let page = SKStoreProductViewController()
+    page.delegate = self
+    page.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: storeId)]) { loaded, _ in
+      DispatchQueue.main.async {
+        guard !loaded else { return }
+        page.dismiss(animated: true)
+        UIApplication.shared.open(offer.url)
+      }
+    }
+    top.present(page, animated: true)
+  }
+
+  nonisolated func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
+    DispatchQueue.main.async { viewController.dismiss(animated: true) }
+  }
+
+  private static func topController() -> UIViewController? {
+    let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+    guard var top = (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController else { return nil }
+    while let next = top.presentedViewController { top = next }
+    return top
   }
 }

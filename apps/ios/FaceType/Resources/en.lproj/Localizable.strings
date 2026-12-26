@@ -478,7 +478,6 @@
 "exp.depth_wide" = "Depth camera, wide limits";
 "exp.note.depth_wide" = "For the trial: head turn up to 10 degrees, distance from 30 to 60 cm, wider centring. Every other condition stays.";
 "terms.depth_update" = "The terms and conditions were updated: We also keep the depth measurement of your face taken by your phone's front depth camera, and use it for the same purpose. We do not access Face ID or your device's biometric data. With your agreement your captures use the depth camera; without it they stay ordinary captures.";
-"update.title" = "An update is available";
-"update.body" = "A newer version of the app ({version}) is out. Update it from the App Store to get the latest capture.";
+"update.title" = "An update is required";
+"update.body" = "A newer version of the app ({version}) is out. Update the app to continue.";
 "update.now" = "Update now";
-"update.later" = "Later";

@@ -45,14 +45,15 @@ final class AppModel: ObservableObject {
   @Published private(set) var accountBusy = false
   /// Why the last account deletion failed (a string key), if it did.
   @Published private(set) var accountError: String?
-  /// ADR-033: the store carries a newer version than the one installed; the root view offers its page. Asked once
-  /// per launch, so «لاحقًا» holds until the app is opened again.
-  @Published var updateOffer: AppUpdate.Offer?
-  private var updateChecked = false
+  /// ADR-033: the store carries a newer version than the one installed; the root view shows the update page
+  /// instead of the app until the person updates. Asked when the app opens and each time it comes forward.
+  @Published private(set) var updateOffer: AppUpdate.Offer?
+  private var updateChecking = false
 
   func checkForUpdate() async {
-    guard !updateChecked else { return }
-    updateChecked = true
+    guard updateOffer == nil, !updateChecking else { return }
+    updateChecking = true
+    defer { updateChecking = false }
     updateOffer = await AppUpdate.check()
   }
 
