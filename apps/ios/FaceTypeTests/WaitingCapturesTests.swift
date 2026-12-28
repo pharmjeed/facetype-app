@@ -110,6 +110,29 @@ final class WaitingCapturesTests: XCTestCase {
     XCTAssertTrue(server.onPhone.isEmpty)
   }
 
+  /// ADR-037: what is left counts every capture on the phone; a locked phone is unknown, never «nothing left».
+  func testWhatIsLeftCoversTheWaitingCapturesAndIsUnknownWhileLocked() async throws {
+    let server = QueueServer()
+    let r = await runner(server)
+    var left = await r.unsentUnits()
+    XCTAssertEqual(left, 0)
+    _ = try await take(r, server, "f1")
+    _ = try await take(r, server, "f2")
+    left = await r.unsentUnits()
+    XCTAssertEqual(left, 6)
+    server.online = true
+    _ = await r.runOnce()
+    left = await r.unsentUnits()
+    XCTAssertEqual(left, 0)
+
+    let locked = SpoolRunner(
+      api: server, camera: server, manifestFile: file("manifest"), queue: AttemptQueue(file: file("attempts")),
+      gateHash: "h", protocolVersion: "capture-spec-v2", protectedData: { false })
+    await locked.bindAccount("a")
+    left = await locked.unsentUnits()
+    XCTAssertNil(left)
+  }
+
   func testTheNumberWaitingIsBounded() async throws {
     let server = QueueServer()
     let r = await runner(server)

@@ -706,7 +706,7 @@ private struct CaptureContent: View {
       Text(s("upload.progress", ["done": done, "total": total])).foregroundStyle(.secondary)
       if offline { Text(s("upload.offline")) }
       if model.canCaptureWithoutWaiting {
-        Text(s("upload.next_note")).foregroundStyle(.secondary)
+        Text(s(app.uploadContinues ? "upload.leave_note" : "upload.next_note")).foregroundStyle(.secondary)
         primary("check.next_now") { model.captureWithoutWaiting() }
       }
       secondary("capture.back_profile") { await model.cancel() }

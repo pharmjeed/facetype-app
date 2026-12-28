@@ -193,6 +193,8 @@
 "upload.progress" = "{done} of {total} uploaded";
 "upload.offline" = "No connection. The photos are kept encrypted on your device and upload when the connection returns.";
 "upload.next_note" = "No need to wait: your photos are saved on your phone and upload by themselves. Keep the app open until the upload ends.";
+"upload.leave_note" = "No need to wait: your photos are saved on your phone and upload by themselves. You can switch to another app, but do not lock the phone until the upload ends.";
+"upload.task_note" = "Your captures are being sent to your account";
 "upload.lost" = "The app closed before the upload finished, so these photos were not saved. Please retake them.";
 "upload.rejected" = "The server refused these photos. ({code})";
 "check.title" = "Checking";

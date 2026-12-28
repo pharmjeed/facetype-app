@@ -61,6 +61,9 @@ final class AppModel: ObservableObject {
   /// Keeps a burst going for a short while when the person leaves the app (owner's 4th capture, 2026-11-26:
   /// two frames went up, the other eight waited three hours until the app was opened again).
   private let upload = UploadAssertion()
+  /// ADR-037: on iOS 26 and later the upload goes on after the person leaves the app.
+  private var continued: ContinuedUpload!
+  @Published private(set) var uploadContinues = false
   private let tokens: TokenStore = KeychainTokenStore()
   private var api: ClientAPI!
   /// The owner's console (ADR-018). It lives here, above the views, because a language switch rebuilds them.
@@ -88,6 +91,9 @@ final class AppModel: ObservableObject {
       parkedFile: ProtectedFile(name: "spool-parked.json"), waitingFile: ProtectedFile(name: "spool-waiting.json"),
       queue: AttemptQueue(file: ProtectedFile(name: "attempt-queue.json")), gateHash: camera.gateHash,
       protocolVersion: "capture-spec-v2")
+    continued = ContinuedUpload(
+      remaining: { [runner = runner!] in await runner.unsentUnits() },
+      onChange: { [weak self] running in self?.uploadContinues = running })
     watchProtectedData()
   }
 
@@ -195,6 +201,7 @@ final class AppModel: ObservableObject {
     pumpTask?.cancel()
     pumpTask = nil
     upload.release()
+    continued.end(success: false)
     spool = .idle
     Task {
       await self.runner.discard(keepTelemetry: keepTelemetry)
@@ -535,6 +542,7 @@ final class AppModel: ObservableObject {
     let manifest = try await runner.enqueue(frames: frames, attempt: attempts, device: device, camera: camera,
                                  telemetry: telemetry, gateHash: self.camera.gateHash)
     waitingCaptures = await runner.waitingCount()
+    continued.begin(title: s("upload.title"), subtitle: s("upload.task_note"))
     pump()
     return manifest.clientCaptureId
   }

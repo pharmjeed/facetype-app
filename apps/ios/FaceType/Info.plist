@@ -47,6 +47,11 @@
 	<string>يستخدم التطبيق الكاميرا الأمامية لتصوير وجهك تلقائيًا وقياس ملامحه. تُحفظ الصور المقبولة مشفّرة على جهازك ثم تُرفع إلى حسابك وفق موافقتك. لا يستخدم التطبيق Face ID.</string>
 	<key>NSCameraReactionEffectGesturesEnabledDefault</key>
 	<false/>
+	<!-- ADR-037: the upload the person started goes on after they leave the app (iOS 26 and later). -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>ai.facetype.upload</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>

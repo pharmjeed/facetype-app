@@ -344,6 +344,17 @@ actor SpoolRunner {
   /// How many captures wait on the phone behind the one being sent.
   func waitingCount() -> Int { loadWaiting().count }
 
+  /// What the phone still has to send, for the progress iOS shows (ADR-037): each frame's bytes, each frame's
+  /// metadata, and closing each capture. 0 once the server has everything; nil while the phone is locked and the
+  /// files cannot be read, which is not the same as nothing left.
+  func unsentUnits() -> Int? {
+    guard protectedData() else { return nil }
+    let sending: [SpoolStage] = [.pending_create, .uploading, .finalizing]
+    return ([loadOwn()].compactMap { $0 } + loadWaiting()).filter { sending.contains($0.stage) }.reduce(0) { sum, m in
+      sum + 1 + m.frames.reduce(0) { $0 + ($1.completed ? 0 : $1.uploaded ? 1 : 2) }
+    }
+  }
+
   /// The bound account's captures waiting to be sent, oldest first. One already moved to the manifest is left out
   /// (a process death between the two writes of `takeNext`).
   private func loadWaiting() -> [SpoolManifest] {
