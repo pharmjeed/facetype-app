@@ -66,6 +66,14 @@ final class OvalRuleTests: XCTestCase {
     XCTAssertNil(try firstReady(above, oval: rule()))
   }
 
+  func testTheCountdownShowsThreeTwoOne() {
+    XCTAssertNil(OvalRule.countdown(progress: 0))
+    XCTAssertEqual(OvalRule.countdown(progress: 0.01), 3)
+    XCTAssertEqual(OvalRule.countdown(progress: 0.5), 2)
+    XCTAssertEqual(OvalRule.countdown(progress: 0.9), 1)
+    XCTAssertNil(OvalRule.countdown(progress: 1))
+  }
+
   func testWhatIsSaid() throws {
     let rule = try rule()
     XCTAssertNil(rule.problem(face: inside, wasInside: false))

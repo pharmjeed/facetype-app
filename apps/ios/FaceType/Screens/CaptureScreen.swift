@@ -322,8 +322,15 @@ final class CaptureModel: ObservableObject {
     return nil
   }
 
+  /// The seconds left before the flash, while the face is held inside the oval (ADR-035).
+  var flashCountdown: Int? {
+    guard experiment == .depthFlash, case .guiding = flow.phase, let view, view.message == .hold_still else { return nil }
+    return OvalRule.countdown(progress: view.holdProgress)
+  }
+
   var liveMessage: String {
     let current = view?.message ?? .camera_starting
+    if flashCountdown != nil { return s("guide.flash_in") }
     if let hint = turnHint { return hint }
     switch flow.phase {
     case .bursting(let accepted, let target, let top):
@@ -510,6 +517,9 @@ private struct CaptureContent: View {
               .font(.title3.bold())
               .foregroundStyle(ink)
               .multilineTextAlignment(.center)
+            if let left = model.flashCountdown {
+              Text("\(left)").font(.system(size: 56, weight: .bold)).monospacedDigit().foregroundStyle(ink)
+            }
             if let sub = model.subMessage {
               Text(sub).font(.footnote).foregroundStyle(ink.opacity(0.85)).multilineTextAlignment(.center)
             }

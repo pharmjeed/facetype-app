@@ -106,7 +106,14 @@ struct OvalRule: Equatable {
   static let enterSlack = 0.05
   static let exitSlack = 0.15
   /// How long everything must pass, with the picture visible, before the flash.
-  static let holdMs: Double = 1500
+  /// Three seconds with a visible countdown, so the person sees the face in the picture first.
+  static let holdMs: Double = 3000
+
+  /// The number shown while the hold fills: 3, 2, 1. nil before it starts and once it is full.
+  static func countdown(progress: Double) -> Int? {
+    guard progress > 0, progress < 1 else { return nil }
+    return Int(((1 - progress) * holdMs / 1000).rounded(.up))
+  }
 
   /// The drawn oval (`oval`, in the preview's points) in the picture, for a preview that fills `preview` (aspect fill).
   static func box(oval: CGRect, preview: CGSize, frameWidth: Double, frameHeight: Double) -> CGRect? {

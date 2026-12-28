@@ -173,6 +173,7 @@
 "guide.look_straight" = "Look straight at the screen, head upright";
 "guide.light" = "Adjust the light: keep it in front of your face";
 "guide.hold_still" = "Hold still…";
+"guide.flash_in" = "Keep your face in the oval. The flash comes in:";
 "hud.now" = "Now";
 "hud.target" = "Allowed";
 "hud.distance" = "Distance (cm)";
