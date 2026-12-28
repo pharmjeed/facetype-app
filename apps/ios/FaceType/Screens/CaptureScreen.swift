@@ -223,7 +223,7 @@ final class CaptureModel: ObservableObject {
       startedAtMs: flow.sessionStartedAtMs, nowMs: Self.nowMs(), attempts: flow.attempts,
       reasonCounts: flow.reasonCounts, device: app.device())
     do {
-      try await app.enqueue(frames: disposition.keep, attempts: flow.attempts, telemetry: pending)
+      ownCaptureId = try await app.enqueue(frames: disposition.keep, attempts: flow.attempts, telemetry: pending)
       enqueued = true
       send(.enqueued)
     } catch {
@@ -231,7 +231,11 @@ final class CaptureModel: ObservableObject {
     }
   }
 
+  /// The capture just taken on this screen. The spool may be sending an earlier one: its news is not shown here.
+  @Published private var ownCaptureId: String?
+
   func spoolChanged(_ outcome: SpoolOutcome) {
+    guard let ownCaptureId, outcome.manifest?.clientCaptureId == ownCaptureId else { return }
     let before = flow.phase
     send(.spoolStatus(outcome, nowMs: Self.nowMs()))
     if flow.phase == .complete, before != .complete {
@@ -268,6 +272,7 @@ final class CaptureModel: ObservableObject {
 
   func retake() async {
     await app?.acknowledge()
+    ownCaptureId = nil
     enqueued = false
     enqueueFailed = false
     send(.retake)
@@ -275,17 +280,19 @@ final class CaptureModel: ObservableObject {
 
   func continueCapture() async {
     await app?.acknowledge()
+    ownCaptureId = nil
     enqueued = false
     send(.continueCapture(nowMs: Self.nowMs()))
     guidance = GuidanceState(nowMs: Self.nowMs())
   }
 
-  /// The server has every frame and is still checking: leave that capture with it and take the next one now
-  /// (owner 2026-12-20). If its verdict arrived meanwhile the screen shows it instead.
-  var canCaptureWithoutWaiting: Bool { app?.spool.manifest?.stage == .checking }
+  /// The capture is stored on the phone: it is sent and checked by itself, and the next one can be taken now
+  /// (owner 2026-12-20, and before the upload ends since 2026-12-28, ADR-036).
+  var canCaptureWithoutWaiting: Bool { ownCaptureId != nil && (app?.canTakeAnother ?? false) }
 
-  func captureWithoutWaiting() async {
-    guard let app, await app.park() else { return }
+  func captureWithoutWaiting() {
+    guard canCaptureWithoutWaiting else { return }
+    ownCaptureId = nil
     enqueued = false
     enqueueFailed = false
     flow = CaptureFlowState(nowMs: Self.nowMs())
@@ -295,6 +302,7 @@ final class CaptureModel: ObservableObject {
   /// The next of the five captures: a fresh capture, straight to the camera (the tips were read once).
   func nextCapture() async {
     await app?.acknowledge()
+    ownCaptureId = nil
     enqueued = false
     enqueueFailed = false
     flow = CaptureFlowState(nowMs: Self.nowMs())
@@ -697,6 +705,10 @@ private struct CaptureContent: View {
       ProgressView(value: total > 0 ? Double(done) / Double(total) : 0)
       Text(s("upload.progress", ["done": done, "total": total])).foregroundStyle(.secondary)
       if offline { Text(s("upload.offline")) }
+      if model.canCaptureWithoutWaiting {
+        Text(s("upload.next_note")).foregroundStyle(.secondary)
+        primary("check.next_now") { model.captureWithoutWaiting() }
+      }
       secondary("capture.back_profile") { await model.cancel() }
     case .checking(let slow, let measuring):
       title("check.title")
@@ -705,7 +717,7 @@ private struct CaptureContent: View {
       if slow { Text(s("check.slow")).foregroundStyle(.secondary) }
       if model.canCaptureWithoutWaiting {
         Text(s("check.next_note")).foregroundStyle(.secondary)
-        primary("check.next_now") { await model.captureWithoutWaiting() }
+        primary("check.next_now") { model.captureWithoutWaiting() }
       }
       secondary("capture.back_profile") { app.closeCapture() }
     case .received:

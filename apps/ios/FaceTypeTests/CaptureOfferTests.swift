@@ -9,14 +9,10 @@ import XCTest
 @testable import FaceType_AI
 
 final class CaptureOfferTests: XCTestCase {
-  func testCameraIsOfferedUnlessABurstIsOnItsWay() {
-    for key in ["status.none", "status.needs_more", "status.needs_retake", "status.unknown", "status.complete",
-                "status.stored", "status.received", "status.checking", "status.measuring"] {
-      XCTAssertTrue(ProfileStatus.offersCamera(key), key)
-    }
-    for key in ["status.uploading", "status.queued_offline"] {
-      XCTAssertFalse(ProfileStatus.offersCamera(key), key)
-    }
+  func testCameraIsOfferedUntilThePhoneHoldsAsManyAsItMay() {
+    XCTAssertTrue(ProfileStatus.offersCamera(waiting: 0))
+    XCTAssertTrue(ProfileStatus.offersCamera(waiting: SpoolRunner.maxWaiting - 1))
+    XCTAssertFalse(ProfileStatus.offersCamera(waiting: SpoolRunner.maxWaiting))
   }
 
   func testOnlyCompleteOrStoredPhotosAreDone() {

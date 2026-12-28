@@ -2,8 +2,9 @@
 //  SpoolRunner.swift
 //  The durable upload of one capture (port of apps/mobile/src/client/spool/spool.ts + manifest.ts):
 //  create → upload + complete each frame → finalize → poll until the server's verdict. Every step is saved
-//  before the next network call, so a restart resumes where it stopped. One capture at a time, bound to the
-//  signed-in account; another account's manifest is deleted, never resumed.
+//  before the next network call, so a restart resumes where it stopped. One capture is sent at a time; captures
+//  taken meanwhile wait their turn in `waitingFile` (ADR-036). Bound to the signed-in account; another account's
+//  manifest is deleted, never resumed.
 //
 //  Concurrency: an actor. A discard (sign-out, session end, account switch) bumps the generation; a run of an
 //  older generation stops at its next await and writes nothing more. The manifest file is removed before the
@@ -181,6 +182,7 @@ actor SpoolRunner {
   private let camera: SpoolCamera
   private let manifestFile: ProtectedFile
   private let parkedFile: ProtectedFile?
+  private let waitingFile: ProtectedFile?
   private let queue: AttemptQueue
   private let now: () -> Double
   private let gateHash: String
@@ -197,7 +199,7 @@ actor SpoolRunner {
   private var telemetryNextAtMs: Double = 0
 
   init(api: SpoolAPI, camera: SpoolCamera, manifestFile: ProtectedFile, parkedFile: ProtectedFile? = nil,
-       queue: AttemptQueue, gateHash: String,
+       waitingFile: ProtectedFile? = nil, queue: AttemptQueue, gateHash: String,
        protocolVersion: String, now: @escaping () -> Double = { Date().timeIntervalSince1970 * 1000 },
        protectedData: @escaping @Sendable () -> Bool = { ProtectedData.shared.available }) {
     self.api = api
@@ -205,6 +207,7 @@ actor SpoolRunner {
     self.camera = camera
     self.manifestFile = manifestFile
     self.parkedFile = parkedFile
+    self.waitingFile = waitingFile
     self.queue = queue
     self.gateHash = gateHash
     self.protocolVersion = protocolVersion
@@ -260,6 +263,11 @@ actor SpoolRunner {
       manifestFile.remove()
       camera.deleteFrames(m.frames.map(\.nativeId))
     }
+    if let data = waitingFile?.read() {
+      let frames = (try? JSONDecoder().decode([SpoolManifest].self, from: data))?.flatMap { $0.frames.map(\.nativeId) }
+      waitingFile?.remove()
+      if let frames, !frames.isEmpty { camera.deleteFrames(frames) }
+    }
     parkedFile?.remove()
     if !keepTelemetry { queue.clear() }
   }
@@ -288,13 +296,18 @@ actor SpoolRunner {
                telemetry: PendingAttempt?, gateHash burstGateHash: String? = nil) throws -> SpoolManifest {
     guard let account = accountId else { throw SpoolNativeError(code: "no_account") }
     guard !frames.isEmpty else { throw SpoolNativeError(code: "no_frames") }
+    var waiting = loadWaiting()
+    var mustWait = !waiting.isEmpty
     if let existing = loadManifest() {
       if existing.accountId != account {
         manifestFile.remove()
         camera.deleteFrames(existing.frames.map(\.nativeId))
       } else if !existing.stage.isTerminal {
-        throw SpoolNativeError(code: "capture_in_flight")
+        mustWait = true
       }
+    }
+    if mustWait, waitingFile == nil || waiting.count >= Self.maxWaiting {
+      throw SpoolNativeError(code: "capture_in_flight")
     }
     let t = now()
     let manifest = SpoolManifest(
@@ -306,7 +319,12 @@ actor SpoolRunner {
                       height: f.height, uploaded: false, completed: false)
       },
       verdict: nil, checkingSinceMs: nil, error: nil, attemptTelemetry: telemetry)
-    try manifestFile.write(JSONEncoder().encode(manifest))
+    if mustWait, let waitingFile {
+      waiting.append(manifest)
+      try waitingFile.write(JSONEncoder().encode(waiting))
+    } else {
+      try manifestFile.write(JSONEncoder().encode(manifest))
+    }
     return manifest
   }
 
@@ -319,13 +337,43 @@ actor SpoolRunner {
     if loadManifest()?.clientCaptureId == m.clientCaptureId { manifestFile.remove() }
   }
 
-  /// Set the current capture aside once the server has every frame and only its verdict is awaited, so the next
-  /// capture can start now. False when there is nothing to set aside (still sending, or the verdict has arrived).
   static let maxParked = 20
+  /// Captures that may wait on the phone behind the one being sent (my choice, to bound the storage used).
+  static let maxWaiting = 10
 
-  func park() async -> Bool {
+  /// How many captures wait on the phone behind the one being sent.
+  func waitingCount() -> Int { loadWaiting().count }
+
+  /// The bound account's captures waiting to be sent, oldest first. One already moved to the manifest is left out
+  /// (a process death between the two writes of `takeNext`).
+  private func loadWaiting() -> [SpoolManifest] {
+    guard let waitingFile, let account = accountId, let data = waitingFile.read(),
+      let list = try? JSONDecoder().decode([SpoolManifest].self, from: data)
+    else { return [] }
+    let current = loadManifest()?.clientCaptureId
+    return list.filter { $0.accountId == account && $0.isValid && $0.clientCaptureId != current }
+  }
+
+  /// Once the capture being sent needs nothing more from the phone, the oldest waiting one takes its place.
+  private func takeNext(_ g: Int, after outcome: SpoolOutcome) throws -> Bool {
+    try live(g)
+    guard protectedData(), let waitingFile, let next = loadWaiting().first else { return false }
+    switch outcome.kind {
+    case .blocked: return false
+    case .waiting: guard outcome.manifest?.stage == .checking, setAside() else { return false }
+    case .idle, .terminal: break
+    }
+    let left = loadWaiting().filter { $0.clientCaptureId != next.clientCaptureId }
+    try manifestFile.write(JSONEncoder().encode(next))
+    if left.isEmpty { waitingFile.remove() } else { try waitingFile.write(JSONEncoder().encode(left)) }
+    failures = 0
+    return true
+  }
+
+  /// Set the current capture aside once the server has every frame and only its verdict is awaited. False when
+  /// there is nothing to set aside.
+  private func setAside() -> Bool {
     guard let parkedFile else { return false }
-    if let running { _ = await running.task.value }
     guard let m = loadOwn(), m.stage == .checking, let captureId = m.captureId else { return false }
     var list = loadParked().filter { $0.clientCaptureId != m.clientCaptureId }
     list.append(ParkedCapture(accountId: m.accountId, clientCaptureId: m.clientCaptureId, captureId: captureId,
@@ -405,7 +453,8 @@ actor SpoolRunner {
   func cleanupOrphans() -> Int {
     guard accountId != nil else { return 0 }
     let m = loadOwn()
-    let live = Set(m.map { $0.stage.isTerminal ? [] : $0.frames.filter { !$0.completed }.map(\.nativeId) } ?? [])
+    let live = Set(([m].compactMap { $0 } + loadWaiting()).filter { !$0.stage.isTerminal }
+      .flatMap { $0.frames.filter { !$0.completed }.map(\.nativeId) })
     guard let entries = try? camera.listSpool() else { return 0 }
     let t = now()
     let orphans = entries.filter { !live.contains($0.id) || t - $0.createdAtMs > SpoolTiming.maxAgeMs }.map(\.id)
@@ -436,11 +485,20 @@ actor SpoolRunner {
 
   private func cycle(_ g: Int) async throws -> SpoolOutcome {
     var outcome = try await advance(g)
+    var moved = false
+    while try takeNext(g, after: outcome) {
+      moved = true
+      outcome = try await advance(g)
+    }
     if outcome.kind == .blocked { return outcome }
     let parked = try await pollParked(g)
     outcome.parkedRetryInMs = parked.retryInMs
-    outcome.parkedSettled = parked.settled
+    outcome.parkedSettled = parked.settled || moved
     if let retry = try await sendOwedAttempts(g) { outcome.telemetryRetryInMs = retry }
+    // A capture taken while the last two steps ran: run again at once.
+    if outcome.kind != .waiting || outcome.manifest?.stage == .checking, !loadWaiting().isEmpty {
+      outcome.parkedRetryInMs = 0
+    }
     return outcome
   }
 

@@ -4,8 +4,8 @@
 //   - «معلوماتي»: the person's own details (unmasked, owner decision 2026-11-24), then the account: sign out, and
 //     delete the account and its data (owner 2026-11-26);
 //   - «التصوير»: the capture status, and the button that opens the camera. It is offered again after complete
-//     photos (build 12, owner 2026-11-26 «ارجع الكاميرا لي لنجرب عليها»), labelled «تصوير جديد»; never while a
-//     burst is still on its way. There is no repeat invitation;
+//     photos (build 12, owner 2026-11-26 «ارجع الكاميرا لي لنجرب عليها»), labelled «تصوير جديد», also
+//     while earlier photos are still being sent (ADR-036). There is no repeat invitation;
 //   - «ملفي»: the person's profile. It shows who the person is and the personality block, which reads
 //     «النتيجة غير متاحة بعد»: there is no validated model, so there is no computed result to show. The one
 //     exception is a human's label (ADR-022): when the owner gave the person a code and chose to show it, the
@@ -26,12 +26,9 @@ enum ProfileStatus {
     return CaptureStatus(rawValue: latest).map { "status.\($0.rawValue)" } ?? "status.unknown"
   }
 
-  /// The camera is offered unless a burst is still leaving the phone (uploading or waiting offline). Once the
-  /// server has every frame the person may take the next capture without waiting for the verdict (owner
-  /// 2026-12-20 «يصور كل تصويراته بدل الانتظار»).
-  static func offersCamera(_ statusKey: String) -> Bool {
-    !["status.uploading", "status.queued_offline"].contains(statusKey)
-  }
+  /// The camera is offered while earlier captures are still being sent (ADR-036), unless the phone already holds
+  /// as many as it may.
+  static func offersCamera(waiting: Int) -> Bool { waiting < SpoolRunner.maxWaiting }
 
   /// The photos are done: the camera button then reads «تصوير جديد».
   static func isDone(_ statusKey: String) -> Bool {
@@ -238,7 +235,7 @@ struct CapturePage: View {
               }
             }
           }
-          if ProfileStatus.offersCamera(statusKey) {
+          if ProfileStatus.offersCamera(waiting: model.waitingCaptures) {
             Section {
               Button {
                 model.mainTab = .capture  // back on this page, with its status, when the camera closes

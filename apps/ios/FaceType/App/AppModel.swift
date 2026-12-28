@@ -85,7 +85,7 @@ final class AppModel: ObservableObject {
     superAdmin = SuperAdminModel(api: api)
     runner = SpoolRunner(
       api: api, camera: camera, manifestFile: ProtectedFile(name: "spool-manifest.json"),
-      parkedFile: ProtectedFile(name: "spool-parked.json"),
+      parkedFile: ProtectedFile(name: "spool-parked.json"), waitingFile: ProtectedFile(name: "spool-waiting.json"),
       queue: AttemptQueue(file: ProtectedFile(name: "attempt-queue.json")), gateHash: camera.gateHash,
       protocolVersion: "capture-spec-v2")
     watchProtectedData()
@@ -440,6 +440,7 @@ final class AppModel: ObservableObject {
     let outcome = await runner.runOnce()
     if !Self.stillSending(outcome) { upload.release() }
     guard !Task.isCancelled else { return }
+    waitingCaptures = await runner.waitingCount()
     spool = outcome
     if outcome.kind == .terminal, let m = outcome.manifest, lastTerminal != "\(m.clientCaptureId):\(m.stage)" {
       lastTerminal = "\(m.clientCaptureId):\(m.stage)"
@@ -524,25 +525,24 @@ final class AppModel: ObservableObject {
     }
   }
 
-  func enqueue(frames: [BurstFrameRecord], attempts: Int, telemetry: PendingAttempt) async throws {
+  /// Captures waiting on the phone behind the one being sent (ADR-036), and whether another may be taken.
+  @Published private(set) var waitingCaptures = 0
+  var canTakeAnother: Bool { waitingCaptures < SpoolRunner.maxWaiting }
+
+  /// Returns the id under which the spool reports this capture.
+  func enqueue(frames: [BurstFrameRecord], attempts: Int, telemetry: PendingAttempt) async throws -> String {
     let (device, camera) = cameraDescriptor()
-    _ = try await runner.enqueue(frames: frames, attempt: attempts, device: device, camera: camera,
+    let manifest = try await runner.enqueue(frames: frames, attempt: attempts, device: device, camera: camera,
                                  telemetry: telemetry, gateHash: self.camera.gateHash)
+    waitingCaptures = await runner.waitingCount()
     pump()
+    return manifest.clientCaptureId
   }
 
   func acknowledge() async {
     await runner.acknowledge()
     spool = .idle
     pump()
-  }
-
-  /// Leave the capture being checked with the server so the next one can start now (owner 2026-12-20).
-  func park() async -> Bool {
-    guard await runner.park() else { return false }
-    spool = .idle
-    pump()
-    return true
   }
 
   func recordAttempt(_ telemetry: AttemptTelemetry) async {
