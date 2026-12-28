@@ -15,8 +15,18 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 75
+    # The same tests, split over machines that run at the same time; the first part also takes the screenshots.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [FaceTypeTests, FaceTypeUITests/FormBehaviourUITests, FaceTypeUITests/MainTabsUITests, FaceTypeUITests/SetupWindowsUITests]
     steps:
       - uses: actions/checkout@v4
+      - name: Every UI test class belongs to a part
+        run: |
+          for c in $(grep -rhoE "class [A-Za-z]+ *: *XCTestCase" apps/ios/FaceTypeUITests | awk '{print $2}' | tr -d ':'); do
+            grep -q "FaceTypeUITests/$c[],]" .github/workflows/ios-native.yml || { echo "$c is in no part"; exit 1; }
+          done
       - name: Xcode
         run: bash ci/select-xcode.sh
       - name: Generate the Xcode project (xcodegen pinned by toolchain.json)
@@ -35,6 +45,7 @@ jobs:
           grep -q UILaunchScreen FaceType/Info.plist || { echo "Info.plist was rewritten"; exit 1; }
           mkdir -p "$RUNNER_TEMP/xcodeproj" && cp -R FaceType.xcodeproj "$RUNNER_TEMP/xcodeproj/"
       - uses: actions/upload-artifact@v4
+        if: matrix.part == 'FaceTypeTests'
         with:
           name: ios-native-xcodeproj
           path: ${{ runner.temp }}/xcodeproj
@@ -54,17 +65,17 @@ jobs:
           [ -n "$udid" ] && [ "$udid" != "null" ] || { xcrun simctl list devices available; exit 1; }
           echo "SIM=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid" || true
-      - name: Unit tests (fixtures exported from the TypeScript client)
+      - name: Tests
         working-directory: apps/ios
         run: |
           set -o pipefail
           xcodebuild -workspace FaceType.xcworkspace -scheme FaceType -configuration Debug \
-            -destination "id=$SIM" -derivedDataPath build test > test.log 2>&1 \
+            -destination "id=$SIM" -derivedDataPath build -only-testing:"${{ matrix.part }}" test > test.log 2>&1 \
             || { grep -n -E "error:|failed|XCTAssert|Test Case .* failed" test.log | head -150; tail -60 test.log; exit 1; }
           grep -E "Executed [0-9]+ tests" test.log | tail -2
       - name: Screenshots, Arabic and English
         # Also after a failed test, so the failure can be seen.
-        if: success() || failure()
+        if: (success() || failure()) && matrix.part == 'FaceTypeTests'
         working-directory: apps/ios
         run: |
           set -euo pipefail
@@ -110,7 +121,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-native-shots-and-logs
+          name: ios-native-shots-and-logs-${{ strategy.job-index }}
           path: |
             apps/ios/shots
             apps/ios/test.log
