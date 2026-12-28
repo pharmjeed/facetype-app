@@ -105,7 +105,19 @@ final class CaptureModel: ObservableObject {
 
   private func send(_ event: CaptureEvent) { flow = CaptureFlow.reduce(flow, event) }
 
-  var view: GuidanceView? { gate.map { Guidance.view(guidance, $0) } }
+  var view: GuidanceView? { gate.map { Guidance.view(guidance, $0, oval: ovalRule) } }
+
+  /// Where the oval is drawn and how large the preview is, both in the preview's points; set by the camera view.
+  var drawnOval: (oval: CGRect, preview: CGSize)?
+  /// ADR-035: only the flash capture is held to the drawn oval, because its white screen hides the picture, and only
+  /// until the flash starts: from then on the camera's own limits decide, so no frame is taken with the flash off.
+  private var ovalRule: OvalRule? {
+    guard experiment == .depthFlash, case .guiding = flow.phase, let drawnOval, let frame = guidance.window.last ?? lastMeasure,
+      let w = frame.frameWidth, let h = frame.frameHeight
+    else { return nil }
+    return OvalRule.box(oval: drawnOval.oval, preview: drawnOval.preview, frameWidth: w, frameHeight: h).map(OvalRule.init)
+  }
+  private var lastMeasure: FrameMeasure?
 
   // MARK: camera events
 
@@ -163,8 +175,12 @@ final class CaptureModel: ObservableObject {
       }
     }
     guard let gate, flow.phase.isCamera else { return }
-    guidance = Guidance.step(guidance, m, gate)
-    if case .guiding = flow.phase, burstTask == nil, Guidance.view(guidance, gate).ready { beginBurst() }
+    lastMeasure = m
+    let rule = ovalRule
+    // The flash never starts before the drawn oval is known.
+    if experiment == .depthFlash, rule == nil, case .guiding = flow.phase { return }
+    guidance = Guidance.step(guidance, m, gate, oval: rule)
+    if case .guiding = flow.phase, burstTask == nil, Guidance.view(guidance, gate, oval: rule).ready { beginBurst() }
   }
 
   func onProgress(accepted: Int, topRejectReason: String?) {
@@ -486,6 +502,8 @@ private struct CaptureContent: View {
           .frame(width: width, height: width / 0.75)
           .padding(.top, geo.size.height * 0.27)
           .accessibilityHidden(true)
+          .onAppear { model.drawnOval = Self.drawnOval(geo) }
+          .onChange(of: geo.size) { _ in model.drawnOval = Self.drawnOval(geo) }
         VStack(spacing: 8) {
           VStack(spacing: 6) {
             Text(model.liveMessage)
@@ -513,6 +531,17 @@ private struct CaptureContent: View {
         .padding(.bottom, 20)
       }
     }
+  }
+
+  /// The oval above in the coordinates of the preview, which also covers the safe-area insets.
+  private static func drawnOval(_ geo: GeometryProxy) -> (oval: CGRect, preview: CGSize) {
+    let insets = geo.safeAreaInsets
+    let width = geo.size.width * 0.72
+    let preview = CGSize(
+      width: geo.size.width + insets.leading + insets.trailing, height: geo.size.height + insets.top + insets.bottom)
+    let oval = CGRect(
+      x: (preview.width - width) / 2, y: insets.top + geo.size.height * 0.27, width: width, height: width / 0.75)
+    return (oval, preview)
   }
 
   /// Text and outlines over the camera: white on the picture, dark on the white screen-light surround.

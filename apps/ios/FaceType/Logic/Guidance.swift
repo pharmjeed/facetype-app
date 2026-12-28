@@ -27,6 +27,9 @@ struct FrameMeasure: Decodable, Equatable {
   var ev100: Double?
   /// The depth experiment only (ADR-027): depth at the middle of the depth map, in cm; nil otherwise.
   var depthCm: Double?
+  /// Size of the upright delivered picture the face box is normalised to; nil on an older payload.
+  var frameWidth: Double?
+  var frameHeight: Double?
 
   init(
     tsMs: Double? = nil, faces: Double? = nil, yaw: Double? = nil, pitch: Double? = nil, roll: Double? = nil,
@@ -70,6 +73,8 @@ struct FrameMeasure: Decodable, Equatable {
     exposureTimeNs = number("exposureTimeNs")
     ev100 = number("ev100")
     depthCm = number("depthCm")
+    frameWidth = number("frameWidth")
+    frameHeight = number("frameHeight")
   }
 }
 
@@ -89,6 +94,43 @@ enum GuidanceTiming {
   static let centreExitWiden = 0.05
   static let lightExitFactor = 1.5
   static let maxExposureNs: Double = 33_333_333
+}
+
+/// ADR-035: what the flash capture asks for before the white screen covers the picture. The face must be inside the
+/// oval drawn on the screen, and stay there long enough for the person to see it. Neither number is measured.
+struct OvalRule: Equatable {
+  /// The oval's bounding box in the picture's own normalised coordinates (the preview is centred, so mirroring it
+  /// changes nothing).
+  let box: CGRect
+  /// How far the face box may pass the oval's edge, as a fraction of the oval's size: to pass, and once passing.
+  static let enterSlack = 0.05
+  static let exitSlack = 0.15
+  /// How long everything must pass, with the picture visible, before the flash.
+  static let holdMs: Double = 1500
+
+  /// The drawn oval (`oval`, in the preview's points) in the picture, for a preview that fills `preview` (aspect fill).
+  static func box(oval: CGRect, preview: CGSize, frameWidth: Double, frameHeight: Double) -> CGRect? {
+    guard preview.width > 0, preview.height > 0, frameWidth > 0, frameHeight > 0, oval.width > 0, oval.height > 0
+    else { return nil }
+    let scale = max(Double(preview.width) / frameWidth, Double(preview.height) / frameHeight)
+    let (w, h) = (frameWidth * scale, frameHeight * scale)
+    let (dx, dy) = ((w - Double(preview.width)) / 2, (h - Double(preview.height)) / 2)
+    return CGRect(
+      x: (Double(oval.minX) + dx) / w, y: (Double(oval.minY) + dy) / h, width: Double(oval.width) / w,
+      height: Double(oval.height) / h)
+  }
+
+  /// nil when the face is inside; otherwise what to say.
+  func problem(face: [Double], wasInside: Bool) -> GuidanceMessage? {
+    let slack = wasInside ? Self.exitSlack : Self.enterSlack
+    let (sx, sy) = (Double(box.width) * slack, Double(box.height) * slack)
+    let (x, y, w, h) = (face[0], face[1], face[2], face[3])
+    if w > Double(box.width) + 2 * sx || h > Double(box.height) + 2 * sy { return .move_back }
+    let inside =
+      x >= Double(box.minX) - sx && y >= Double(box.minY) - sy && x + w <= Double(box.maxX) + sx
+      && y + h <= Double(box.maxY) + sy
+    return inside ? nil : .centre
+  }
 }
 
 struct CheckState: Equatable {
@@ -227,9 +269,10 @@ enum Guidance {
   }
 
   /// Advance guidance by one measure. Pure: same inputs, same state.
-  static func step(_ state: GuidanceState, _ measure: FrameMeasure, _ config: FaceTypeClientGateConfig)
-    -> GuidanceState
-  {
+  /// `oval` is the flash capture's own rule (ADR-035); without it nothing differs from the shared fixture.
+  static func step(
+    _ state: GuidanceState, _ measure: FrameMeasure, _ config: FaceTypeClientGateConfig, oval: OvalRule? = nil
+  ) -> GuidanceState {
     var next = state
     let now = (measure.tsMs?.isFinite == true ? measure.tsMs : nil) ?? state.lastTsMs ?? 0
     next.window = Array((state.window + [measure]).suffix(GuidanceTiming.medianWindow))
@@ -237,6 +280,12 @@ enum Guidance {
     for check in priority {
       next.checks[check] = evaluate(check, previous: state.checks[check]!, values, config)
     }
+    if let oval, next.checks[.centred]!.pass, let face = values.faceBox,
+      let problem = oval.problem(face: face, wasInside: state.checks[.centred]!.pass)
+    {
+      next.checks[.centred] = .failing(problem)
+    }
+    let holdMs = oval == nil ? config.burst.holdMs : max(config.burst.holdMs, OvalRule.holdMs)
     let firstFailing = priority.first { !(next.checks[$0]!.pass) }
     let allPass = firstFailing == nil
 
@@ -251,7 +300,7 @@ enum Guidance {
       }
     }
     next.ready =
-      state.ready || (allPass && next.holdStartMs != nil && now - next.holdStartMs! >= config.burst.holdMs)
+      state.ready || (allPass && next.holdStartMs != nil && now - next.holdStartMs! >= holdMs)
 
     let desired: GuidanceMessage =
       next.holdStartMs != nil || firstFailing == nil
@@ -267,10 +316,11 @@ enum Guidance {
     return next
   }
 
-  static func view(_ state: GuidanceState, _ config: FaceTypeClientGateConfig) -> GuidanceView {
+  static func view(_ state: GuidanceState, _ config: FaceTypeClientGateConfig, oval: OvalRule? = nil) -> GuidanceView {
+    let holdMs = oval == nil ? config.burst.holdMs : max(config.burst.holdMs, OvalRule.holdMs)
     let now = state.lastTsMs ?? 0
     let progress: Double =
-      state.ready ? 1 : state.holdStartMs.map { min(1, (now - $0) / config.burst.holdMs) } ?? 0
+      state.ready ? 1 : state.holdStartMs.map { min(1, (now - $0) / holdMs) } ?? 0
     return GuidanceView(
       message: state.shown, holdProgress: progress, ready: state.ready,
       failing: priority.first { !(state.checks[$0]!.pass) })

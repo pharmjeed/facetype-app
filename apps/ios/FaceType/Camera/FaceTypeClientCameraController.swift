@@ -929,6 +929,8 @@ final class FaceTypeClientCameraController: NSObject {
       var payload = Self.measurePayload(
         measurement, frameId: String(frameSequence), tsMs: ptsMs, gyro: gyro, exposureNs: exposureNs
       )
+      payload["frameWidth"] = width
+      payload["frameHeight"] = height
       if run.depthOutput != nil {
         // The depth experiment's live reading: the depth at the middle of the map, or none.
         payload["depthCm"] = depth.flatMap { FaceTypeClientDepth.centreCm($0) }.map { $0 as Any } ?? NSNull()
