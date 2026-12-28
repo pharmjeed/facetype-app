@@ -104,7 +104,7 @@ struct OvalRule: Equatable {
   let box: CGRect
   /// How far the face box may pass the oval's edge, as a fraction of the oval's size: to pass, and once passing.
   static let enterSlack = 0.05
-  static let exitSlack = 0.15
+  static let exitSlack = 0.10
   /// How long everything must pass, with the picture visible, before the flash.
   /// Three seconds with a visible countdown, so the person sees the face in the picture first.
   static let holdMs: Double = 3000
