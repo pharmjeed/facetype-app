@@ -28,7 +28,7 @@ final class CaptureModel: ObservableObject {
   /// The experiments this phone can run, read once when the screen opens.
   let experiments: [CaptureExperiment]
   /// The light-level window is open in these two; the side-light band only in the depth experiment.
-  private var levelOpen: Bool { experiment == .lightTest || experiment.usesDepth }
+  private var levelOpen: Bool { experiment == .lightTest || experiment.lightOpen }
   /// ADR-029: in the flash capture the whole screen is white while the frames are taken, and only then. When the
   /// guidance stops passing during the burst the picture comes back so the person can put the face right again.
   var flash: Bool {
@@ -131,6 +131,7 @@ final class CaptureModel: ObservableObject {
   }
 
   private func startNow() {
+    blocked = BlockedSeconds()
     send(.start(nowMs: Self.nowMs()))
     guidance = GuidanceState(nowMs: Self.nowMs())
     startTicker()
@@ -151,28 +152,39 @@ final class CaptureModel: ObservableObject {
     }
   }
 
-  /// ADR-028: when the depth camera cannot run on this phone (no usable format, or no depth arriving), this
-  /// capture goes on as a plain photo capture: the error card's «إعادة المحاولة» restarts the camera without depth.
-  private var depthWaitStartedMs: Double?
-  /// How long frames may arrive without any depth reading before the plain capture takes over (my choice of 8 s:
-  /// a safeguard so nobody is left unable to capture, not a measured value).
-  static let depthPatienceMs: Double = 8_000
+  /// ADR-038: when the depth camera does not serve this phone, the ordinary front camera takes over by itself, under
+  /// the same wide limits. Before, the person met an error card and then the standard limits (49–51 cm, 2 degrees).
+  private var depthWatch = DepthWatch()
+  private var blocked = BlockedSeconds()
+  private var leftDepth = false
 
   private func leaveDepth(_ code: CameraErrorCode) {
-    experiment = .none
-    depthWaitStartedMs = nil
+    experiment = .photoWide
+    leftDepth = true
+    // The camera view goes away with the camera phase and closes the depth session; it then opens without depth.
     send(.cameraError(code))
+    Task { [weak self] in
+      try? await Task.sleep(nanoseconds: 400_000_000)
+      guard let self, self.experiment == .photoWide, self.flow.phase == .cameraError(code) else { return }
+      self.resume()
+    }
+  }
+
+  /// What the attempt record says about the phone, and how the capture ran on it.
+  private func attemptDevice(_ app: AppModel) -> [String: JSONValue] {
+    var out = app.device()
+    out["app_version"] = .string(FaceTypeClientDeviceInfo.appVersion)
+    out["capture_mode"] = .string(experiment.rawValue)
+    out["left_depth"] = .string(leftDepth ? "yes" : "no")
+    out["depth_seen"] = .string(depthWatch.depthSeen ? "yes" : "no")
+    out["face_seen"] = .string(depthWatch.faceSeen ? "yes" : "no")
+    return out
   }
 
   func onMeasure(_ m: FrameMeasure) {
     if experiment.usesDepth, flow.phase.isCamera {
-      if m.depthCm != nil {
-        depthWaitStartedMs = nil
-      } else if let since = depthWaitStartedMs {
-        if Self.nowMs() - since >= Self.depthPatienceMs { return leaveDepth(.camera_unavailable) }
-      } else {
-        depthWaitStartedMs = Self.nowMs()
-      }
+      let leave = depthWatch.observe(face: (m.faces ?? 0) > 0, depth: m.depthCm != nil, nowMs: Self.nowMs())
+      if leave, case .guiding = flow.phase { return leaveDepth(.camera_unavailable) }
     }
     guard let gate, flow.phase.isCamera else { return }
     lastMeasure = m
@@ -180,7 +192,11 @@ final class CaptureModel: ObservableObject {
     // The flash never starts before the drawn oval is known.
     if experiment == .depthFlash, rule == nil, case .guiding = flow.phase { return }
     guidance = Guidance.step(guidance, m, gate, oval: rule)
-    if case .guiding = flow.phase, burstTask == nil, Guidance.view(guidance, gate, oval: rule).ready { beginBurst() }
+    if case .guiding = flow.phase, burstTask == nil {
+      let view = Guidance.view(guidance, gate, oval: rule)
+      blocked.observe(view.failing, nowMs: Self.nowMs())
+      if view.ready { beginBurst() }
+    }
   }
 
   func onProgress(accepted: Int, topRejectReason: String?) {
@@ -221,7 +237,7 @@ final class CaptureModel: ObservableObject {
     }
     let pending = PendingAttempt.make(
       startedAtMs: flow.sessionStartedAtMs, nowMs: Self.nowMs(), attempts: flow.attempts,
-      reasonCounts: flow.reasonCounts, device: app.device())
+      reasonCounts: flow.reasonCounts, device: attemptDevice(app))
     do {
       ownCaptureId = try await app.enqueue(frames: disposition.keep, attempts: flow.attempts, telemetry: pending)
       enqueued = true
@@ -256,7 +272,7 @@ final class CaptureModel: ObservableObject {
         flow.phase == .permissionDenied ? .permission_denied : (flow.helpShown ? .timed_out : .cancelled)
       let pending = PendingAttempt.make(
         startedAtMs: flow.sessionStartedAtMs, nowMs: Self.nowMs(), attempts: flow.attempts,
-        reasonCounts: flow.reasonCounts, device: app.device())
+        reasonCounts: flow.reasonCounts.merging(blocked.counts) { $0 + $1 }, device: attemptDevice(app))
       await app.recordAttempt(AttemptTelemetry(outcome: outcome, pending: pending))
     }
     if enqueueFailed, !flow.kept.isEmpty { app.deleteFrames(flow.kept.map(\.id)) }
@@ -420,7 +436,7 @@ final class CaptureModel: ObservableObject {
     var cheek = row(
       "hud.cheek", v.cheekRatio.flatMap { $0 > 0 ? (max($0, 1 / $0) - 1) * 100 : nil },
       gate.light.cheekImbalance[0] * 100, gate.light.cheekImbalance[1] * 100, 0)
-    if experiment.usesDepth { cheek = ReadoutRow(id: cheek.id, now: cheek.now, target: "—", matched: true) }
+    if experiment.lightOpen { cheek = ReadoutRow(id: cheek.id, now: cheek.now, target: "—", matched: true) }
     var rows = [
       row("hud.distance", v.distanceCm, distance[0], distance[1], 0),
       row("hud.yaw", v.yaw, -pose, pose, 0),
@@ -580,7 +596,8 @@ private struct CaptureContent: View {
           Text(row.now).font(.headline).monospacedDigit()
           Text("\(s("hud.target")) \(row.target)")
             .font(.caption2).monospacedDigit()
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .lineLimit(2).minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
             .opacity(0.8)
           Image(systemName: row.matched ? "checkmark.circle.fill" : "circle").font(.caption)
         }

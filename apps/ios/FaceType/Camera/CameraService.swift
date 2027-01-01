@@ -29,10 +29,15 @@ enum CaptureExperiment: String, CaseIterable, Identifiable {
   /// Owner 2026-12-23: the depth capture with the head-turn, distance and centring limits opened wide, to see
   /// whether the depth shape stays the same without them (ADR-030). The owner's own captures only.
   case depthWide = "depth_wide"
+  /// ADR-038: the ordinary front camera under the depth capture's wide limits, taken over by itself on a phone whose
+  /// depth camera does not serve the capture. Never offered as a choice.
+  case photoWide = "photo_wide"
 
   var id: String { rawValue }
   /// The front depth camera records with every frame in these.
   var usesDepth: Bool { self == .depth || self == .depthFlash || self == .depthWide }
+  /// No light-level and no side-light limit in these.
+  var lightOpen: Bool { usesDepth || self == .photoWide }
 }
 
 struct BurstOutcome {
@@ -102,7 +107,7 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
 
   private func rebuildVariants(from json: String) {
     variants = [:]
-    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth, .depthFlash, .depthWide] {
+    for experiment in [CaptureExperiment.screenLight, .turnGuide, .screenTurn, .depth, .depthFlash, .depthWide, .photoWide] {
       guard let text = Self.variant(of: json, experiment),
         case .success(let parsed) = FaceTypeClientGate.parse(text)
       else { continue }
@@ -119,12 +124,12 @@ final class CameraService: SpoolCamera, @unchecked Sendable {
       var light = object["light"] as? [String: Any], var labels = object["labels"] as? [String: Any]
     else { return nil }
     labels[FaceTypeClientCameraController.experimentLabel] = experiment.rawValue
-    if experiment.usesDepth {
+    if experiment.lightOpen {
       light["ev100"] = [-20, 30]
       light["cheekImbalance"] = [0, 1000]
       light["cheekRatio"] = [0.001, 1000]
     }
-    if experiment == .depthWide || experiment == .depthFlash {
+    if experiment == .depthWide || experiment == .depthFlash || experiment == .photoWide {
       // ADR-031: the flash capture has no distance of its own; it takes the wide limits (owner 2026-12-24).
       // ADR-030: wide limits to try, none measured. The turn limits go from 2 to 10 degrees, the distance from
       // 49–51 to 30–60 cm, and the face may sit anywhere in the middle 40 % of the picture.
